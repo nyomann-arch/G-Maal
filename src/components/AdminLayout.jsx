@@ -17,7 +17,7 @@ export default function AdminLayout() {
   function handleLogout() {
     logout();
     // Paksa navigasi ke halaman publik untuk menghindari ProtectedRoute
-    window.location.replace('/');
+    window.location.replace('/#/');
   }
 
   return (

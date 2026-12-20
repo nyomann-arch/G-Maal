@@ -28,7 +28,8 @@ export default function LinkPublikModal({ open, onClose }) {
   const url = useMemo(() => {
     if (!open) return '';
     const paket = buatPaketPublik(data);
-    return `${window.location.origin}/?p=${encodePaketParam(paket)}`;
+    // Dengan HashRouter, parameter query perlu di-encode dalam hash
+    return `${window.location.origin}/#/?p=${encodePaketParam(paket)}`;
   }, [open, data]);
 
   if (!open) return null;
