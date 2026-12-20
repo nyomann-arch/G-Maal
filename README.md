@@ -4,18 +4,18 @@
 
 G-Maal adalah Single-Page Application (SPA) statis tanpa backend dan database, dibangun dengan React + Vite + Tailwind CSS. Aplikasi ini mengimplementasikan prinsip **Pencatatan 1 Pintu** untuk pencatatan keuangan yang transparan dan akurat.
 
-## ✨ Fitur Utama
+## Fitur Utama
 
-- **📊 Pencatatan Harian** — Satu pintu untuk semua transaksi (Operasional & Dana Amanah)
-- **📈 Laporan & Rekonsiliasi** — Perhitungan otomatis neraca, dana amanah, dan check & balance
-- **🔗 Kesimpulan Publik** — Halaman read-only untuk jamaah/donatur dengan Link Publik terkompresi
-- **⚡ Mode Input Cepat** — Pencatatan cepat Infaq Umum dengan Enter
-- **📋 Paste Massal** — Input ratusan nominal sekaligus
-- **🛡️ Error Boundary** — Prevent aplikasi crash dengan fallback UI
-- **🔔 Toast Notifications** — Feedback instant untuk setiap aksi
-- **✅ Form Validation** — Validasi data dengan zod yang type-safe
+- **Pencatatan Harian** — Satu pintu untuk semua transaksi (Operasional & Dana Amanah)
+- **Laporan & Rekonsiliasi** — Perhitungan otomatis neraca, dana amanah, dan check & balance
+- **Kesimpulan Publik** — Halaman read-only untuk jamaah/donatur dengan Link Publik terkompresi
+- **Mode Input Cepat** — Pencatatan cepat Infaq Umum dengan Enter
+- **Paste Massal** — Input ratusan nominal sekaligus
+- **Error Boundary** — Prevent aplikasi crash dengan fallback UI
+- **Toast Notifications** — Feedback instant untuk setiap aksi
+- **Form Validation** — Validasi data dengan zod yang type-safe
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prasyarat
 
@@ -48,7 +48,7 @@ npm run build
 npm run preview
 ```
 
-## 🔧 Environment Variables
+## Environment Variables
 
 Buat file `.env` di root project:
 
@@ -58,7 +58,7 @@ VITE_ADMIN_PASSCODE=your-secure-passcode-here
 
 **Catatan:** Jika tidak diset, fallback ke `gmaal-admin` (hanya untuk development).
 
-## 📁 Struktur Proyek
+## Struktur Proyek
 
 ```
 g-maal/
@@ -100,7 +100,7 @@ g-maal/
 └── README.md               # File ini
 ```
 
-## 🛠️ Teknologi Stack
+## Teknologi Stack
 
 ### Core
 - **React 19** — UI framework modern
@@ -130,7 +130,7 @@ g-maal/
 - **Google Fonts** — Instrument Sans, Wix Madefor Display, Spline Sans Mono
 - **Material Symbols Outlined** — Ikon UI
 
-## 📊 Fitur Detail
+## Fitur Detail
 
 ### 1. Pencatatan Harian
 - **Toggle Pemasukan/Pengeluaran** dengan ikon visual
@@ -160,7 +160,7 @@ g-maal/
 - **Print-optimized** untuk cetak/PDF
 - **Tanpa data sensitif** (sanitized)
 
-## 🔐 Autentikasi
+## Autentikasi
 
 ### Admin Access
 - Login via passcode (`VITE_ADMIN_PASSCODE`)
@@ -173,7 +173,7 @@ g-maal/
 - Link Publik (`/?p=...`) untuk share laporan
 - Tanpa login required
 
-## 📦 Deployment
+## Deployment
 
 Aplikasi menggunakan **HashRouter** untuk kompatibilitas dengan static hosting.
 
@@ -200,7 +200,7 @@ git commit -m "Deploy"
 git push
 ```
 
-## 🧪 Testing
+## Testing
 
 ### Finance Engine Tests
 ```bash
@@ -220,7 +220,7 @@ npm run build
 ```
 Pastikan tidak ada error kompilasi.
 
-## 📈 Performance
+## Performance
 
 ### Bundle Size
 - **Main Bundle:** ~165KB (51KB gzipped)
@@ -229,14 +229,14 @@ Pastikan tidak ada error kompilasi.
 - **Pages:** ~21KB each (lazy loaded)
 
 ### Optimizations
-- ✅ Code splitting dengan React.lazy()
-- ✅ Manual vendor chunks
-- ✅ PWA service worker
-- ✅ Font async loading
-- ✅ Icon WebP optimization (67% smaller)
-- ✅ Resource hints (preconnect, preload)
-- ✅ CSS minification
-- ✅ Modern browser target (ES2020)
+- Code splitting dengan React.lazy()
+- Manual vendor chunks
+- PWA service worker
+- Font async loading
+- Icon WebP optimization (67% smaller)
+- Resource hints (preconnect, preload)
+- CSS minification
+- Modern browser target (ES2020)
 
 ### Lighthouse Score
 - Performance: 95+
@@ -244,7 +244,7 @@ Pastikan tidak ada error kompilasi.
 - Best Practices: 100
 - SEO: 100
 
-## 📝 Scripts
+## Scripts
 
 | Command | Description |
 |---------|-------------|
@@ -254,7 +254,7 @@ Pastikan tidak ada error kompilasi.
 | `npm run lint` | Lint code dengan oxlint |
 | `npm test` | Test finance engine |
 
-## 🤝 Contributing
+## Contributing
 
 Proyek ini adalah internal untuk lembaga keagamaan. Untuk kontribusi:
 
@@ -264,25 +264,25 @@ Proyek ini adalah internal untuk lembaga keagamaan. Untuk kontribusi:
 4. Push ke branch (`git push origin feature/amazing-feature`)
 5. Open Pull Request
 
-## 📄 License
+## License
 
 Proyek ini menggunakan **MIT License**. Lihat file [LISENCE.md](LISENCE.md) untuk detail.
 
-## 👥 Authors
+## Authors
 
 - **nyomann-arch** - Initial work
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Desain visual terinspirasi dari Ghifari Green dan Amanah Crimson
 - Finance engine berdasarkan `Contoh Laporan Keuangan Ghifari.xlsx`
 - UI components menggunakan Radix UI primitives
 - Icons dari Material Symbols Outlined
 
-## 📞 Support
+## Support
 
 Untuk pertanyaan atau support, silakan buka issue di repository.
 
 ---
 
-**Made with ❤️ for the community**
+Made with love for the community
