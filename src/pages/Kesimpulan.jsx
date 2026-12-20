@@ -85,7 +85,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
           terbaru kepada bendahara.
         </p>
         <p className="mt-4 text-body-sm text-on-surface-variant/70">
-          Admin? <a href="/login" className="text-primary underline hover:no-underline">Masuk Admin</a>
+          Admin? <a href="#/login" className="text-primary underline hover:no-underline">Masuk Admin</a>
         </p>
       </div>
     );
@@ -318,7 +318,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
             </p>
             {!previewAdmin && (
               <a
-                href="/login"
+                href="#/login"
                 className="font-label text-label-sm text-publik-muted underline-offset-4 hover:underline print:hidden"
               >
                 Masuk Admin
