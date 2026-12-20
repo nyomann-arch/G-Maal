@@ -113,7 +113,36 @@ Saat Admin membuat **Link Publik** (`?p=...`), fungsi generator paket **dilarang
 1. **Sebelum coding:** Periksa struktur folder `src/`, baca bagian relevan di `02-prd-gmaal.md` dan `03-design-systems.md`, lalu pastikan task sesuai milestone aktif.
 2. **Setelah coding:**
    - Jalankan `npm run build` untuk memastikan tidak ada error kompilasi.
-   - Uji seluruh rumus di `financeEngine.js` (termasuk pemisahan otomatis transaksi On Balance Sheet vs Off Balance Sheet) menggunakan angka referensi `Contoh Laporan Keuangan Ghifari.xlsx`.
+   - Jalankan `npm run lint` untuk memeriksa warning dan error.
+   - Jalankan `npm test` untuk memverifikasi seluruh rumus di `financeEngine.js` (termasuk pemisahan otomatis transaksi On Balance Sheet vs Off Balance Sheet) menggunakan angka referensi `Contoh Laporan Keuangan Ghifari.xlsx`.
    - Uji alur Login Admin, proteksi rute, dan tombol Logout.
    - Uji pembuatan Link Publik di jendela Incognito untuk memastikan halaman *Kesimpulan* tampil bersih tanpa data sensitif Admin.
    - Uji tampilan responsif di desktop dan mobile.
+   - Uji sidebar collapse/expand di halaman Admin.
+   - Uji loading performance dengan DevTools (Lighthouse atau Network tab).
+
+## 7. Komponen Kustom & Navigasi
+
+### 7.1 AdminLayout (Sidebar Navigation)
+- **Collapsible Sidebar**: Sidebar dapat di-collapse ke 80px atau expand ke 256px
+- **Material Symbols Icons**: Setiap nav item memiliki icon yang sesuai
+- **Smooth Transitions**: 300ms transition untuk width changes
+- **Sticky Positioning**: Sidebar tetap di viewport saat scroll
+- **Logout Button**: Terletak di bawah sidebar, full-width
+
+### 7.2 Custom Components
+- **CustomSelect**: Menggantikan `<select>` native untuk styling yang lebih baik
+  - Keyboard navigation support
+  - Group headers dengan sticky positioning
+  - Portal-based dropdown untuk menghindari overflow
+- **CustomMonthPicker**: Menggantikan input bulan native
+  - Year navigation dengan tombol previous/next
+  - Grid layout 3x4 untuk bulan
+  - Portal-based dropdown
+
+### 7.3 Performance Optimizations
+- **Font Loading**: Async loading dengan `media="print" onload="this.media='all'"`
+- **Icon Preloading**: `<link rel="preload">` untuk G-Maal icon
+- **Vite Config**: CSS minification, modern browser target (ES2020)
+- **No Loading Screen**: App render langsung tanpa loading indicator yang mengganggu
+- **CSS Background**: Background color diset untuk mencegah flash of unstyled content

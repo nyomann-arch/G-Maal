@@ -208,3 +208,24 @@ Karena menggunakan **Pencatatan 1 Pintu**, seluruh mutasi bulan berjalan cukup d
 5. Indikator *Check & Balance* menampilkan banner Hijau (`KLIR / COCOK`) jika $|\text{Selisih}| \le \text{Rp100}$ dan Merah (`PERLU CEK`) jika $> \text{Rp100}$, serta menampilkan porsi **On Balance BSI** secara jelas.
 6. Tombol **Tutup Buku** memindahkan seluruh saldo akhir (Operasional, Talangan Renovasi, Zakat Fisik/Rekening, I'tikaf, Kajian Spesial) menjadi `saldoAwal` bulan berikutnya dan mengosongkan daftar `transaksi`.
 7. Membuka Link Publik (`/?p=...`) di jendela Incognito hanya menampilkan halaman *Kesimpulan* tanpa data sensitif Admin, dan rapi saat dicetak/disimpan ke PDF.
+
+---
+
+## 8. Optimasi Performa & Pengalaman Pengguna
+
+### 8.1 Loading & First Paint
+- **Font Loading Async**: Google Fonts dimuat secara async untuk mempercepat First Contentful Paint (FCP)
+- **Icon Preloading**: G-Maal icon dipreload untuk mengurangi delay render
+- **CSS Background**: Background color diset di CSS untuk mencegah flash of unstyled content
+- **No Loading Screen**: Tidak ada loading indicator yang mengganggu; app render langsung
+
+### 8.2 Build Optimization
+- **Vite Build**: CSS minification, modern browser target (ES2020)
+- **Production vs Development**: StrictMode hanya di development untuk menghindari double rendering
+- **Bundle Size**: ~330KB JS (98KB gzipped), ~77KB CSS (13KB gzipped)
+
+### 8.3 User Experience
+- **Sidebar Navigation**: Collapsible sidebar dengan smooth transition (300ms)
+- **Custom Components**: CustomSelect dan CustomMonthPicker menggantikan elemen native browser
+- **Micro-animations**: Smooth transitions untuk hover, active states, dan page transitions
+- **Responsive Design**: Mobile-first approach dengan breakpoint yang tepat

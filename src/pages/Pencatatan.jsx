@@ -1,81 +1,126 @@
 import { useMemo, useState } from 'react';
 import { useData } from '../context/DataContext';
-import { toCents, formatRupiah } from '../lib/financeEngine';
+import {
+  toCents,
+  formatRupiah,
+  cariKategori,
+  daftarKategori,
+} from '../lib/financeEngine';
 import TransaksiForm from '../components/TransaksiForm';
 import DaftarTransaksi from '../components/DaftarTransaksi';
 import PasteMassalModal from '../components/PasteMassalModal';
+import CustomMonthPicker from '../components/CustomMonthPicker';
+
+// RingkasKolom — rincian subtotal per kategori untuk satu arah (masuk/keluar),
+// mengikuti section "Ringkas Pemasukan / Pengeluaran" pada desain HTML.
+function RingkasKolom({ tipe, judul, totals, accent }) {
+  const urutan = [
+    ...daftarKategori(tipe).map((k) => k.kode),
+    ...Object.keys(totals).filter((kode) => !cariKategori(tipe, kode)),
+  ];
+  const rows = urutan
+    .map((kode) => ({
+      kode,
+      nama: cariKategori(tipe, kode)?.nama ?? kode,
+      cents: totals[kode] ?? 0,
+    }))
+    .filter((r) => r.cents !== 0);
+  const grand = rows.reduce((s, r) => s + r.cents, 0);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className={`font-headline text-headline-md ${accent}`}>{judul}</h3>
+      {rows.length === 0 ? (
+        <p className="py-2 text-body-md text-on-surface-variant">
+          Belum ada transaksi tercatat.
+        </p>
+      ) : (
+        <dl className="divide-y divide-outline-variant text-body-md">
+          {rows.map((r) => (
+            <div key={r.kode} className="flex justify-between gap-4 py-1">
+              <dt className="text-on-surface-variant">{r.nama}</dt>
+              <dd className="shrink-0 text-right font-mono text-mono-md tabular-nums text-on-surface">
+                {formatRupiah(r.cents)}
+              </dd>
+            </div>
+          ))}
+          <div className="flex justify-between gap-4 py-1">
+            <dt className="font-semibold text-on-surface">Total</dt>
+            <dd className="shrink-0 text-right font-mono text-mono-md font-semibold tabular-nums text-on-surface">
+              {formatRupiah(grand)}
+            </dd>
+          </div>
+        </dl>
+      )}
+    </div>
+  );
+}
 
 export default function Pencatatan() {
   const { data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode } = useData();
   const [pasteOpen, setPasteOpen] = useState(false);
 
   const transaksi = data.transaksi;
+  const periodeLabel = data.labelPeriode || 'periode berjalan';
+
   const ringkasan = useMemo(() => {
-    let masuk = 0;
-    let keluar = 0;
+    const masuk = {};
+    const keluar = {};
     for (const t of transaksi) {
       const cents = toCents(t.nominal) ?? 0;
-      if (t.tipe === 'masuk') masuk += cents;
-      else keluar += cents;
+      if (cents === 0) continue;
+      const bucket = t.tipe === 'masuk' ? masuk : keluar;
+      bucket[t.kategori] = (bucket[t.kategori] ?? 0) + cents;
     }
     return { masuk, keluar };
   }, [transaksi]);
 
   return (
     <div>
-      {/* Kop halaman + periode */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-mono-sm uppercase tracking-widest text-ghifari-green">
-            Fitur 1 · Pencatatan 1 Pintu
-          </p>
-          <h1 className="mt-1 font-display text-display-md-mobile">Pencatatan Harian</h1>
-          <p className="mt-1 text-body-md text-on-surface-variant">
-            Seluruh transaksi — operasional, renovasi, dan dana amanah — dicatat di sini.
+      {/* Hero editorial: judul 7 kolom, periode 5 kolom */}
+      <section className="animate-fade-up mb-12 grid grid-cols-1 items-end gap-8 border-b border-outline-variant pb-8 lg:grid-cols-12">
+        <div className="flex flex-col gap-2 lg:col-span-7">
+          <h1 className="font-display text-display-lg-mobile text-on-surface text-balance lg:text-display-lg">
+            Pencatatan Harian
+          </h1>
+          <p className="max-w-prose font-body text-body-lg text-on-surface-variant text-pretty">
+            Catat pemasukan dan pengeluaran rutin maupun renovasi untuk {periodeLabel}.
+            Gunakan jalur Input Cepat untuk nominal kecil Infaq Umum.
           </p>
         </div>
-        <label className="flex flex-col gap-1">
-          <span className="text-label-sm uppercase tracking-widest text-on-surface-variant">
-            Periode Aktif
-          </span>
-          <input
-            type="month"
-            value={data.periode}
-            onChange={(e) => setPeriode(e.target.value)}
-            className="rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-on-surface outline-none focus:border-ghifari-green"
-          />
-        </label>
-      </div>
+        <div className="flex lg:col-span-5 lg:justify-end">
+          <CustomMonthPicker value={data.periode} onChange={setPeriode} />
+        </div>
+      </section>
 
-      {/* Ringkasan subtotal live */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">Pemasukan</p>
-          <p className="mt-1 font-mono text-mono-lg tabular-nums text-primary">
-            {formatRupiah(ringkasan.masuk)}
-          </p>
-        </div>
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">Pengeluaran</p>
-          <p className="mt-1 font-mono text-mono-lg tabular-nums text-error">
-            {formatRupiah(ringkasan.keluar)}
-          </p>
-        </div>
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">Transaksi</p>
-          <p className="mt-1 font-mono text-mono-lg tabular-nums">{transaksi.length} entri</p>
-        </div>
-      </div>
-
-      {/* Layout asimetris 5:7 */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+      {/* Workspace asimetris 5:7 — rail input kiri, ledger kanan */}
+      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <div className="animate-fade-up lg:col-span-5" style={{ animationDelay: '80ms' }}>
           <TransaksiForm onAdd={addTransaksi} onPasteMassal={() => setPasteOpen(true)} />
         </div>
-        <div className="lg:col-span-7">
+        <div
+          className="animate-fade-up flex flex-col gap-8 lg:col-span-7"
+          style={{ animationDelay: '160ms' }}
+        >
           <DaftarTransaksi transaksi={transaksi} onHapus={hapusTransaksi} />
+
+          {/* Ringkasan subtotal per kategori */}
+          <section className="grid grid-cols-1 gap-8 border-t border-outline-variant pt-8 md:grid-cols-2">
+            <RingkasKolom
+              tipe="masuk"
+              judul={`Ringkas Pemasukan (${periodeLabel})`}
+              totals={ringkasan.masuk}
+              accent="text-ghifari-green"
+            />
+            <RingkasKolom
+              tipe="keluar"
+              judul={`Ringkas Pengeluaran (${periodeLabel})`}
+              totals={ringkasan.keluar}
+              accent="text-secondary"
+            />
+          </section>
         </div>
-      </div>
+      </section>
 
       <PasteMassalModal
         open={pasteOpen}

@@ -13,10 +13,8 @@ import { decodePaketParam, paketDariDataLokal } from './lib/publicLink';
 
 function StatusMessage({ judul, deskripsi }) {
   return (
-    <div className="mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center px-4 text-center">
-      <span className="material-symbols-outlined text-[40px] text-outline" aria-hidden="true">
-        link_off
-      </span>
+    <div className="animate-fade-up mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center px-4 text-center">
+      <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-16 w-16 rounded-xl opacity-50" />
       <h1 className="mt-4 font-display text-headline-lg">{judul}</h1>
       <p className="mt-2 max-w-md text-body-md text-on-surface-variant">{deskripsi}</p>
     </div>

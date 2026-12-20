@@ -1,77 +1,305 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useData } from '../context/DataContext';
-import { computeLaporan, formatRupiah } from '../lib/financeEngine';
+import {
+  AMANAH_KATEGORI,
+  cariKategori,
+  computeLaporan,
+  formatRupiah,
+  toCents,
+} from '../lib/financeEngine';
+import { labelDariPeriode, periodeBerikutnya } from '../lib/periode';
+import PanelCheckBalance from '../components/PanelCheckBalance';
+import LinkPublikModal from '../components/LinkPublikModal';
 
-// Laporan & Rekonsiliasi — fitur lengkap dibangun pada Milestone 5.
-// Halaman ini menampilkan ringkasan hasil hitung saat ini.
+const AMANAH_ROWS = [
+  { key: 'zakatFisik', label: 'Zakat Maal — Kas Fisik' },
+  { key: 'zakatRekening', label: 'Zakat Maal — Rekening BSI' },
+  { key: 'itikaf', label: "Dana I'tikaf" },
+  { key: 'kajianSpesial', label: 'Kajian Spesial' },
+];
+
+// formatRupiahTanda — nominal dengan tanda +/- eksplisit untuk baris mutasi.
+function formatRupiahTanda(cents) {
+  if (cents > 0) return `+${formatRupiah(cents)}`;
+  return formatRupiah(cents);
+}
+
+// IkhtisarNeraca — tabel "Ikhtisar On Balance Sheet" sesuai desain HTML.
+function IkhtisarNeraca({ obs }) {
+  // Baris beban menampilkan posisi net renovasi (donatur − pembangunan),
+  // senada dengan formula "(Pembangunan − Donatur)" pada desain.
+  const bebanTampil = -obs.bebanRenovasiBersih;
+
+  const rows = [
+    { label: 'Saldo Awal Operasional', cents: obs.saldoAwalOperasional, tone: 'netral' },
+    { label: 'Total Pemasukan Rutin', cents: obs.pemasukanRutin, tone: 'masuk' },
+    { label: 'Total Pengeluaran Rutin', cents: -obs.pengeluaranRutin, tone: 'keluar' },
+    {
+      label: `Beban Renovasi Bersih (${formatRupiah(obs.pembangunan)} − ${formatRupiah(obs.donaturRenovasi)})`,
+      cents: bebanTampil,
+      tone: bebanTampil >= 0 ? 'masuk' : 'keluar',
+      tanda: true,
+    },
+  ];
+
+  const toneClass = {
+    netral: 'text-on-surface',
+    masuk: 'text-ghifari-green',
+    keluar: 'text-secondary',
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="font-headline text-headline-lg text-on-surface">
+          Ikhtisar On Balance Sheet
+        </h2>
+        <span className="font-label text-label-sm uppercase text-on-surface-variant">
+          Kas Operasional
+        </span>
+      </div>
+
+      <div className="w-full overflow-x-auto rounded-md border border-outline-variant bg-surface-container-lowest">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-outline-variant bg-surface-container-low">
+              <th scope="col" className="px-6 py-2">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Komponen Neraca
+                </span>
+              </th>
+              <th scope="col" className="px-6 py-2 text-right">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Nominal (Rp)
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-outline-variant">
+            {rows.map((r) => (
+              <tr key={r.label}>
+                <td className="px-6 py-2 font-body text-body-md text-on-surface">{r.label}</td>
+                <td
+                  className={`px-6 py-2 text-right font-mono text-mono-md tabular-nums ${toneClass[r.tone]}`}
+                >
+                  {r.tanda ? formatRupiahTanda(r.cents) : formatRupiah(r.cents)}
+                </td>
+              </tr>
+            ))}
+            <tr className="bg-surface-container-low">
+              <td className="px-6 py-2 font-label text-label-lg text-on-surface">
+                Saldo Operasional Akhir
+              </td>
+              <td className="px-6 py-2 text-right font-mono text-mono-md tabular-nums text-ghifari-green">
+                {formatRupiah(obs.saldoOperasional)}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// KartuSaldo — kartu monumental Saldo Operasional Akhir (rail kanan).
+function KartuSaldo({ nilai }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-md border border-outline-variant bg-surface-container-lowest p-6">
+      <span className="font-label text-label-sm uppercase text-on-surface-variant">
+        Saldo Operasional Akhir
+      </span>
+      <span className="font-display text-display-md-mobile tabular-nums text-ghifari-green lg:text-display-md">
+        {formatRupiah(nilai)}
+      </span>
+      <p className="mt-1 font-body text-body-md text-on-surface-variant text-pretty">
+        Kas operasional bersih yang tersedia untuk kegiatan rutin masjid.
+      </p>
+    </div>
+  );
+}
+
+// KartuTalangan — kartu Sisa Talangan Renovasi (rail kanan).
+function KartuTalangan({ sisaTalangan, saldoAwalTalangan }) {
+  return (
+    <div className="flex flex-col gap-4 rounded-md border border-outline-variant bg-surface-container-low p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-label text-label-sm uppercase text-warning">Talangan Renovasi</span>
+        <span className="text-right font-mono text-mono-sm tabular-nums text-on-surface-variant">
+          Saldo lalu: {formatRupiah(toCents(saldoAwalTalangan) ?? 0)}
+        </span>
+      </div>
+      <div>
+        <span className="block font-label text-label-lg text-on-surface-variant">
+          Sisa Talangan (Kebutuhan Muhsinin)
+        </span>
+        <span className="mt-1 block font-display text-display-md-mobile tabular-nums text-warning lg:text-display-md">
+          {formatRupiah(sisaTalangan)}
+        </span>
+      </div>
+      <p className="font-body text-body-md text-on-surface-variant text-pretty">
+        Kekurangan dana pembangunan yang sementara ditalangi oleh kas operasional masjid.
+      </p>
+    </div>
+  );
+}
+
+// KartuAmanah — kartu Dana Amanah Off Balance Sheet (rail kanan).
+function KartuAmanah({ amanah, saldoAwal, mutasi, saldoTotalLaporan, labelPeriode }) {
+  return (
+    <div className="flex flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
+      <div className="flex flex-col gap-1 border-b border-outline-variant p-6">
+        <span className="font-label text-label-sm uppercase text-info">
+          Dana Amanah (Off Balance Sheet)
+        </span>
+        <h2 className="font-headline text-headline-md text-on-surface">
+          Titipan Zakat, I'tikaf &amp; Kajian
+        </h2>
+      </div>
+
+      <div className="divide-y divide-outline-variant">
+        {AMANAH_ROWS.map(({ key, label }) => (
+          <div
+            key={key}
+            className="flex items-center justify-between gap-2 px-6 py-4"
+          >
+            <div>
+              <span className="block font-label text-label-lg text-on-surface">{label}</span>
+              <span className="font-body text-body-md text-on-surface-variant">
+                Awal {formatRupiah(toCents(saldoAwal?.[key]) ?? 0)} · Masuk{' '}
+                {formatRupiah(mutasi[key]?.masuk ?? 0)} · Keluar{' '}
+                {formatRupiah(mutasi[key]?.keluar ?? 0)}
+              </span>
+            </div>
+            <span className="shrink-0 text-right font-mono text-mono-md tabular-nums text-info">
+              {formatRupiah(amanah[key])}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col items-center gap-1 border-t border-outline-variant bg-surface-container-low p-6 text-center">
+        <span className="font-label text-label-sm text-on-surface-variant">
+          Total Off Balance Sheet
+        </span>
+        <span className="font-mono text-mono-lg tabular-nums text-info">
+          {formatRupiah(amanah.total)}
+        </span>
+        <span className="mt-4 font-label text-label-sm text-on-surface-variant">
+          Saldo Total Laporan (On + Off) · {labelPeriode}
+        </span>
+        <span className="font-mono text-mono-lg tabular-nums text-on-surface">
+          {formatRupiah(saldoTotalLaporan)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function Laporan() {
-  const { data } = useData();
+  const { data, updateRekonsiliasi, tutupBuku } = useData();
+  const [linkOpen, setLinkOpen] = useState(false);
+
   const l = useMemo(() => computeLaporan(data), [data]);
+  const obs = l.onBalanceSheet;
+  const amanah = l.offBalanceSheet;
+  const periodeLabel = data.labelPeriode || 'periode berjalan';
+  const periodeBerikutnyaLabel =
+    labelDariPeriode(periodeBerikutnya(data.periode)) || 'bulan berikutnya';
+
+  // Mutasi per bucket amanah untuk sub-teks "Awal · Masuk · Keluar".
+  const amanahMutasi = useMemo(() => {
+    const buckets = {};
+    for (const key of ['zakatFisik', 'zakatRekening', 'itikaf', 'kajianSpesial']) {
+      buckets[key] = { masuk: 0, keluar: 0 };
+    }
+    for (const t of data.transaksi) {
+      const meta = cariKategori(t.tipe, t.kategori);
+      const bucket = meta ? AMANAH_KATEGORI[meta.kode] : null;
+      if (!bucket || !buckets[bucket]) continue;
+      const cents = toCents(t.nominal) ?? 0;
+      if (t.tipe === 'masuk') buckets[bucket].masuk += cents;
+      else buckets[bucket].keluar += cents;
+    }
+    return buckets;
+  }, [data.transaksi]);
+
+  function handleTutupBuku() {
+    const ok = window.confirm(
+      `Tutup buku periode ${data.labelPeriode || data.periode}?\n\n` +
+        'Seluruh saldo akhir akan dipindahkan sebagai saldo awal bulan berikutnya ' +
+        'dan daftar transaksi akan dikosongkan. Lanjutkan?',
+    );
+    if (ok) tutupBuku();
+  }
 
   return (
     <div>
-      <p className="font-mono text-mono-sm uppercase tracking-widest text-ghifari-green">
-        Fitur 2
-      </p>
-      <h1 className="mt-1 font-display text-display-md-mobile">Laporan & Rekonsiliasi</h1>
-      <p className="mt-2 max-w-2xl text-body-md text-on-surface-variant">
-        Perhitungan otomatis neraca operasional, dana amanah, talangan renovasi,
-        dan rekonsiliasi kas.
-      </p>
+      {/* Hero editorial 8:4 — judul kiri, aksi Link Publik kanan */}
+      <section className="animate-fade-up mb-12 grid grid-cols-1 items-end gap-8 border-b border-outline-variant pb-8 lg:grid-cols-12">
+        <div className="flex flex-col gap-1 lg:col-span-8">
+          <h1 className="font-display text-display-lg-mobile text-on-surface text-balance lg:text-display-lg">
+            Laporan &amp; Rekonsiliasi
+          </h1>
+          <p className="max-w-prose font-body text-body-lg text-on-surface-variant text-pretty">
+            Ringkasan neraca operasional, dana amanah, dan verifikasi kas riil
+            bendahara sebelum publikasi laporan jamaah.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 lg:col-span-4 lg:items-end">
+          <button
+            type="button"
+            onClick={() => setLinkOpen(true)}
+            className="inline-flex items-center justify-center gap-2 rounded bg-ghifari-green px-6 py-2.5 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
+          >
+            <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+              share
+            </span>
+            Buat Link Publik
+          </button>
+          <span className="font-body text-body-md text-on-surface-variant">
+            Otomatis menyaring data sensitif internal
+          </span>
+        </div>
+      </section>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-5">
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">
-            Saldo Operasional
-          </p>
-          <p className="mt-2 font-mono text-mono-lg tabular-nums text-primary">
-            {formatRupiah(l.onBalanceSheet.saldoOperasional)}
-          </p>
-        </div>
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-5">
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">
-            Total Dana Amanah
-          </p>
-          <p className="mt-2 font-mono text-mono-lg tabular-nums text-info">
-            {formatRupiah(l.offBalanceSheet.total)}
-          </p>
-        </div>
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-5">
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">
-            Sisa Talangan Renovasi
-          </p>
-          <p className="mt-2 font-mono text-mono-lg tabular-nums text-warning">
-            {formatRupiah(l.sisaTalangan)}
-          </p>
-        </div>
+      {/* Workbench asimetris 7:5 */}
+      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        {/* Kolom kiri (7): ikhtisar neraca + check & balance */}
         <div
-          className={`rounded-lg border p-5 ${
-            l.rekonsiliasi.status === 'KLIR'
-              ? 'border-primary/40 bg-primary-soft'
-              : 'border-error/40 bg-error-container/40'
-          }`}
+          className="animate-fade-up flex flex-col gap-12 lg:col-span-7"
+          style={{ animationDelay: '80ms' }}
         >
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">
-            Check & Balance
-          </p>
-          <p
-            className={`mt-2 font-display text-headline-md ${
-              l.rekonsiliasi.status === 'KLIR' ? 'text-on-primary-soft' : 'text-on-error-container'
-            }`}
-          >
-            {l.rekonsiliasi.status}
-          </p>
-          <p
-            className={`font-mono text-mono-sm tabular-nums ${
-              l.rekonsiliasi.status === 'KLIR'
-                ? 'text-on-primary-soft'
-                : 'text-on-error-container'
-            }`}
-          >
-            Selisih {formatRupiah(l.rekonsiliasi.selisih)}
-          </p>
+          <IkhtisarNeraca obs={obs} />
+          <PanelCheckBalance
+            l={l}
+            rekonsiliasi={data.rekonsiliasi ?? {}}
+            onUpdate={updateRekonsiliasi}
+            onTutupBuku={handleTutupBuku}
+            periodeBerikutnya={periodeBerikutnyaLabel}
+          />
         </div>
-      </div>
+
+        {/* Kolom kanan (5): rail saldo, talangan & amanah */}
+        <div
+          className="animate-fade-up flex flex-col gap-8 lg:col-span-5"
+          style={{ animationDelay: '160ms' }}
+        >
+          <KartuSaldo nilai={obs.saldoOperasional} />
+          <KartuTalangan
+            sisaTalangan={l.sisaTalangan}
+            saldoAwalTalangan={data.saldoAwal?.talanganRenovasi}
+          />
+          <KartuAmanah
+            amanah={amanah}
+            saldoAwal={data.saldoAwal}
+            mutasi={amanahMutasi}
+            saldoTotalLaporan={l.saldoTotalLaporan}
+            labelPeriode={periodeLabel}
+          />
+        </div>
+      </section>
+
+      <LinkPublikModal open={linkOpen} onClose={() => setLinkOpen(false)} />
     </div>
   );
 }

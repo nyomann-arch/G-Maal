@@ -3,6 +3,8 @@
 // untuk menghindari error floating-point JavaScript.
 // Sumber kebenaran aturan: docs/02-prd-gmaal.md §4 dan docs/01-agent-rules.md §5.
 
+import { labelDariPeriode, periodeBerikutnya } from './periode.js';
+
 export const AMANAH_KEYS = ['zakatFisik', 'zakatRekening', 'itikaf', 'kajianSpesial'];
 
 export const AMANAH_KATEGORI = {
@@ -277,6 +279,30 @@ export function computeLaporan(data) {
       status,
     },
     tidakTerkategori,
+  };
+}
+
+// --- Tutup Buku --------------------------------------------------------------
+// Memindahkan seluruh saldo akhir bulan berjalan (On & Off Balance Sheet)
+// menjadi saldoAwal bulan berikutnya, lalu mengosongkan daftar transaksi.
+// Mengembalikan objek data baru (immutable).
+
+export function terapkanTutupBuku(data) {
+  const l = computeLaporan(data);
+  const periode = periodeBerikutnya(data?.periode);
+  return {
+    ...data,
+    saldoAwal: {
+      operasional: fromCents(l.onBalanceSheet.saldoOperasional),
+      talanganRenovasi: fromCents(l.sisaTalangan),
+      zakatFisik: fromCents(l.offBalanceSheet.zakatFisik),
+      zakatRekening: fromCents(l.offBalanceSheet.zakatRekening),
+      itikaf: fromCents(l.offBalanceSheet.itikaf),
+      kajianSpesial: fromCents(l.offBalanceSheet.kajianSpesial),
+    },
+    transaksi: [],
+    periode,
+    labelPeriode: labelDariPeriode(periode),
   };
 }
 

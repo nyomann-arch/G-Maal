@@ -20,6 +20,11 @@ export function decodePaketParam(p) {
   }
 }
 
+// Encode paket publik → string untuk parameter ?p= (sisi pembuat link, M5).
+export function encodePaketParam(paket) {
+  return LZString.compressToEncodedURIComponent(JSON.stringify(paket));
+}
+
 export function paketDariDataLokal() {
   const data = muatData();
   if (!data || !Array.isArray(data.transaksi)) return { status: 'empty' };

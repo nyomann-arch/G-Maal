@@ -1,6 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  safelist: [
+    {
+      pattern: /bg-publik-|text-publik-|border-publik-/,
+    },
+  ],
   theme: {
     extend: {
       colors: {
@@ -47,10 +52,32 @@ export default {
         'on-info': '#FFFFFF',
         'info-container': '#DDE1FF',
         'on-info-container': '#001453',
+        // Palet halaman publik (g_maal_publik.html)
+        'publik-dark': '#0B241C',
+        'publik-ink': '#111C17',
+        'publik-muted': '#55645D',
+        'publik-line': '#DCE2DD',
+        'publik-line-soft': '#E5EAE6',
+        'publik-bg': '#F8F9F7',
+        'publik-mint': '#6FD09C',
+        'publik-mint-soft': '#9EE0BC',
+        'publik-mist': '#A8C2B6',
+        'publik-fog': '#C7DCD1',
+        'publik-mist-bright': '#E2EFE8',
+        'publik-coral': '#D96057',
+        'publik-coral-bg': '#FBF1F0',
+        'publik-coral-label': '#B4453C',
+        'publik-coral-amount': '#C4493F',
+        'publik-sage': '#5D7067',
+        'publik-sage-light': '#8CA196',
       },
       fontFamily: {
         display: ['"Wix Madefor Display"', 'sans-serif'],
         sans: ['"Instrument Sans"', 'sans-serif'],
+        body: ['"Instrument Sans"', 'sans-serif'],
+        headline: ['"Instrument Sans"', 'sans-serif'],
+        title: ['"Instrument Sans"', 'sans-serif'],
+        label: ['"Instrument Sans"', 'sans-serif'],
         mono: ['"Spline Sans Mono"', 'monospace'],
       },
       fontSize: {

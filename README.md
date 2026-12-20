@@ -1,16 +1,64 @@
 # G-Maal — Ghifari Financial App
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplikasi pencatatan dan pelaporan keuangan masjid/lembaga yang mengutamakan amanah, ketenangan, dan kejelasan. Dibangun dengan React + Vite + Tailwind CSS, tanpa database, menggunakan Pencatatan 1 Pintu.
 
-Currently, two official plugins are available:
+## Fitur Utama
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Pencatatan Harian**: Satu pintu untuk semua transaksi (Operasional & Dana Amanah)
+- **Laporan & Rekonsiliasi**: Perhitungan otomatis neraca, dana amanah, dan check & balance
+- **Kesimpulan Publik**: Halaman read-only untuk jamaah/donatur dengan Link Publik terkompresi
 
-## React Compiler
+## Instalasi & Pengembangan
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+# Install dependencies
+npm install
 
-## Expanding the Oxlint configuration
+# Jalankan development server
+npm run dev
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+# Build untuk production
+npm run build
+
+# Lint code
+npm run lint
+
+# Test finance engine
+npm test
+```
+
+## Environment Variables
+
+Buat file `.env` dengan:
+
+```
+VITE_ADMIN_PASSCODE=your-passcode-here
+```
+
+## Struktur Proyek
+
+- `src/components/` - Komponen React (AdminLayout, CustomSelect, CustomMonthPicker, dll)
+- `src/pages/` - Halaman (Pencatatan, Laporan, Kesimpulan, LoginAdmin)
+- `src/lib/` - Logika bisnis (financeEngine, publicLink, periode)
+- `src/context/` - Context providers (AuthContext, DataContext)
+- `docs/` - Dokumentasi proyek
+
+## Teknologi
+
+- React 19 + Vite 8
+- Tailwind CSS 3.4
+- React Router 7
+- lz-string (untuk kompresi Link Publik)
+- Google Fonts & Material Symbols
+
+## Optimasi Performa
+
+- Font loading async untuk mempercepat first paint
+- Icon preloading
+- CSS minification
+- Modern browser target (ES2020)
+- Production build tanpa StrictMode
+
+## Lisensi
+
+Proyek internal untuk lembaga keagamaan.

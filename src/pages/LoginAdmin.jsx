@@ -26,13 +26,9 @@ export default function LoginAdmin() {
 
   return (
     <div className="flex min-h-svh items-center justify-center bg-surface px-4">
-      <div className="w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-8">
+      <div className="animate-pop w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-8">
         <div className="mb-6 flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-ghifari-green text-on-ghifari-green">
-            <span className="material-symbols-outlined text-[24px]" aria-hidden="true">
-              lock
-            </span>
-          </span>
+          <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-11 w-11 rounded-xl" />
           <div>
             <h1 className="font-display text-headline-md">Masuk Admin</h1>
             <p className="text-body-md text-on-surface-variant">
@@ -53,8 +49,8 @@ export default function LoginAdmin() {
               }}
               autoFocus
               autoComplete="current-password"
-              className={`rounded-md border bg-surface px-3 py-2.5 text-body-lg text-on-surface outline-none transition-colors duration-100 focus:border-ghifari-green ${
-                salah ? 'border-error' : 'border-outline-variant'
+              className={`rounded-md border bg-surface px-3 py-2.5 text-body-lg text-on-surface outline-none transition-colors duration-100 focus:border-ghifari-green focus:ring-2 focus:ring-ghifari-green/20 ${
+                salah ? 'border-error focus:ring-error/20' : 'border-outline-variant'
               }`}
               placeholder="Masukkan passcode"
             />
@@ -71,7 +67,7 @@ export default function LoginAdmin() {
 
           <button
             type="submit"
-            className="mt-2 rounded-md bg-ghifari-green px-4 py-2.5 text-label-lg text-on-ghifari-green transition-colors duration-100 hover:bg-primary"
+            className="mt-2 rounded-md bg-ghifari-green px-4 py-2.5 text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
           >
             Masuk
           </button>

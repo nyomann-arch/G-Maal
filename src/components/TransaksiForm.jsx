@@ -5,6 +5,7 @@ import {
   parseRupiahInput,
   buatTransaksi,
 } from '../lib/financeEngine';
+import CustomSelect from './CustomSelect';
 
 const GRUP_ORDER = ['operasional', 'renovasi', 'amanah'];
 const GRUP_LABEL = {
@@ -14,13 +15,20 @@ const GRUP_LABEL = {
 };
 
 const TIPE_LABEL = { masuk: 'Pemasukan', keluar: 'Pengeluaran' };
+const TIPE_ICON = { masuk: 'south_west', keluar: 'north_east' };
+
+const inputClass =
+  'w-full rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-body text-body-md text-on-surface outline-none transition-colors duration-100 focus:border-primary focus:ring-1 focus:ring-primary';
+const labelClass = 'flex flex-col gap-1';
+const labelTextClass = 'font-label text-label-lg text-on-surface';
 
 // TransaksiForm — satu-satunya pintu pencatatan (Pencatatan 1 Pintu).
-// Mode Input Cepat aktif untuk Pemasukan + Infaq Umum: ketik nominal, Enter = tambah.
+// Panel Input Cepat (khusus Pemasukan) menambah nominal Infaq Umum langsung.
 export default function TransaksiForm({ onAdd, onPasteMassal }) {
   const [tipe, setTipe] = useState('masuk');
   const [kategori, setKategori] = useState('');
   const [nominal, setNominal] = useState('');
+  const [quickNominal, setQuickNominal] = useState('');
   const [keterangan, setKeterangan] = useState('');
   const [nama, setNama] = useState('');
   const [error, setError] = useState('');
@@ -31,6 +39,14 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
   const grupTerisi = GRUP_ORDER.filter((g) =>
     daftarKategori(tipe).some((k) => k.grup === g),
   );
+
+  // Prepare options for CustomSelect
+  const selectOptions = grupTerisi.map((grup) => ({
+    label: GRUP_LABEL[grup],
+    items: daftarKategori(tipe)
+      .filter((k) => k.grup === grup)
+      .map((k) => ({ value: k.kode, label: k.nama })),
+  }));
 
   function gantiTipe(nilai) {
     setTipe(nilai);
@@ -45,6 +61,28 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
     setKeterangan('');
     setNama('');
     setError('');
+  }
+
+  function tambahCepat(e) {
+    e?.preventDefault();
+    const cents = parseRupiahInput(quickNominal);
+    if (cents === null || cents <= 0) {
+      setError('Nominal tidak valid. Contoh: 5000 atau Rp5.000');
+      return;
+    }
+    try {
+      onAdd(
+        buatTransaksi({
+          tipe: 'masuk',
+          kategori: 'infaq_umum',
+          nominal: cents / 100,
+        }),
+      );
+      setQuickNominal('');
+      setError('');
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   function submit(e) {
@@ -79,22 +117,14 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
   return (
     <form
       onSubmit={submit}
-      className="rounded-lg border border-outline-variant bg-surface-container-lowest p-5"
+      className="flex flex-col gap-6 rounded-md border border-outline-variant bg-surface-container-lowest p-6"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-headline-md">Catat Transaksi</h2>
-        {modeCepat && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1 text-label-sm text-on-primary-soft">
-            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-              bolt
-            </span>
-            Input Cepat
-          </span>
-        )}
-      </div>
-
       {/* Toggle Pemasukan / Pengeluaran */}
-      <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-surface-container p-1" role="tablist" aria-label="Tipe transaksi">
+      <div
+        className="grid grid-cols-2 gap-2 rounded-lg bg-surface-container-low p-1"
+        role="tablist"
+        aria-label="Jenis Transaksi"
+      >
         {['masuk', 'keluar'].map((t) => (
           <button
             key={t}
@@ -102,122 +132,148 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
             role="tab"
             aria-selected={tipe === t}
             onClick={() => gantiTipe(t)}
-            className={`rounded-md py-2 text-label-lg transition-colors duration-100 ${
+            className={`flex items-center justify-center gap-1 rounded px-4 py-2 font-label text-label-lg transition duration-150 active:scale-[0.97] ${
               tipe === t
                 ? t === 'masuk'
                   ? 'bg-ghifari-green text-on-ghifari-green'
-                  : 'bg-error text-on-error'
+                  : 'bg-secondary text-on-secondary'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
+            <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+              {TIPE_ICON[t]}
+            </span>
             {TIPE_LABEL[t]}
           </button>
         ))}
       </div>
 
-      {/* Kategori dengan optgroup */}
-      <label className="mt-4 flex flex-col gap-1.5">
-        <span className="text-label-lg text-on-surface">Kategori</span>
-        <select
-          value={kategori}
-          onChange={(e) => gantiKategori(e.target.value)}
-          className="rounded-md border border-outline-variant bg-surface px-3 py-2.5 text-body-md text-on-surface outline-none focus:border-ghifari-green"
-        >
-          <option value="">— Pilih kategori —</option>
-          {grupTerisi.map((grup) => (
-            <optgroup key={grup} label={GRUP_LABEL[grup]}>
-              {daftarKategori(tipe)
-                .filter((k) => k.grup === grup)
-                .map((k) => (
-                  <option key={k.kode} value={k.kode}>
-                    {k.nama}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
+      {/* Panel Input Cepat Infaq Umum — hanya saat Pemasukan */}
+      {tipe === 'masuk' && (
+        <div className="flex flex-col gap-2 rounded-lg border border-dashed border-ghifari-green bg-primary-soft p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <span className="material-symbols-outlined text-body-lg text-ghifari-green" aria-hidden="true">
+                bolt
+              </span>
+              <span className="font-label text-label-lg text-on-primary-soft">
+                Input Cepat Infaq Umum
+              </span>
+            </div>
+            {onPasteMassal && (
+              <button
+                type="button"
+                onClick={onPasteMassal}
+                className="cursor-pointer font-label text-label-sm text-ghifari-green underline underline-offset-4 transition duration-150 hover:text-primary"
+              >
+                Paste Massal
+              </button>
+            )}
+          </div>
 
-      {/* Nominal */}
-      <label className="mt-4 flex flex-col gap-1.5">
-        <span className="text-label-lg text-on-surface">Nominal (Rp)</span>
-        <input
-          type="text"
-          inputMode="numeric"
-          value={nominal}
-          onChange={(e) => setNominal(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && modeCepat) submit(e);
-          }}
-          autoFocus={modeCepat}
-          placeholder={modeCepat ? 'Ketik nominal lalu Enter…' : 'cth: 150000 atau 150.000'}
-          className="rounded-md border border-outline-variant bg-surface px-3 py-2.5 font-mono text-mono-md tabular-nums text-on-surface outline-none focus:border-ghifari-green"
-        />
-      </label>
+          <label htmlFor="quick-infaq-input" className={labelClass}>
+            <span className="font-body text-body-md text-on-primary-soft">
+              Ketik nominal lalu tekan Enter untuk langsung menambah baris.
+            </span>
+            <div className="relative flex items-center">
+              <span aria-hidden="true" className="absolute left-4 font-mono text-mono-md text-on-surface-variant">
+                Rp
+              </span>
+              <input
+                id="quick-infaq-input"
+                type="text"
+                inputMode="numeric"
+                value={quickNominal}
+                onChange={(e) => setQuickNominal(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') tambahCepat(e);
+                }}
+                placeholder="5.000"
+                className={`${inputClass} py-2 pl-10 pr-4 font-mono text-mono-md tabular-nums`}
+              />
+            </div>
+          </label>
+        </div>
+      )}
 
-      {/* Keterangan (bila kategori memerlukan/mengizinkan) */}
-      {meta && meta.keterangan !== 'tidak' && (
-        <label className="mt-4 flex flex-col gap-1.5">
-          <span className="text-label-lg text-on-surface">
-            Keterangan{meta.keterangan === 'wajib' ? ' *' : ' (opsional)'}
+      {/* Form transaksi standar */}
+      <div className="flex flex-col gap-4">
+        <label className={labelClass}>
+          <span className={labelTextClass}>Kategori Pos</span>
+          <CustomSelect
+            value={kategori}
+            onChange={gantiKategori}
+            options={selectOptions}
+            placeholder="— Pilih kategori —"
+          />
+        </label>
+
+        <label className={labelClass}>
+          <span className={labelTextClass}>Nominal (Rupiah)</span>
+          <div className="relative flex items-center">
+            <span aria-hidden="true" className="absolute left-4 font-mono text-mono-md text-on-surface-variant">
+              Rp
+            </span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={nominal}
+              onChange={(e) => setNominal(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && modeCepat) submit(e);
+              }}
+              autoFocus={modeCepat}
+              placeholder="1.500.000"
+              className={`${inputClass} py-2 pl-10 pr-4 font-mono text-mono-md tabular-nums`}
+            />
+          </div>
+        </label>
+
+        <label className={labelClass}>
+          <span className={labelTextClass}>
+            Keterangan{meta?.keterangan === 'wajib' ? ' *' : ' (Opsional)'}
           </span>
           <input
             type="text"
             value={keterangan}
             onChange={(e) => setKeterangan(e.target.value)}
-            placeholder="cth: Rekap pekan ini"
-            className="rounded-md border border-outline-variant bg-surface px-3 py-2.5 text-body-md text-on-surface outline-none focus:border-ghifari-green"
+            placeholder="Contoh: Kotak infaq pekan ke-4"
+            className={inputClass}
           />
         </label>
-      )}
 
-      {/* Nama penerima (khusus Kafalah Petugas) */}
-      {meta?.butuhNama && (
-        <label className="mt-4 flex flex-col gap-1.5">
-          <span className="text-label-lg text-on-surface">Nama Petugas *</span>
-          <input
-            type="text"
-            value={nama}
-            onChange={(e) => setNama(e.target.value)}
-            placeholder="Nama penerima kafalah"
-            className="rounded-md border border-outline-variant bg-surface px-3 py-2.5 text-body-md text-on-surface outline-none focus:border-ghifari-green"
-          />
-        </label>
-      )}
+        {meta?.butuhNama && (
+          <label className={labelClass}>
+            <span className={labelTextClass}>Nama Petugas Kafalah (Khusus Admin)</span>
+            <input
+              type="text"
+              value={nama}
+              onChange={(e) => setNama(e.target.value)}
+              placeholder="Nama petugas / marbot (tidak masuk Link Publik)"
+              className={inputClass}
+            />
+          </label>
+        )}
 
-      {error && (
-        <p className="mt-3 flex items-center gap-1.5 text-label-lg text-error" role="alert">
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-            error
-          </span>
-          {error}
-        </p>
-      )}
+        {error && (
+          <p className="flex items-center gap-1.5 text-label-lg text-error" role="alert">
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              error
+            </span>
+            {error}
+          </p>
+        )}
 
-      <div className="mt-5 flex gap-2">
         <button
           type="submit"
-          className={`flex-1 rounded-md px-4 py-2.5 text-label-lg transition-colors duration-100 ${
+          className={`inline-flex w-full items-center justify-center gap-2 rounded px-6 py-2.5 font-label text-label-lg transition duration-150 active:scale-[0.98] ${
             tipe === 'masuk'
               ? 'bg-ghifari-green text-on-ghifari-green hover:bg-primary'
-              : 'bg-error text-on-error hover:bg-secondary'
+              : 'bg-secondary text-on-secondary hover:bg-error'
           }`}
         >
-          {modeCepat ? 'Tambahkan ke Infaq Umum' : `Catat ${TIPE_LABEL[tipe]}`}
+          Catat {TIPE_LABEL[tipe]}
         </button>
-        {modeCepat && onPasteMassal && (
-          <button
-            type="button"
-            onClick={onPasteMassal}
-            className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant px-3 py-2.5 text-label-lg text-on-surface-variant transition-colors duration-100 hover:bg-surface-container hover:text-on-surface"
-            title="Tempel banyak nominal sekaligus"
-          >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              content_paste
-            </span>
-            Paste Massal
-          </button>
-        )}
       </div>
     </form>
   );

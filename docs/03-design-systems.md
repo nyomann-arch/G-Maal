@@ -230,8 +230,38 @@ Component implementations live as individual HTML sticker sheet files in
 `components/`. Each file contains the canonical, styled HTML components with
 `<!-- COMPONENT: name -->` comment markers. Read each file before use.
 
-- **Badge** → `@components/badge.html` — `badge-numeric`, `badge-dot`
-- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
-- **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
-- **Table** → `@components/table.html` — `table-standard`, `table-interactive`, `table-selectable`
-- **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+### Admin Navigation
+
+**Sidebar Navigation** (`AdminLayout.jsx`)
+- Collapsible sidebar (256px expanded, 80px collapsed)
+- Smooth width transition (300ms)
+- Material Symbols icons for each nav item
+- Sticky positioning with full viewport height
+- Logout button at bottom
+- Responsive design with tooltips when collapsed
+
+### Custom Components
+
+**CustomSelect** (`CustomSelect.jsx`)
+- Replaces native `<select>` for better styling control
+- Keyboard navigation support
+- Group headers with sticky positioning
+- Portal-based dropdown to avoid overflow issues
+- Hover and keyboard highlighting
+
+**CustomMonthPicker** (`CustomMonthPicker.jsx`)
+- Replaces native month input
+- Year navigation with previous/next buttons
+- 3x4 grid layout for months
+- Portal-based dropdown
+- Smooth animations
+
+### Public Page Components
+
+**Kesimpulan** (`Kesimpulan.jsx`)
+- Dark hero section with gradient background
+- Coral renovation strip
+- Editorial tables with micro-bars
+- Dana Amanah footer
+- Print-optimized styling
+- Responsive design for mobile/desktop

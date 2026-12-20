@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   toCents, fromCents, formatRupiah, parseRupiahInput,
   KATEGORI, createInitialData, buatTransaksi, computeLaporan, buatPaketPublik,
+  terapkanTutupBuku,
 } from './src/lib/financeEngine.js';
 
 // --- Presisi sen ---
@@ -125,6 +126,26 @@ const d4 = createInitialData();
 d4.transaksi.push(buatTransaksi({ tipe: 'masuk', kategori: 'infaq_umum', nominal: 0.1 }));
 d4.transaksi.push(buatTransaksi({ tipe: 'masuk', kategori: 'infaq_umum', nominal: 0.2 }));
 assert.equal(computeLaporan(d4).onBalanceSheet.totalPemasukan, 30); // 10 + 20 sen, bukan 0.30000000000000004
+
+// --- Tutup Buku ---
+const sesudah = terapkanTutupBuku(data);
+assert.equal(sesudah.periode, '2026-07');
+assert.equal(sesudah.labelPeriode, 'Juli 2026');
+assert.equal(sesudah.transaksi.length, 0);
+assert.equal(sesudah.saldoAwal.operasional, 1090000);
+assert.equal(sesudah.saldoAwal.talanganRenovasi, -50000);
+assert.equal(sesudah.saldoAwal.zakatFisik, 15000);
+assert.equal(sesudah.saldoAwal.itikaf, -2000);
+assert.equal(sesudah.saldoAwal.zakatRekening, 0);
+assert.equal(sesudah.saldoAwal.kajianSpesial, 0);
+// Saldo akhir bulan baru = saldo awal yang dipindah
+const lBaru = computeLaporan(sesudah);
+assert.equal(lBaru.onBalanceSheet.saldoOperasional, R(1090000));
+assert.equal(lBaru.offBalanceSheet.total, R(13000));
+// Periode Desember menggulir ke Januari tahun depan
+const lDes = terapkanTutupBuku({ ...data, periode: '2026-12' });
+assert.equal(lDes.periode, '2027-01');
+assert.equal(lDes.labelPeriode, 'Januari 2027');
 
 // --- Link Publik: roundtrip encode → decode ---
 const { decodePaketParam, paketDariDataLokal } = await import('./src/lib/publicLink.js');

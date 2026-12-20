@@ -2,14 +2,117 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Prevent flash of unstyled content */
+html {
+  background: #0B241C;
+  color: #fff;
+}
+
+#root {
+  min-height: 100vh;
+}
+
 @layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
   body {
     @apply bg-surface text-on-surface font-sans antialiased;
+    overflow-x: hidden;
   }
 
   h1,
   h2,
   h3 {
     @apply font-display text-on-surface;
+  }
+
+  ::selection {
+    @apply bg-primary-soft text-on-primary-soft;
+  }
+}
+
+/* Keyframes micro-animasi G-Maal */
+@keyframes gmaal-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gmaal-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gmaal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gmaal-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@layer utilities {
+  .animate-fade-up {
+    animation: gmaal-fade-up 0.55s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .animate-fade-in {
+    animation: gmaal-fade-in 0.4s ease both;
+  }
+
+  .animate-pop {
+    animation: gmaal-pop 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  /* Mikro-bar proporsi (halaman publik) — tumbuh dari kiri */
+  .animate-bar {
+    animation: gmaal-grow-x 0.9s cubic-bezier(0.2, 0, 0, 1) both;
+    transform-origin: left center;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  section,
+  article {
+    break-inside: avoid;
   }
 }

@@ -1,23 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { createInitialData } from '../lib/financeEngine';
+import { createInitialData, terapkanTutupBuku } from '../lib/financeEngine';
+import { labelDariPeriode } from '../lib/periode';
 import { muatData, simpanData } from '../lib/storage';
 
 // DataContext — satu-satunya sumber data kerja admin (Pencatatan 1 Pintu).
 // Auto-save ke localStorage 'gmaal:data:v1' setiap perubahan.
 
 const DataContext = createContext(null);
-
-const BULAN_ID = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
-
-export function labelDariPeriode(periode) {
-  const m = periode?.match(/^(\d{4})-(\d{2})$/);
-  if (!m) return '';
-  const bulan = BULAN_ID[Number(m[2]) - 1];
-  return bulan ? `${bulan} ${m[1]}` : '';
-}
 
 export function DataProvider({ children }) {
   const [data, setData] = useState(() => muatData() ?? createInitialData());
@@ -49,9 +38,30 @@ export function DataProvider({ children }) {
     }));
   }, []);
 
+  const updateRekonsiliasi = useCallback((patch) => {
+    setData((prev) => ({
+      ...prev,
+      rekonsiliasi: { ...(prev.rekonsiliasi ?? {}), ...patch },
+    }));
+  }, []);
+
+  // Tutup Buku: seluruh saldo akhir (On & Off Balance Sheet) menjadi saldoAwal
+  // bulan berikutnya, daftar transaksi dikosongkan (docs/02-prd-gmaal.md §6 #6).
+  const tutupBuku = useCallback(() => {
+    setData((prev) => terapkanTutupBuku(prev));
+  }, []);
+
   const value = useMemo(
-    () => ({ data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode }),
-    [data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode],
+    () => ({
+      data,
+      addTransaksi,
+      addTransaksiMassal,
+      hapusTransaksi,
+      setPeriode,
+      updateRekonsiliasi,
+      tutupBuku,
+    }),
+    [data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode, updateRekonsiliasi, tutupBuku],
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

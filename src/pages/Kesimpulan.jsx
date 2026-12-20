@@ -1,76 +1,83 @@
 import { formatRupiah } from '../lib/financeEngine';
 
-const GRUP_LABEL = {
-  operasional: 'Operasional Rutin',
-  renovasi: 'Renovasi',
-};
+const fmtPct = (n) => `${n.toFixed(1).replace('.', ',')}%`;
 
-function GrupRincian({ judul, items, tipe }) {
-  const grupTerisi = [...new Set(items.map((i) => i.grup))];
+// Baris tabel publik: nama + mikro-bar proporsi + nominal.
+function BarisRincian({ item, total, warnaBar = 'bg-publik-dark' }) {
+  const porsi = total > 0 ? (item.nominal / total) * 100 : 0;
   return (
-    <section className="rounded-lg border border-outline-variant bg-surface-container-lowest">
-      <header className="border-b border-outline-variant px-5 py-4">
-        <h2 className="font-display text-headline-md">{judul}</h2>
-        <p className="text-body-md text-on-surface-variant">
-          Rincian per kategori {tipe} periode berjalan
-        </p>
-      </header>
-      <div className="px-5 py-2">
-        {grupTerisi.map((grup) => (
-          <div key={grup} className="py-3 first:pt-4 last:pb-4">
-            <p className="mb-1 text-label-sm uppercase tracking-widest text-on-surface-variant">
-              {GRUP_LABEL[grup] ?? grup}
-            </p>
-            <ul className="divide-y divide-outline-variant/50">
-              {items
-                .filter((i) => i.grup === grup)
-                .map((item) => (
-                  <li key={item.kode} className="flex items-baseline justify-between gap-4 py-2">
-                    <span className="text-body-md text-on-surface">{item.nama}</span>
-                    <span
-                      className={`font-mono text-mono-md tabular-nums ${
-                        tipe === 'masuk' ? 'text-primary' : 'text-error'
-                      }`}
-                    >
-                      {tipe === 'keluar' ? '−' : ''}
-                      {formatRupiah(item.nominal)}
-                    </span>
-                  </li>
-                ))}
-            </ul>
-          </div>
-        ))}
-        {items.length === 0 && (
-          <p className="py-6 text-center text-body-md text-on-surface-variant">
-            Belum ada transaksi {tipe}.
-          </p>
-        )}
+    <div className="flex items-center justify-between gap-4 px-1 -mx-1 rounded py-4 transition-colors hover:bg-surface-container-low">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-1">
+          <span className="font-body text-body-md text-publik-ink">{item.nama}</span>
+          <span className="shrink-0 font-mono text-mono-sm tabular-nums text-publik-muted">
+            {fmtPct(porsi)}
+          </span>
+        </div>
+        <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-publik-line-soft">
+          <div
+            className={`animate-bar h-full ${warnaBar}`}
+            style={{ width: `${porsi}%` }}
+          />
+        </div>
       </div>
-    </section>
-  );
-}
-
-function BarisAmanah({ label, nilai, tebal = false }) {
-  return (
-    <div className={`flex items-baseline justify-between gap-4 ${tebal ? 'border-t border-outline-variant pt-3' : 'py-1.5'}`}>
-      <span className={`${tebal ? 'text-label-lg' : 'text-body-md'} text-on-surface`}>{label}</span>
-      <span className={`font-mono ${tebal ? 'text-mono-lg' : 'text-mono-md'} tabular-nums text-info`}>
-        {formatRupiah(nilai)}
+      <span className="shrink-0 text-right font-mono text-mono-md tabular-nums text-publik-ink">
+        {formatRupiah(item.nominal)}
       </span>
     </div>
   );
 }
 
-// Kesimpulan — halaman ringkasan read-only untuk publik & preview admin.
+function TabelRincian({ judul, subjudul, items, total, posLabel, warnaBar }) {
+  const terisi = items.filter((i) => i.nominal !== 0).sort((a, b) => b.nominal - a.nominal);
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <h2 className="font-headline text-headline-lg text-publik-dark">{judul}</h2>
+        <p className="mt-1 font-body text-body-md text-publik-muted">{subjudul}</p>
+      </div>
+
+      <div className="w-full">
+        <div className="flex items-center justify-between gap-2 border-b border-publik-line pb-2">
+          <span className="font-label text-label-sm uppercase text-publik-muted">
+            {posLabel}
+          </span>
+          <span className="text-right font-label text-label-sm uppercase text-publik-muted">
+            Jumlah (Rp)
+          </span>
+        </div>
+
+        <div className="divide-y divide-publik-line-soft">
+          {terisi.map((item) => (
+            <BarisRincian key={item.kode} item={item} total={total} warnaBar={warnaBar} />
+          ))}
+          {terisi.length === 0 && (
+            <p className="py-4 text-center font-body text-body-md text-publik-muted">
+              Belum ada data pada periode ini.
+            </p>
+          )}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-2 border-t-2 border-publik-ink pt-4">
+          <span className="font-label text-label-lg font-semibold text-publik-ink">
+            {judul === 'Sumber Pemasukan' ? 'Total Pemasukan' : 'Total Pengeluaran'}
+          </span>
+          <span className="shrink-0 text-right font-mono text-mono-md font-semibold tabular-nums text-publik-ink">
+            {formatRupiah(total)}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Kesimpulan — halaman publik read-only sesuai desain g_maal_publik.html.
 // Menerima `paket` hasil buatPaketPublik() (sudah tersanitasi).
 export default function Kesimpulan({ paket, previewAdmin = false }) {
   if (!paket) {
     return (
-      <div className="mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center px-4 text-center">
-        <span className="material-symbols-outlined text-[40px] text-outline" aria-hidden="true">
-          receipt_long
-        </span>
-        <h1 className="mt-4 font-display text-headline-lg">Belum ada data laporan</h1>
+      <div className="mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center bg-publik-bg px-4 text-center">
+        <h1 className="font-display text-headline-lg">Belum ada data laporan</h1>
         <p className="mt-2 max-w-md text-body-md text-on-surface-variant">
           Laporan kesimpulan periode ini belum tersedia. Silakan kembali lagi
           setelah bendahara menyelesaikan pencatatan.
@@ -81,108 +88,240 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
 
   const { kpi, rincian, danaAmanah, kebutuhanTalanganRenovasi, labelPeriode } = paket;
 
+  const totalArus = kpi.totalPemasukan + kpi.totalPengeluaran;
+  const porsiMasuk = totalArus > 0 ? (kpi.totalPemasukan / totalArus) * 100 : 0;
+  const porsiKeluar = totalArus > 0 ? (kpi.totalPengeluaran / totalArus) * 100 : 0;
+
+  const amanahTerisi = [
+    { label: 'Zakat Maal', nilai: danaAmanah.zakatMaal },
+    { label: "Dana I'tikaf", nilai: danaAmanah.itikaf },
+    { label: 'Kajian Spesial', nilai: danaAmanah.kajianSpesial },
+  ].filter((a) => a.nilai !== 0);
+
   return (
-    <div className="mx-auto max-w-publik px-4 py-10 sm:px-8">
-      {/* Kop laporan */}
-      <header className="border-b-2 border-ghifari-green pb-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="font-mono text-mono-sm uppercase tracking-widest text-ghifari-green">
-              Ghifari Financial App
-            </p>
-            <h1 className="mt-1 font-display text-display-md-mobile sm:text-display-md">
-              Laporan Kesimpulan
-            </h1>
-            <p className="mt-1 text-body-md text-on-surface-variant">
-              {labelPeriode || 'Periode berjalan'}
-              {previewAdmin && ' · Mode Pratinjau Admin'}
-            </p>
+    <div className="flex min-h-svh flex-col bg-publik-bg font-body text-publik-ink antialiased">
+      {/* Deep Forest Dark Hero */}
+      <section className="animate-fade-up w-full bg-publik-dark text-white">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-6 lg:px-8 lg:pb-18 lg:pt-6">
+          {/* Header */}
+          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+            <div className="flex items-center gap-4">
+              <div className="hidden sm:block">
+                <span className="block font-display text-title-md font-semibold text-white">
+                  Laporan Keuangan Ghifari
+                </span>
+                <span className="block font-body text-body-md text-publik-mist">
+                  Transparansi Publik Jamaah &amp; Donatur
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-white/15 bg-white/10 px-4 py-1 font-mono text-mono-sm text-publik-mist-bright">
+                Periode: {labelPeriode || 'Periode berjalan'}
+              </span>
+              {previewAdmin && (
+                <span className="rounded-full border border-publik-mint/40 bg-publik-mint/15 px-4 py-1 font-label text-label-sm text-publik-mint-soft">
+                  Mode Pratinjau Admin
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-1 font-label text-label-sm text-publik-mist-bright transition duration-150 hover:bg-white/10 active:scale-95 print:hidden"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  print
+                </span>
+                Cetak / PDF
+              </button>
+            </div>
+          </header>
+
+          {/* Hero content */}
+          <div className="grid grid-cols-1 items-end gap-8 pt-2 lg:grid-cols-12">
+            <div className="flex flex-col items-start gap-4 lg:col-span-7">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-publik-mint/30 bg-publik-mint/10 px-4 py-1 font-label text-label-sm text-publik-mint-soft">
+                <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                  verified
+                </span>
+                <span>Terverifikasi Kas Fisik &amp; Mutasi Bank</span>
+              </span>
+
+              <div className="flex flex-col gap-1">
+                <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
+                  Saldo Operasional Akhir
+                </span>
+                <h1 className="font-display text-display-lg-mobile tabular-nums tracking-tight text-white lg:text-display-lg">
+                  {formatRupiah(kpi.saldoOperasional)}
+                </h1>
+              </div>
+
+              <p className="max-w-[56ch] font-body text-body-lg text-pretty text-publik-fog">
+                Alhamdulillah, kas operasional masjid berada dalam kondisi amanah
+                dan tercatat secara transparan untuk jamaah dan donatur.
+              </p>
+            </div>
+
+            {/* Cashflow ratio bar */}
+            {totalArus > 0 && (
+              <div className="flex flex-col gap-4 border-publik-mist/15 pt-6 lg:col-span-5 lg:border-l lg:pl-8 lg:pt-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
+                    Arus Kas Bulan Berjalan
+                  </span>
+                  <span className="font-mono text-mono-sm tabular-nums text-publik-mist-bright">
+                    {fmtPct(porsiMasuk)} / {fmtPct(porsiKeluar)}
+                  </span>
+                </div>
+
+                <svg
+                  viewBox="0 0 400 10"
+                  className="h-2.5 w-full overflow-hidden rounded-full"
+                  role="img"
+                  aria-label={`Rasio Pemasukan ${fmtPct(porsiMasuk)} dan Pengeluaran ${fmtPct(porsiKeluar)}`}
+                >
+                  <rect x="0" y="0" width={porsiMasuk * 4} height="10" fill="#6FD09C" />
+                  <rect
+                    x={porsiMasuk * 4 + 4}
+                    y="0"
+                    width={Math.max(0, 400 - porsiMasuk * 4 - 4)}
+                    height="10"
+                    fill="rgba(255, 255, 255, 0.25)"
+                  />
+                </svg>
+
+                <div className="flex flex-col gap-2 pt-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-publik-mint" />
+                      <span className="font-body text-body-md text-publik-mist-bright">
+                        Pemasukan ({fmtPct(porsiMasuk)})
+                      </span>
+                    </div>
+                    <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
+                      {formatRupiah(kpi.totalPemasukan)}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white/40" />
+                      <span className="font-body text-body-md text-publik-fog">
+                        Pengeluaran ({fmtPct(porsiKeluar)})
+                      </span>
+                    </div>
+                    <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
+                      {formatRupiah(kpi.totalPengeluaran)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-          <span className="rounded-full bg-primary-soft px-4 py-1.5 text-label-lg text-on-primary-soft">
-            Transparansi Keuangan
+        </div>
+      </section>
+
+      {/* Bright Off-White Editorial Ledger */}
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-14 px-4 py-8 lg:px-8 lg:py-12">
+        {/* Coral strip — Kebutuhan Renovasi */}
+        <section className="animate-fade-up flex flex-wrap items-baseline justify-between gap-4 rounded-r-lg border-l-[3px] border-publik-coral bg-publik-coral-bg py-4 pl-6 pr-4"
+          style={{ animationDelay: '100ms' }}
+        >
+          <div className="flex flex-wrap items-baseline gap-2">
+            <span className="font-label text-label-sm uppercase tracking-wider text-publik-coral-label">
+              Kebutuhan Renovasi
+            </span>
+            <span className="font-body text-body-md text-[#5C4947]">
+              Talangan pembangunan terbuka bagi partisipasi muhsinin.
+            </span>
+          </div>
+          <span className="shrink-0 font-mono text-mono-lg font-semibold tabular-nums text-publik-coral-amount">
+            {kebutuhanTalanganRenovasi > 0 ? '-' : ''}
+            {formatRupiah(Math.abs(kebutuhanTalanganRenovasi))}
           </span>
-        </div>
-      </header>
+        </section>
 
-      {/* 3 KPI utama */}
-      <section className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-5 sm:col-span-1">
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">
-            Saldo Operasional Akhir
-          </p>
-          <p className="mt-2 font-display text-display-md-mobile tabular-nums text-primary">
-            {formatRupiah(kpi.saldoOperasional)}
-          </p>
-        </div>
-        <div className="rounded-lg border border-outline-variant bg-surface-container-low p-5">
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">
-            Total Pemasukan
-          </p>
-          <p className="mt-2 font-mono text-mono-lg tabular-nums text-primary">
-            {formatRupiah(kpi.totalPemasukan)}
-          </p>
-        </div>
-        <div className="rounded-lg border border-outline-variant bg-surface-container-low p-5">
-          <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">
-            Total Pengeluaran
-          </p>
-          <p className="mt-2 font-mono text-mono-lg tabular-nums text-error">
-            {formatRupiah(kpi.totalPengeluaran)}
-          </p>
-        </div>
-      </section>
+        {/* Dua tabel berdampingan */}
+        <section
+          className="animate-fade-up grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12"
+          style={{ animationDelay: '180ms' }}
+        >
+          <div className="lg:col-span-6">
+            <TabelRincian
+              judul="Sumber Pemasukan"
+              subjudul="Dukungan rutin jamaah dan donatur renovasi."
+              items={rincian.pemasukan}
+              total={kpi.totalPemasukan}
+              posLabel="Pos Pemasukan"
+            />
+          </div>
+          <div className="lg:col-span-6">
+            <TabelRincian
+              judul="Alokasi Pengeluaran"
+              subjudul="Penyaluran kafalah, utilitas masjid, kegiatan dakwah, dan pembangunan."
+              items={rincian.pengeluaran}
+              total={kpi.totalPengeluaran}
+              posLabel="Pos Pengeluaran"
+              warnaBar="bg-publik-sage"
+            />
+          </div>
+        </section>
 
-      {/* Rincian per kategori — tata letak asimetris 7:5 */}
-      <section className="mt-8 grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <GrupRincian judul="Rincian Pemasukan" items={rincian.pemasukan} tipe="masuk" />
-        </div>
-        <div className="lg:col-span-5">
-          <GrupRincian judul="Rincian Pengeluaran" items={rincian.pengeluaran} tipe="keluar" />
-        </div>
-      </section>
+        {/* Footer: Dana Amanah + verifikasi */}
+        <section
+          className="animate-fade-up flex flex-col gap-8 border-t border-publik-line pt-8"
+          style={{ animationDelay: '260ms' }}
+        >
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div className="flex flex-col gap-1">
+              <span className="font-label text-label-sm uppercase tracking-wider text-publik-muted">
+                Off-Balance Sheet
+              </span>
+              <h2 className="font-headline text-headline-md text-publik-dark">
+                Dana Amanah (Titipan Jamaah)
+              </h2>
+            </div>
 
-      {/* Dana Amanah + Talangan */}
-      <section className="mt-8 grid gap-6 lg:grid-cols-12">
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-5 lg:col-span-5">
-          <h2 className="font-display text-headline-md">Dana Amanah</h2>
-          <p className="mb-3 text-body-md text-on-surface-variant">
-            Saldo akhir di luar neraca operasional
-          </p>
-          <BarisAmanah label="Zakat Maal" nilai={danaAmanah.zakatMaal} />
-          <BarisAmanah label="— Zakat Kas Fisik" nilai={danaAmanah.zakatFisik} />
-          <BarisAmanah label="— Zakat Rekening" nilai={danaAmanah.zakatRekening} />
-          <BarisAmanah label="Dana I'tikaf" nilai={danaAmanah.itikaf} />
-          <BarisAmanah label="Kajian Spesial" nilai={danaAmanah.kajianSpesial} />
-          <BarisAmanah label="Total Dana Amanah" nilai={danaAmanah.total} tebal />
-        </div>
+            <div className="grid grid-cols-2 items-center gap-4 sm:grid-cols-4 lg:gap-8">
+              {amanahTerisi.map((a, i) => (
+                <div
+                  key={a.label}
+                  className={`flex flex-col ${i > 0 ? 'sm:border-l sm:border-publik-line sm:pl-6' : ''}`}
+                >
+                  <span className="font-body text-body-md text-publik-muted">{a.label}</span>
+                  <span className="font-mono text-mono-md font-semibold tabular-nums text-publik-ink">
+                    {formatRupiah(a.nilai)}
+                  </span>
+                </div>
+              ))}
+              <div className="flex flex-col sm:border-l sm:border-publik-line sm:pl-6">
+                <span className="font-label text-label-sm uppercase text-publik-dark">
+                  Total Dana Amanah
+                </span>
+                <span className="font-mono text-mono-lg font-semibold tabular-nums text-publik-dark">
+                  {formatRupiah(danaAmanah.total)}
+                </span>
+              </div>
+            </div>
+          </div>
 
-        <div className="rounded-lg border border-warning/40 bg-warning-container/40 p-5 lg:col-span-4 lg:col-start-9">
-          <h2 className="font-display text-headline-md text-on-warning-container">
-            Kebutuhan Talangan Renovasi
-          </h2>
-          <p className="mt-3 font-mono text-mono-lg tabular-nums text-on-warning-container">
-            {formatRupiah(kebutuhanTalanganRenovasi)}
-          </p>
-          <p className="mt-2 text-body-md text-on-warning-container">
-            Sisa kebutuhan pendanaan pembangunan dan renovasi sampai periode ini.
-          </p>
-        </div>
-      </section>
-
-      <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-5">
-        <p className="text-label-sm text-on-surface-variant">
-          Dicatat dengan amanah melalui G-Maal — Ghifari Financial App
-        </p>
-        {!previewAdmin && (
-          <a
-            href="/login"
-            className="text-label-sm text-on-surface-variant underline-offset-4 hover:underline"
-          >
-            Masuk Admin
-          </a>
-        )}
-      </footer>
+          <footer className="flex flex-col justify-between gap-2 border-t border-publik-line-soft pt-6 sm:flex-row sm:items-center">
+            <p className="max-w-[66ch] font-body text-body-md text-pretty text-publik-muted">
+              Seluruh laporan ini disusun dari pembukuan resmi bendahara dan telah
+              melalui verifikasi kas fisik serta mutasi rekening lembaga.
+            </p>
+            {!previewAdmin && (
+              <a
+                href="/login"
+                className="font-label text-label-sm text-publik-muted underline-offset-4 hover:underline print:hidden"
+              >
+                Masuk Admin
+              </a>
+            )}
+          </footer>
+        </section>
+      </main>
     </div>
   );
 }

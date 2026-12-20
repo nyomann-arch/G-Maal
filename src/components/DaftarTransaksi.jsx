@@ -1,90 +1,131 @@
 import { cariKategori, formatRupiah, toCents } from '../lib/financeEngine';
 
-const GRUP_BADGE = {
-  operasional: { label: 'Operasional', class: 'bg-primary-soft text-on-primary-soft' },
-  renovasi: { label: 'Renovasi', class: 'bg-warning-container text-on-warning-container' },
-  amanah: { label: 'Amanah', class: 'bg-info-container text-on-info-container' },
-};
-
-// DaftarTransaksi — riwayat transaksi bulan berjalan, terbaru di atas.
+// DaftarTransaksi — ledger "Daftar Transaksi Terbaru" sesuai desain HTML:
+// tabel editorial dengan badge Aliran (Masuk/Keluar) dan aksi hapus.
 export default function DaftarTransaksi({ transaksi, onHapus }) {
   const urut = [...transaksi].reverse();
 
   return (
-    <section className="rounded-lg border border-outline-variant bg-surface-container-lowest">
-      <header className="flex items-center justify-between border-b border-outline-variant px-5 py-4">
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="font-display text-headline-md">Transaksi Bulan Ini</h2>
-          <p className="text-body-md text-on-surface-variant">
-            {transaksi.length} entri tercatat
+          <h2 className="font-headline text-headline-lg text-on-surface">
+            Daftar Transaksi Terbaru
+          </h2>
+          <p className="font-body text-body-md text-on-surface-variant">
+            Data tersimpan otomatis di perangkat ini.
           </p>
         </div>
-      </header>
+        <span
+          role="status"
+          className="inline-flex items-center justify-center rounded-full bg-surface-container-high px-4 py-1 font-mono tabular-nums"
+        >
+          <span className="text-label-sm">{urut.length} entri</span>
+        </span>
+      </div>
 
-      <ul className="divide-y divide-outline-variant/60">
-        {urut.map((tx) => {
-          const meta = cariKategori(tx.tipe, tx.kategori);
-          const badge = GRUP_BADGE[tx.grup] ?? GRUP_BADGE.operasional;
-          return (
-            <li key={tx.id} className="flex items-center gap-3 px-5 py-3">
-              <span
-                className={`material-symbols-outlined text-[20px] ${
-                  tx.tipe === 'masuk' ? 'text-primary' : 'text-error'
-                }`}
-                aria-hidden="true"
-              >
-                {tx.tipe === 'masuk' ? 'arrow_downward' : 'arrow_upward'}
-              </span>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-body-md font-semibold text-on-surface">
-                    {meta?.nama ?? tx.kategori}
-                  </span>
-                  <span className={`rounded-full px-2 py-0.5 text-label-sm ${badge.class}`}>
-                    {badge.label}
-                  </span>
-                </div>
-                {(tx.keterangan || tx.nama) && (
-                  <p className="mt-0.5 truncate text-label-sm text-on-surface-variant">
-                    {[tx.nama && `Penerima: ${tx.nama}`, tx.keterangan]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                )}
-              </div>
-
-              <span
-                className={`font-mono text-mono-md tabular-nums ${
-                  tx.tipe === 'masuk' ? 'text-primary' : 'text-error'
-                }`}
-              >
-                {tx.tipe === 'keluar' ? '−' : '+'}
-                {formatRupiah(toCents(tx.nominal) ?? 0)}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.confirm('Hapus transaksi ini?')) onHapus(tx.id);
-                }}
-                className="rounded-md p-1.5 text-on-surface-variant transition-colors duration-100 hover:bg-error-container/50 hover:text-error"
-                aria-label="Hapus transaksi"
-                title="Hapus transaksi"
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  delete_outline
+      <div className="w-full overflow-x-auto rounded-md border border-outline-variant bg-surface-container-lowest">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-outline-variant bg-surface-container-low">
+              <th scope="col" className="px-4 py-2">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Kategori &amp; Catatan
                 </span>
-              </button>
-            </li>
-          );
-        })}
-        {urut.length === 0 && (
-          <li className="px-5 py-10 text-center text-body-md text-on-surface-variant">
-            Belum ada transaksi. Mulai catat dari formulir di sebelah kiri.
-          </li>
-        )}
-      </ul>
+              </th>
+              <th scope="col" className="px-4 py-2">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Aliran
+                </span>
+              </th>
+              <th scope="col" className="px-4 py-2 text-right">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Nominal
+                </span>
+              </th>
+              <th scope="col" className="px-4 py-2 text-right">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Aksi
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-outline-variant">
+            {urut.map((tx) => {
+              const meta = cariKategori(tx.tipe, tx.kategori);
+              const masuk = tx.tipe === 'masuk';
+              const namaKategori = meta?.nama ?? tx.kategori;
+              const catatan = [
+                tx.keterangan,
+                tx.nama ? `Petugas: ${tx.nama}` : '',
+              ]
+                .filter(Boolean)
+                .join(' · ');
+              return (
+                <tr
+                  key={tx.id}
+                  className="animate-fade-in transition-colors duration-100 hover:bg-surface-container-low"
+                >
+                  <td className="px-4 py-2">
+                    <span className="block font-label text-label-lg text-on-surface">
+                      {namaKategori}
+                    </span>
+                    {catatan && (
+                      <span className="block font-body text-body-md text-on-surface-variant">
+                        {catatan}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2">
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 font-label text-label-sm ${
+                        masuk
+                          ? 'bg-primary-soft text-on-primary-soft'
+                          : 'bg-error-container text-on-error-container'
+                      }`}
+                    >
+                      {masuk ? 'Masuk' : 'Keluar'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2 text-right">
+                    <span
+                      className={`font-mono text-mono-md tabular-nums ${
+                        masuk ? 'text-ghifari-green' : 'text-secondary'
+                      }`}
+                    >
+                      {formatRupiah(toCents(tx.nominal) ?? 0)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm(`Hapus ${namaKategori}?`)) onHapus(tx.id);
+                      }}
+                      aria-label={`Hapus ${namaKategori}`}
+                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded text-on-surface-variant transition duration-150 hover:bg-error-container hover:text-on-error-container active:scale-90"
+                    >
+                      <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+                        delete
+                      </span>
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+            {urut.length === 0 && (
+              <tr>
+                <td
+                  colSpan={4}
+                  className="px-4 py-10 text-center text-body-md text-on-surface-variant"
+                >
+                  Belum ada transaksi. Mulai catat dari formulir di sebelah kiri.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
