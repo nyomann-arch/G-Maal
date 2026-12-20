@@ -74,23 +74,6 @@ function TabelRincian({ judul, subjudul, items, total, posLabel, warnaBar }) {
 // Kesimpulan — halaman publik read-only sesuai desain g_maal_publik.html.
 // Menerima `paket` hasil buatPaketPublik() (sudah tersanitasi).
 export default function Kesimpulan({ paket, previewAdmin = false }) {
-  if (!paket) {
-    return (
-      <div className="mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center bg-publik-bg px-4 text-center">
-        <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-16 w-16 rounded-xl opacity-30" />
-        <h1 className="mt-6 font-display text-headline-lg">Belum ada data laporan</h1>
-        <p className="mt-2 max-w-md text-body-md text-on-surface-variant">
-          Laporan kesimpulan periode ini belum tersedia. Silakan kembali lagi
-          setelah bendahara menyelesaikan pencatatan, atau minta tautan publik
-          terbaru kepada bendahara.
-        </p>
-        <p className="mt-4 text-body-sm text-on-surface-variant/70">
-          Admin? <a href="#/login" className="text-primary underline hover:no-underline">Masuk Admin</a>
-        </p>
-      </div>
-    );
-  }
-
   const { kpi, rincian, danaAmanah, kebutuhanTalanganRenovasi, labelPeriode } = paket;
 
   const totalArus = kpi.totalPemasukan + kpi.totalPengeluaran;

@@ -11,20 +11,19 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
   const [dropdownPosition, setDropdownPosition] = useState('left');
   const containerRef = useRef(null);
 
-  const [selectedYear, setSelectedYear] = useState(() => {
+  const selectedMonth = value ? parseInt(value.split('-')[1], 10) - 1 : null;
+
+  // Use state for year navigation, initialize from value or current year
+  const [tempYear, setTempYear] = useState(() => {
     if (value) {
       return parseInt(value.split('-')[0], 10);
     }
     return new Date().getFullYear();
   });
 
-  const selectedMonth = value ? parseInt(value.split('-')[1], 10) - 1 : null;
-
-  // Update selected year when value changes (derived from props)
-  const yearFromValue = value ? parseInt(value.split('-')[0], 10) : null;
-  if (yearFromValue !== null && yearFromValue !== selectedYear) {
-    setSelectedYear(yearFromValue);
-  }
+  const displayValue = value
+    ? `${BULAN[selectedMonth]} ${parseInt(value.split('-')[0], 10)}`
+    : 'Pilih periode';
 
   // Calculate dropdown position to avoid being cut off
   useEffect(() => {
@@ -55,16 +54,16 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
 
   function handleMonthClick(monthIndex) {
     const monthValue = String(monthIndex + 1).padStart(2, '0');
-    onChange(`${selectedYear}-${monthValue}`);
+    onChange(`${tempYear}-${monthValue}`);
     setIsOpen(false);
   }
 
   function handlePreviousYear() {
-    setSelectedYear((prev) => prev - 1);
+    setTempYear((prev) => prev - 1);
   }
 
   function handleNextYear() {
-    setSelectedYear((prev) => prev + 1);
+    setTempYear((prev) => prev + 1);
   }
 
   function handleClear() {
@@ -79,10 +78,6 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
     onChange(`${year}-${month}`);
     setIsOpen(false);
   }
-
-  const displayValue = value
-    ? `${BULAN[selectedMonth]} ${selectedYear}`
-    : 'Pilih periode';
 
   // Hitung posisi dan dimensi untuk portal positioning
   const [dropdownRect, setDropdownRect] = useState(null);
@@ -143,7 +138,7 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
             >
               <span className="material-symbols-outlined text-[20px]">chevron_left</span>
             </button>
-            <span className="font-display text-headline-md text-on-surface">{selectedYear}</span>
+            <span className="font-display text-headline-md text-on-surface">{tempYear}</span>
             <button
               type="button"
               onClick={handleNextYear}

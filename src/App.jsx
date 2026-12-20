@@ -69,7 +69,7 @@ function createEmptyPaket() {
 function KesimpulanPreview() {
   const { data } = useData();
   const paket = useMemo(
-    () => (data.transaksi.length > 0 ? buatPaketPublik(data) : null),
+    () => (data.transaksi.length > 0 ? buatPaketPublik(data) : createEmptyPaket()),
     [data],
   );
   return <Kesimpulan paket={paket} previewAdmin />;
