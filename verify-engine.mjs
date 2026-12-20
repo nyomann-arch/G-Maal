@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import {
   toCents, fromCents, formatRupiah, parseRupiahInput,
   KATEGORI, createInitialData, buatTransaksi, computeLaporan, buatPaketPublik,
-  AMANAH_KEYS,
 } from './src/lib/financeEngine.js';
 
 // --- Presisi sen ---
@@ -126,6 +125,17 @@ const d4 = createInitialData();
 d4.transaksi.push(buatTransaksi({ tipe: 'masuk', kategori: 'infaq_umum', nominal: 0.1 }));
 d4.transaksi.push(buatTransaksi({ tipe: 'masuk', kategori: 'infaq_umum', nominal: 0.2 }));
 assert.equal(computeLaporan(d4).onBalanceSheet.totalPemasukan, 30); // 10 + 20 sen, bukan 0.30000000000000004
+
+// --- Link Publik: roundtrip encode → decode ---
+const { decodePaketParam, paketDariDataLokal } = await import('./src/lib/publicLink.js');
+const LZString = (await import('lz-string')).default;
+const encoded = LZString.compressToEncodedURIComponent(JSON.stringify(p));
+const decoded = decodePaketParam(encoded);
+assert.equal(decoded.status, 'ok');
+assert.equal(decoded.paket.kpi.saldoOperasional, R(1090000));
+assert.equal(decodePaketParam('param-gaje').status, 'invalid');
+assert.equal(decodePaketParam(null).status, 'empty');
+assert.equal(paketDariDataLokal().status, 'empty'); // tanpa localStorage di Node
 
 console.log('Semua uji financeEngine LULUS.');
 console.log('Contoh format:', formatRupiah(l.onBalanceSheet.saldoOperasional), '/', formatRupiah(l.rekonsiliasi.selisih));

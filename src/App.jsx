@@ -1,35 +1,76 @@
-function App() {
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import AdminLayout from './components/AdminLayout';
+import LoginAdmin from './pages/LoginAdmin';
+import Kesimpulan from './pages/Kesimpulan';
+import Pencatatan from './pages/Pencatatan';
+import Laporan from './pages/Laporan';
+import { decodePaketParam, paketDariDataLokal } from './lib/publicLink';
+
+function StatusMessage({ judul, deskripsi }) {
   return (
-    <div className="mx-auto flex min-h-svh max-w-admin flex-col justify-center px-4 py-16 sm:px-8">
-      <p className="font-mono text-mono-sm uppercase tracking-widest text-ghifari-green">
-        Ghifari Financial App
-      </p>
-      <h1 className="mt-4 font-display text-display-md-mobile sm:text-display-md">
-        G-Maal
-      </h1>
-      <p className="mt-4 max-w-xl text-body-lg text-on-surface-variant">
-        Aplikasi pencatatan dan pelaporan keuangan yang amanah, tenang, dan
-        transparan.
-      </p>
-      <div className="mt-10 flex flex-wrap items-center gap-4">
-        <span className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-4 py-2 text-label-lg text-on-primary-soft">
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            check_circle
-          </span>
-          KLIR / COCOK
-        </span>
-        <span className="inline-flex items-center gap-2 rounded-full bg-error-container px-4 py-2 text-label-lg text-on-error-container">
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            warning
-          </span>
-          PERLU CEK
-        </span>
-      </div>
-      <p className="mt-12 font-mono text-mono-md tabular-nums text-on-surface-variant">
-        Rp51.750.925,87
-      </p>
+    <div className="mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center px-4 text-center">
+      <span className="material-symbols-outlined text-[40px] text-outline" aria-hidden="true">
+        link_off
+      </span>
+      <h1 className="mt-4 font-display text-headline-lg">{judul}</h1>
+      <p className="mt-2 max-w-md text-body-md text-on-surface-variant">{deskripsi}</p>
     </div>
-  )
+  );
 }
 
-export default App
+// Beranda publik: / atau /?p=... (Link Publik terkompresi)
+function Beranda() {
+  const [searchParams] = useSearchParams();
+  const p = searchParams.get('p');
+
+  if (p) {
+    const hasil = decodePaketParam(p);
+    if (hasil.status === 'ok') return <Kesimpulan paket={hasil.paket} />;
+    return (
+      <StatusMessage
+        judul="Tautan tidak valid"
+        deskripsi="Link laporan ini rusak atau sudah tidak berlaku. Minta tautan terbaru kepada bendahara."
+      />
+    );
+  }
+
+  const hasil = paketDariDataLokal();
+  return <Kesimpulan paket={hasil.status === 'ok' ? hasil.paket : null} />;
+}
+
+// Preview admin dari data localStorage
+function KesimpulanPreview() {
+  const hasil = paketDariDataLokal();
+  return (
+    <Kesimpulan paket={hasil.status === 'ok' ? hasil.paket : null} previewAdmin />
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Beranda />} />
+          <Route path="/login" element={<LoginAdmin />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/admin/pencatatan" replace />} />
+            <Route path="pencatatan" element={<Pencatatan />} />
+            <Route path="laporan" element={<Laporan />} />
+            <Route path="kesimpulan" element={<KesimpulanPreview />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
