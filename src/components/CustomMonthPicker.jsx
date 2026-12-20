@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
+import * as Popover from '@radix-ui/react-popover';
 
 const BULAN = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -7,68 +7,34 @@ const BULAN = [
 ];
 
 export default function CustomMonthPicker({ value, onChange, className = '' }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [dropdownPosition, setDropdownPosition] = useState('left');
-  const containerRef = useRef(null);
+  const [open, setOpen] = useState(false);
 
   const selectedMonth = value ? parseInt(value.split('-')[1], 10) - 1 : null;
-
-  // Use state for year navigation, initialize from value or current year
-  const [tempYear, setTempYear] = useState(() => {
-    if (value) {
-      return parseInt(value.split('-')[0], 10);
-    }
-    return new Date().getFullYear();
-  });
+  const tempYearFromValue = value ? parseInt(value.split('-')[0], 10) : null;
+  const [tempYear, setTempYear] = useState(() => tempYearFromValue ?? new Date().getFullYear());
+  const [baseYear] = useState(() => tempYearFromValue ?? new Date().getFullYear());
 
   const displayValue = value
     ? `${BULAN[selectedMonth]} ${parseInt(value.split('-')[0], 10)}`
     : 'Pilih periode';
 
-  // Calculate dropdown position to avoid being cut off
-  useEffect(() => {
-    if (isOpen && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const windowWidth = window.innerWidth;
-      const dropdownWidth = 288; // w-72 = 18rem = 288px
-
-      // If dropdown would be cut off on the right, align to right edge
-      if (rect.right + dropdownWidth > windowWidth) {
-        setDropdownPosition('right');
-      } else {
-        setDropdownPosition('left');
-      }
-    }
-  }, [isOpen]);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   function handleMonthClick(monthIndex) {
     const monthValue = String(monthIndex + 1).padStart(2, '0');
     onChange(`${tempYear}-${monthValue}`);
-    setIsOpen(false);
+    setOpen(false);
   }
 
   function handlePreviousYear() {
-    setTempYear((prev) => prev - 1);
+    setTempYear(prev => prev - 1);
   }
 
   function handleNextYear() {
-    setTempYear((prev) => prev + 1);
+    setTempYear(prev => prev + 1);
   }
 
   function handleClear() {
     onChange('');
-    setIsOpen(false);
+    setOpen(false);
   }
 
   function handleThisMonth() {
@@ -76,58 +42,33 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     onChange(`${year}-${month}`);
-    setIsOpen(false);
+    setOpen(false);
   }
 
-  // Hitung posisi dan dimensi untuk portal positioning
-  const [dropdownRect, setDropdownRect] = useState(null);
-  useEffect(() => {
-    if (isOpen && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      setDropdownRect(rect);
-    } else {
-      setDropdownRect(null);
-    }
-  }, [isOpen]);
-
   return (
-    <div ref={containerRef} className={`relative inline-block ${className}`}>
-      {/* Trigger button — pill periode sesuai header desain */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-low px-4 py-1.5 font-label text-label-lg text-on-surface outline-none transition duration-150 hover:bg-surface-container-high active:scale-95"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-      >
-        <span className="material-symbols-outlined text-[18px] text-ghifari-green" aria-hidden="true">
-          calendar_month
-        </span>
-        <span className={value ? 'text-on-surface' : 'text-on-surface-variant'}>{displayValue}</span>
-        <span
-          className={`material-symbols-outlined text-[16px] text-on-surface-variant transition-transform duration-200 ${
-            isOpen ? 'rotate-180' : ''
-          }`}
-          aria-hidden="true"
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger asChild>
+        <button
+          type="button"
+          className={`inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-low px-4 py-1.5 font-label text-label-lg text-on-surface outline-none transition duration-150 hover:bg-surface-container-high active:scale-95 ${className}`}
+          aria-label="Pilih periode"
         >
-          expand_more
-        </span>
-      </button>
+          <span className="material-symbols-outlined text-[18px] text-ghifari-green" aria-hidden="true">
+            calendar_month
+          </span>
+          <span className={value ? 'text-on-surface' : 'text-on-surface-variant'}>{displayValue}</span>
+          <span className="material-symbols-outlined text-[16px] text-on-surface-variant transition-transform duration-200">
+            expand_more
+          </span>
+        </button>
+      </Popover.Trigger>
 
-      {/* Month picker dropdown — rendered via portal ke document.body */}
-      {isOpen && dropdownRect &&
-        createPortal(
-          <div
-            className="animate-pop fixed z-[10000] w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-outline-variant bg-surface-container-lowest shadow-lg"
-            style={{
-              top: `${dropdownRect.bottom + 4}px`,
-              left: dropdownPosition === 'right'
-                ? `${dropdownRect.right - 288}px`
-                : `${dropdownRect.left}px`,
-            }}
-            role="dialog"
-            aria-modal="true"
-          >
+      <Popover.Portal>
+        <Popover.Content
+          className="animate-pop z-[9999] w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-outline-variant bg-surface-container-lowest shadow-lg"
+          sideOffset={4}
+          align="start"
+        >
           {/* Year header */}
           <div className="flex items-center justify-between border-b border-outline-variant px-4 py-3">
             <button
@@ -152,7 +93,7 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
           {/* Month grid */}
           <div className="grid grid-cols-3 gap-1 p-2">
             {BULAN.map((bulan, index) => {
-              const isSelected = selectedMonth === index;
+              const isSelected = selectedMonth === index && tempYear === baseYear;
               return (
                 <button
                   key={bulan}
@@ -188,9 +129,8 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
               Bulan ini
             </button>
           </div>
-        </div>,
-        document.body
-      )}
-    </div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

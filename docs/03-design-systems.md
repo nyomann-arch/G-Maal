@@ -240,21 +240,51 @@ Component implementations live as individual HTML sticker sheet files in
 - Logout button at bottom
 - Responsive design with tooltips when collapsed
 
-### Custom Components
+### Custom Components (Radix UI)
 
 **CustomSelect** (`CustomSelect.jsx`)
-- Replaces native `<select>` for better styling control
-- Keyboard navigation support
-- Group headers with sticky positioning
-- Portal-based dropdown to avoid overflow issues
-- Hover and keyboard highlighting
+- Menggunakan `@radix-ui/react-select` untuk dropdown kategori
+- Grouped options dengan Select.Group dan Select.Label
+- Keyboard navigation built-in (Arrow keys, Enter, Escape)
+- Portal-based rendering untuk menghindari clipping
+- Accessibility built-in (ARIA attributes)
+- Consistent styling dengan design system
 
 **CustomMonthPicker** (`CustomMonthPicker.jsx`)
-- Replaces native month input
-- Year navigation with previous/next buttons
-- 3x4 grid layout for months
-- Portal-based dropdown
+- Menggunakan `@radix-ui/react-popover` untuk pemilihan periode
+- Year navigation dengan tombol previous/next
+- 3x4 grid layout untuk bulan
+- Portal-based rendering dengan collision detection
 - Smooth animations
+- Auto-positioning untuk menghindari overflow
+
+### Error Handling & Feedback
+
+**ErrorBoundary** (`ErrorBoundary.jsx`)
+- Menggunakan `react-error-boundary` untuk menangani runtime errors
+- Fallback UI dengan tombol "Coba Lagi"
+- Error logging untuk debugging
+- Global error handlers untuk uncaught errors
+
+**Toast Notifications** (`Toast.jsx`)
+- Menggunakan `react-hot-toast` untuk feedback instant
+- Predefined toast messages untuk konsistensi:
+  - Transaksi berhasil ditambahkan/dihapus
+  - Paste massal berhasil
+  - Link publik disalin
+  - Login/logout berhasil
+  - Data tersimpan
+- Custom styling sesuai design system
+- Auto-dismiss setelah 3 detik
+
+### Form Validation
+
+**Zod Validation** (`lib/validation.js`)
+- `transaksiSchema` untuk validasi transaksi
+- `passcodeSchema` untuk validasi passcode admin
+- `searchSchema` untuk validasi search/filter
+- Type-safe validation dengan error messages yang jelas
+- Helper function `parseNominalWithZod`
 
 ### Public Page Components
 
@@ -265,3 +295,4 @@ Component implementations live as individual HTML sticker sheet files in
 - Dana Amanah footer
 - Print-optimized styling
 - Responsive design for mobile/desktop
+- Icon "verified" dari Material Symbols (optimized loading)

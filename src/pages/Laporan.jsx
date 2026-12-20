@@ -10,6 +10,7 @@ import {
 import { labelDariPeriode, periodeBerikutnya } from '../lib/periode';
 import PanelCheckBalance from '../components/PanelCheckBalance';
 import LinkPublikModal from '../components/LinkPublikModal';
+import { showToast } from '../components/Toast';
 
 const AMANAH_ROWS = [
   { key: 'zakatFisik', label: 'Zakat Maal — Kas Fisik' },
@@ -229,7 +230,10 @@ export default function Laporan() {
         'Seluruh saldo akhir akan dipindahkan sebagai saldo awal bulan berikutnya ' +
         'dan daftar transaksi akan dikosongkan. Lanjutkan?',
     );
-    if (ok) tutupBuku();
+    if (ok) {
+      tutupBuku();
+      showToast.success('Tutup buku berhasil!');
+    }
   }
 
   return (

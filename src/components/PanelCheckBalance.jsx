@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatRupiah, parseRupiahInput, fromCents, toCents } from '../lib/financeEngine';
+import { showToast } from './Toast';
 
 // formatRupiahTanda — nominal dengan tanda +/- eksplisit untuk selisih.
 function formatRupiahTanda(cents) {
@@ -26,7 +27,10 @@ function InputRupiah({ label, value, onCommit, placeholder = '0' }) {
 
   function commit() {
     const cents = parseRupiahInput(teks);
-    if (cents !== null) onCommit(fromCents(cents));
+    if (cents !== null) {
+      onCommit(fromCents(cents));
+      showToast.success('Rekonsiliasi berhasil disimpan');
+    }
     setTeks('');
     setFokus(false);
   }

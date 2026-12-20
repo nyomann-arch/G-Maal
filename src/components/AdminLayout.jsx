@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { showToast } from './Toast';
 
 const navItems = [
   { to: '/admin/pencatatan', label: 'Pencatatan Harian', icon: 'edit_calendar' },
@@ -15,16 +16,25 @@ export default function AdminLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   function handleLogout() {
+    // Clear session storage first
+    sessionStorage.removeItem('gmaal:auth:v1');
+    // Logout will update auth state
     logout();
-    // Paksa navigasi ke halaman publik untuk menghindari ProtectedRoute
-    window.location.replace('/#/');
+    showToast.logoutBerhasil();
+    // Use setTimeout to ensure React state update completes
+    setTimeout(() => {
+      window.location.href = '/#/';
+    }, 50);
   }
 
   return (
     <div className="min-h-svh bg-surface flex">
       <aside className={`${isCollapsed ? 'w-20' : 'w-64'} border-r border-outline-variant bg-surface-container-lowest print:hidden flex flex-col transition-all duration-300 sticky top-0 h-screen`}>
         <div className={`flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-6'} py-6 border-b border-outline-variant`}>
-          <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-10 w-10 rounded-xl flex-shrink-0" />
+          <picture>
+            <source srcSet="/g-maal-icon.webp" type="image/webp" />
+            <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-10 w-10 rounded-xl flex-shrink-0" loading="eager" />
+          </picture>
           {!isCollapsed && (
             <div>
               <p className="font-display text-title-md leading-tight">G-Maal</p>

@@ -1,5 +1,5 @@
 import { HashRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
 import { buatPaketPublik } from './lib/financeEngine';
@@ -7,14 +7,21 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import LoginAdmin from './pages/LoginAdmin';
 import Kesimpulan from './pages/Kesimpulan';
-import Pencatatan from './pages/Pencatatan';
-import Laporan from './pages/Laporan';
 import { decodePaketParam, paketDariDataLokal } from './lib/publicLink';
+import ErrorBoundary from './components/ErrorBoundary';
+import { ToastContainer } from './components/Toast';
+
+// Lazy load admin pages untuk code splitting
+const Pencatatan = lazy(() => import('./pages/Pencatatan'));
+const Laporan = lazy(() => import('./pages/Laporan'));
 
 function StatusMessage({ judul, deskripsi }) {
   return (
     <div className="animate-fade-up mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center px-4 text-center">
-      <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-16 w-16 rounded-xl opacity-50" />
+      <picture>
+        <source srcSet="/g-maal-icon.webp" type="image/webp" />
+        <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-16 w-16 rounded-xl opacity-50" loading="lazy" />
+      </picture>
       <h1 className="mt-4 font-display text-headline-lg">{judul}</h1>
       <p className="mt-2 max-w-md text-body-md text-on-surface-variant">{deskripsi}</p>
     </div>
@@ -77,29 +84,40 @@ function KesimpulanPreview() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <DataProvider>
-      <HashRouter>
-        <Routes>
-          <Route path="/" element={<Beranda />} />
-          <Route path="/login" element={<LoginAdmin />} />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute>
-                <AdminLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<Navigate to="/admin/pencatatan" replace />} />
-            <Route path="pencatatan" element={<Pencatatan />} />
-            <Route path="laporan" element={<Laporan />} />
-            <Route path="kesimpulan" element={<KesimpulanPreview />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </HashRouter>
-      </DataProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <ToastContainer />
+      <AuthProvider>
+        <DataProvider>
+          <HashRouter>
+            <Routes>
+            <Route path="/" element={<Beranda />} />
+            <Route path="/login" element={<LoginAdmin />} />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<Navigate to="/admin/pencatatan" replace />} />
+              <Route path="pencatatan" element={
+                <Suspense fallback={<div className="animate-pulse text-center py-12 text-on-surface-variant">Loading...</div>}>
+                  <Pencatatan />
+                </Suspense>
+              } />
+              <Route path="laporan" element={
+                <Suspense fallback={<div className="animate-pulse text-center py-12 text-on-surface-variant">Loading...</div>}>
+                  <Laporan />
+                </Suspense>
+              } />
+              <Route path="kesimpulan" element={<KesimpulanPreview />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </HashRouter>
+        </DataProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

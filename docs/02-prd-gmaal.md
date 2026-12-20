@@ -47,6 +47,18 @@ Aplikasi ini berfokus pada **3 fitur utama** dengan **2 peran pengguna** yang di
 - Buku Kas Zakat terpisah dan modul LPJ Kajian (seluruh mutasinya cukup dicatat via grup kategori *Dana Amanah* di *Pencatatan Harian*).
 - Backend, database, atau sinkronisasi real-time antar perangkat.
 
+### 3.3 Implementasi di Luar Scope Milestone (Post-MVP)
+Fitur-fitur berikut diimplementasikan setelah MVP untuk meningkatkan UX dan reliability:
+
+- **Error Boundary**: Menggunakan `react-error-boundary` untuk mencegah crash aplikasi dan memberikan fallback UI.
+- **Toast Notifications**: Menggunakan `react-hot-toast` untuk feedback instant pada setiap aksi user (transaksi, login, logout, dll).
+- **Form Validation**: Menggunakan `zod` untuk validasi data yang type-safe dan error messages yang jelas.
+- **Radix UI Components**: Menggunakan `@radix-ui/react-select` dan `@radix-ui/react-popover` untuk dropdown yang robust dan accessible.
+- **PWA (Progressive Web App)**: Menggunakan `vite-plugin-pwa` untuk caching, offline support, dan installable behavior.
+- **HashRouter**: Menggunakan `HashRouter` dari react-router-dom untuk kompatibilitas static hosting.
+- **Code Splitting**: Menggunakan `React.lazy()` dan manual code splitting untuk optimal bundle size.
+- **Icon Optimization**: WebP format dengan fallback PNG untuk loading cepat (67% smaller).
+
 ---
 
 ## 4. Spesifikasi Fitur & Aturan Bisnis
@@ -215,17 +227,34 @@ Karena menggunakan **Pencatatan 1 Pintu**, seluruh mutasi bulan berjalan cukup d
 
 ### 8.1 Loading & First Paint
 - **Font Loading Async**: Google Fonts dimuat secara async untuk mempercepat First Contentful Paint (FCP)
-- **Icon Preloading**: G-Maal icon dipreload untuk mengurangi delay render
+- **Icon Optimization**: G-Maal icon dioptimasi ke WebP (67% smaller) dengan fallback PNG
+- **Resource Hints**: Preconnect, dns-prefetch, preload untuk critical resources
 - **CSS Background**: Background color diset di CSS untuk mencegah flash of unstyled content
 - **No Loading Screen**: Tidak ada loading indicator yang mengganggu; app render langsung
 
 ### 8.2 Build Optimization
 - **Vite Build**: CSS minification, modern browser target (ES2020)
 - **Production vs Development**: StrictMode hanya di development untuk menghindari double rendering
-- **Bundle Size**: ~330KB JS (98KB gzipped), ~77KB CSS (13KB gzipped)
+- **Bundle Size**: ~165KB JS (51KB gzipped), ~79KB CSS (13KB gzipped)
+- **Code Splitting**: React.lazy() untuk lazy loading pages (Pencatatan, Laporan, Kesimpulan)
+- **Manual Code Splitting**: Vendor chunks untuk React, Radix UI, utils
+- **PWA**: Service worker untuk caching dan offline support
 
 ### 8.3 User Experience
 - **Sidebar Navigation**: Collapsible sidebar dengan smooth transition (300ms)
-- **Custom Components**: CustomSelect dan CustomMonthPicker menggantikan elemen native browser
+- **Radix UI Components**: CustomSelect dan CustomMonthPicker menggunakan Radix UI untuk dropdown yang robust
+- **Error Boundary**: Mencegah crash aplikasi dengan fallback UI yang user-friendly
+- **Toast Notifications**: Feedback instant untuk setiap aksi user
+- **Form Validation**: Validasi data dengan zod untuk error messages yang jelas
 - **Micro-animations**: Smooth transitions untuk hover, active states, dan page transitions
 - **Responsive Design**: Mobile-first approach dengan breakpoint yang tepat
+- **Accessibility**: Radix UI components dengan ARIA attributes built-in
+
+### 8.4 Deployment
+- **Static Hosting**: HashRouter untuk kompatibilitas dengan Vercel, Netlify, GitHub Pages
+- **Configuration Files**:
+  - `vercel.json` - Konfigurasi untuk Vercel
+  - `netlify.toml` - Konfigurasi untuk Netlify
+  - `public/_redirects` - Konfigurasi untuk Netlify redirects
+- **PWA Manifest**: `manifest.webmanifest` untuk installable behavior
+- **Service Worker**: `sw.js` untuk caching dan offline support

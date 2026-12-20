@@ -6,6 +6,8 @@ import {
   buatTransaksi,
 } from '../lib/financeEngine';
 import CustomSelect from './CustomSelect';
+import { showToast } from './Toast';
+import { transaksiSchema } from '../lib/validation';
 
 const GRUP_ORDER = ['operasional', 'renovasi', 'amanah'];
 const GRUP_LABEL = {
@@ -80,8 +82,10 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
       );
       setQuickNominal('');
       setError('');
+      showToast.transaksiDitambahkan();
     } catch (err) {
       setError(err.message);
+      showToast.error(err.message);
     }
   }
 
@@ -97,6 +101,22 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
       return;
     }
     try {
+      // Validate dengan zod schema
+      const validationResult = transaksiSchema.safeParse({
+        tipe,
+        kategori,
+        nominal: nominal.toString(),
+        keterangan,
+        nama,
+      });
+
+      if (!validationResult.success) {
+        const firstError = validationResult.error.errors[0];
+        setError(firstError.message);
+        showToast.error(firstError.message);
+        return;
+      }
+
       const tx = buatTransaksi({
         tipe,
         kategori,
@@ -109,8 +129,10 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
       setKeterangan('');
       setNama('');
       setError('');
+      showToast.transaksiDitambahkan();
     } catch (err) {
       setError(err.message);
+      showToast.error(err.message);
     }
   }
 

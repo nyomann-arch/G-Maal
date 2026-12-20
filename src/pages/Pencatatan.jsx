@@ -10,6 +10,7 @@ import TransaksiForm from '../components/TransaksiForm';
 import DaftarTransaksi from '../components/DaftarTransaksi';
 import PasteMassalModal from '../components/PasteMassalModal';
 import CustomMonthPicker from '../components/CustomMonthPicker';
+import { showToast } from '../components/Toast';
 
 // RingkasKolom — rincian subtotal per kategori untuk satu arah (masuk/keluar),
 // mengikuti section "Ringkas Pemasukan / Pengeluaran" pada desain HTML.
@@ -60,6 +61,21 @@ export default function Pencatatan() {
   const { data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode } = useData();
   const [pasteOpen, setPasteOpen] = useState(false);
 
+  const handleHapusTransaksi = (id) => {
+    hapusTransaksi(id);
+    showToast.transaksiDihapus();
+  };
+
+  const handlePasteMassal = (transaksiList) => {
+    try {
+      addTransaksiMassal(transaksiList);
+      showToast.pasteMassalBerhasil(transaksiList.length);
+      setPasteOpen(false);
+    } catch (err) {
+      showToast.pasteMassalGagal(err.message);
+    }
+  };
+
   const transaksi = data.transaksi;
   const periodeLabel = data.labelPeriode || 'periode berjalan';
 
@@ -102,7 +118,7 @@ export default function Pencatatan() {
           className="animate-fade-up flex flex-col gap-8 lg:col-span-7"
           style={{ animationDelay: '160ms' }}
         >
-          <DaftarTransaksi transaksi={transaksi} onHapus={hapusTransaksi} />
+          <DaftarTransaksi transaksi={transaksi} onHapus={handleHapusTransaksi} />
 
           {/* Ringkasan subtotal per kategori */}
           <section className="grid grid-cols-1 gap-8 border-t border-outline-variant pt-8 md:grid-cols-2">
@@ -125,7 +141,7 @@ export default function Pencatatan() {
       <PasteMassalModal
         open={pasteOpen}
         onClose={() => setPasteOpen(false)}
-        onAddMassal={addTransaksiMassal}
+        onAddMassal={handlePasteMassal}
       />
     </div>
   );

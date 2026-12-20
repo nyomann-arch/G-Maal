@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useData } from '../context/DataContext';
 import { buatPaketPublik } from '../lib/financeEngine';
 import { encodePaketParam } from '../lib/publicLink';
+import { showToast } from './Toast';
 
 // LinkPublikModal — generate Link Publik terkompresi (?p=...) untuk halaman Kesimpulan.
 // Paket sudah tersanitasi oleh buatPaketPublik (tanpa data internal/admin).
@@ -38,9 +39,11 @@ export default function LinkPublikModal({ open, onClose }) {
     try {
       await navigator.clipboard.writeText(url);
       setTersalin(true);
+      showToast.linkDisalin();
       setTimeout(() => setTersalin(false), 2000);
     } catch {
       // clipboard tidak tersedia — user bisa menyalin manual dari kolom
+      showToast.linkDisalinGagal();
     }
   }
 

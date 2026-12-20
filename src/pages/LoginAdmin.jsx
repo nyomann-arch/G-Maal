@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { showToast } from '../components/Toast';
+import { passcodeSchema } from '../lib/validation';
 
 export default function LoginAdmin() {
   const { isAdmin, login } = useAuth();
@@ -15,12 +17,23 @@ export default function LoginAdmin() {
 
   function handleSubmit(e) {
     e.preventDefault();
+
+    // Validate dengan zod schema
+    const validationResult = passcodeSchema.safeParse({ passcode });
+    if (!validationResult.success) {
+      const firstError = validationResult.error.errors[0];
+      showToast.error(firstError.message);
+      return;
+    }
+
     if (login(passcode)) {
       const tujuan = location.state?.from?.pathname || '/admin/pencatatan';
       navigate(tujuan, { replace: true });
+      showToast.loginBerhasil();
     } else {
       setSalah(true);
       setPasscode('');
+      showToast.loginGagal('Passcode salah');
     }
   }
 
@@ -28,7 +41,10 @@ export default function LoginAdmin() {
     <div className="flex min-h-svh items-center justify-center bg-surface px-4">
       <div className="animate-pop w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-8">
         <div className="mb-6 flex items-center gap-3">
-          <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-11 w-11 rounded-xl" />
+          <picture>
+            <source srcSet="/g-maal-icon.webp" type="image/webp" />
+            <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-11 w-11 rounded-xl" loading="eager" />
+          </picture>
           <div>
             <h1 className="font-display text-headline-md">Masuk Admin</h1>
             <p className="text-body-md text-on-surface-variant">
@@ -74,7 +90,7 @@ export default function LoginAdmin() {
         </form>
 
         <p className="mt-6 text-center">
-          <a href="/" className="text-label-lg text-on-surface-variant underline-offset-4 hover:underline">
+          <a href="#/" className="text-label-lg text-on-surface-variant underline-offset-4 hover:underline">
             ← Kembali ke halaman publik
           </a>
         </p>

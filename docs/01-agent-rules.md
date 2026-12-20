@@ -54,10 +54,15 @@ Stack yang digunakan:
 - **Framework & Build Tool:** **React 18+ dengan Vite**.
 - **Styling:** **Tailwind CSS** yang dikonfigurasi menggunakan seluruh token warna, tipografi, spasi, dan radius dari `03-design-systems.md`.
 - **Tipografi & Ikon:** Google Fonts (*Wix Madefor Display*, *Instrument Sans*, *Spline Sans Mono*) dan *Material Symbols Outlined* sesuai spesifikasi Stitch.
-- **Routing:** `react-router-dom` untuk memisahkan rute Publik dan rute terproteksi Admin.
+- **Routing:** `react-router-dom` dengan **HashRouter** untuk kompatibilitas static hosting.
 - **Penyimpanan Data Lokal:** `localStorage` untuk menyimpan data kerja Admin secara otomatis di browser perangkat bendahara.
 - **Kompresi Link Publik:** `lz-string` untuk mengemas paket data halaman *Kesimpulan* ke dalam parameter URL `?p=...`.
 - **Cetak / PDF:** Print stylesheet (`@media print` / kelas `print:` Tailwind) untuk halaman *Kesimpulan*.
+- **UI Components:** **Radix UI** (Select & Popover) untuk dropdown yang robust.
+- **Error Handling:** **react-error-boundary** untuk mencegah crash aplikasi.
+- **Toast Notifications:** **react-hot-toast** untuk feedback instant ke user.
+- **Form Validation:** **zod** untuk validasi data yang type-safe.
+- **PWA:** **vite-plugin-pwa** untuk caching, offline support, dan installable behavior.
 
 ### 3.2 Teknologi & Fitur yang tidak boleh digunakan untuk MVP
 
@@ -130,19 +135,46 @@ Saat Admin membuat **Link Publik** (`?p=...`), fungsi generator paket **dilarang
 - **Sticky Positioning**: Sidebar tetap di viewport saat scroll
 - **Logout Button**: Terletak di bawah sidebar, full-width
 
-### 7.2 Custom Components
-- **CustomSelect**: Menggantikan `<select>` native untuk styling yang lebih baik
-  - Keyboard navigation support
-  - Group headers dengan sticky positioning
-  - Portal-based dropdown untuk menghindari overflow
-- **CustomMonthPicker**: Menggantikan input bulan native
+### 7.2 Custom Components (Radix UI)
+- **CustomSelect**: Menggunakan `@radix-ui/react-select` untuk dropdown kategori
+  - Grouped options dengan Select.Group dan Select.Label
+  - Keyboard navigation built-in (Arrow keys, Enter, Escape)
+  - Portal-based rendering untuk menghindari clipping
+  - Accessibility built-in (ARIA attributes)
+- **CustomMonthPicker**: Menggunakan `@radix-ui/react-popover` untuk pemilihan periode
   - Year navigation dengan tombol previous/next
   - Grid layout 3x4 untuk bulan
-  - Portal-based dropdown
+  - Portal-based rendering
+  - Auto-positioning dengan collision detection
 
-### 7.3 Performance Optimizations
+### 7.3 Error Handling & Feedback
+- **ErrorBoundary**: `react-error-boundary` untuk menangani runtime errors
+  - Fallback UI dengan tombol "Coba Lagi"
+  - Error logging untuk debugging
+  - Global error handlers untuk uncaught errors
+- **Toast Notifications**: `react-hot-toast` untuk feedback instant
+  - Predefined toast messages untuk konsistensi
+  - Custom styling sesuai design system
+  - Auto-dismiss setelah 3 detik
+
+### 7.4 Form Validation
+- **Zod Schema**: Validasi data dengan schema yang type-safe
+  - `transaksiSchema` untuk validasi transaksi
+  - `passcodeSchema` untuk validasi passcode admin
+  - Error messages yang jelas dan konsisten
+
+### 7.5 Performance Optimizations
+- **PWA**: Service worker untuk caching dan offline support
+  - Precache critical assets
+  - Runtime caching untuk fonts dan images
+  - Auto-update service worker
+- **Code Splitting**: React.lazy() untuk lazy loading pages
+  - Pencatatan, Laporan, Kesimpulan di-split ke chunks terpisah
+  - Vendor chunks untuk React, Radix UI, utils
 - **Font Loading**: Async loading dengan `media="print" onload="this.media='all'"`
-- **Icon Preloading**: `<link rel="preload">` untuk G-Maal icon
-- **Vite Config**: CSS minification, modern browser target (ES2020)
+- **Icon Optimization**: WebP dengan fallback PNG (67% smaller)
+- **Resource Hints**: Preconnect, dns-prefetch, preload untuk critical resources
+- **CSS minification**: CSS di-minify untuk smaller size
+- **Modern browser target**: ES2020 untuk optimal performance
 - **No Loading Screen**: App render langsung tanpa loading indicator yang mengganggu
 - **CSS Background**: Background color diset untuk mencegah flash of unstyled content
