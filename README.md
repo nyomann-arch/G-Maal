@@ -1,4 +1,6 @@
-# G-Maal — Ghifari Financial App
+<p align="center">
+  <img src="public/g-maal-logo.svg" width="450">
+</p>
 
 **Aplikasi pencatatan dan pelaporan keuangan masjid/lembaga yang mengutamakan amanah, ketenangan, dan kejelasan.**
 
