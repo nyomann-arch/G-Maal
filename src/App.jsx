@@ -38,7 +38,31 @@ function Beranda() {
   }
 
   const hasil = paketDariDataLokal();
-  return <Kesimpulan paket={hasil.status === 'ok' ? hasil.paket : null} />;
+  // Selalu tampilkan Kesimpulan dengan data yang ada (kosong atau tidak)
+  return <Kesimpulan paket={hasil.status === 'ok' ? hasil.paket : createEmptyPaket()} />;
+}
+
+// Buat paket kosong dengan nilai nol untuk tampilan default
+function createEmptyPaket() {
+  return {
+    kpi: {
+      saldoOperasional: 0,
+      totalPemasukan: 0,
+      totalPengeluaran: 0,
+    },
+    rincian: {
+      pemasukan: [],
+      pengeluaran: [],
+    },
+    danaAmanah: {
+      zakatMaal: 0,
+      itikaf: 0,
+      kajianSpesial: 0,
+      total: 0,
+    },
+    kebutuhanTalanganRenovasi: 0,
+    labelPeriode: 'Periode berjalan',
+  };
 }
 
 // Preview admin dari data live (tersanitasi lewat buatPaketPublik)
