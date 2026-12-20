@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { muatData } from '../lib/storage';
+import { useData } from '../context/DataContext';
 import { computeLaporan, formatRupiah } from '../lib/financeEngine';
 
 // Laporan & Rekonsiliasi — fitur lengkap dibangun pada Milestone 5.
 // Halaman ini menampilkan ringkasan hasil hitung saat ini.
 export default function Laporan() {
-  const data = useMemo(() => muatData(), []);
-  const l = useMemo(() => computeLaporan(data ?? {}), [data]);
+  const { data } = useData();
+  const l = useMemo(() => computeLaporan(data), [data]);
 
   return (
     <div>

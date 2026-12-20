@@ -1,5 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { useMemo } from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { DataProvider, useData } from './context/DataContext';
+import { buatPaketPublik } from './lib/financeEngine';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import LoginAdmin from './pages/LoginAdmin';
@@ -40,17 +43,20 @@ function Beranda() {
   return <Kesimpulan paket={hasil.status === 'ok' ? hasil.paket : null} />;
 }
 
-// Preview admin dari data localStorage
+// Preview admin dari data live (tersanitasi lewat buatPaketPublik)
 function KesimpulanPreview() {
-  const hasil = paketDariDataLokal();
-  return (
-    <Kesimpulan paket={hasil.status === 'ok' ? hasil.paket : null} previewAdmin />
+  const { data } = useData();
+  const paket = useMemo(
+    () => (data.transaksi.length > 0 ? buatPaketPublik(data) : null),
+    [data],
   );
+  return <Kesimpulan paket={paket} previewAdmin />;
 }
 
 export default function App() {
   return (
     <AuthProvider>
+      <DataProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Beranda />} />
@@ -71,6 +77,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </DataProvider>
     </AuthProvider>
   );
 }
