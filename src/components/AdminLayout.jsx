@@ -23,7 +23,7 @@ export default function AdminLayout() {
     showToast.logoutBerhasil();
     // Use setTimeout to ensure React state update completes
     setTimeout(() => {
-      window.location.href = '/#/';
+      window.location.href = '/';
     }, 50);
   }
 

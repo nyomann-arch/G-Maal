@@ -10,6 +10,7 @@ import {
 import { labelDariPeriode, periodeBerikutnya } from '../lib/periode';
 import PanelCheckBalance from '../components/PanelCheckBalance';
 import LinkPublikModal from '../components/LinkPublikModal';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { showToast } from '../components/Toast';
 
 const AMANAH_ROWS = [
@@ -199,6 +200,7 @@ function KartuAmanah({ amanah, saldoAwal, mutasi, saldoTotalLaporan, labelPeriod
 export default function Laporan() {
   const { data, updateRekonsiliasi, tutupBuku } = useData();
   const [linkOpen, setLinkOpen] = useState(false);
+  const [tutupBukuOpen, setTutupBukuOpen] = useState(false);
 
   const l = useMemo(() => computeLaporan(data), [data]);
   const obs = l.onBalanceSheet;
@@ -224,16 +226,14 @@ export default function Laporan() {
     return buckets;
   }, [data.transaksi]);
 
-  function handleTutupBuku() {
-    const ok = window.confirm(
-      `Tutup buku periode ${data.labelPeriode || data.periode}?\n\n` +
-        'Seluruh saldo akhir akan dipindahkan sebagai saldo awal bulan berikutnya ' +
-        'dan daftar transaksi akan dikosongkan. Lanjutkan?',
-    );
-    if (ok) {
-      tutupBuku();
-      showToast.success('Tutup buku berhasil!');
-    }
+  function handleTutupBukuConfirm() {
+    tutupBuku();
+    showToast.success('Tutup buku berhasil!');
+    setTutupBukuOpen(false);
+  }
+
+  function handleTutupBukuClick() {
+    setTutupBukuOpen(true);
   }
 
   return (
@@ -278,7 +278,7 @@ export default function Laporan() {
             l={l}
             rekonsiliasi={data.rekonsiliasi ?? {}}
             onUpdate={updateRekonsiliasi}
-            onTutupBuku={handleTutupBuku}
+            onTutupBukuClick={handleTutupBukuClick}
             periodeBerikutnya={periodeBerikutnyaLabel}
           />
         </div>
@@ -304,6 +304,16 @@ export default function Laporan() {
       </section>
 
       <LinkPublikModal open={linkOpen} onClose={() => setLinkOpen(false)} />
+      <ConfirmDialog
+        open={tutupBukuOpen}
+        title="Tutup Buku Bulan Ini"
+        message={`Tutup buku periode ${data.labelPeriode || data.periode}?\n\nSeluruh saldo akhir akan dipindahkan sebagai saldo awal bulan berikutnya dan daftar transaksi akan dikosongkan. Lanjutkan?`}
+        confirmText="Tutup Buku"
+        cancelText="Batal"
+        variant="danger"
+        onConfirm={handleTutupBukuConfirm}
+        onCancel={() => setTutupBukuOpen(false)}
+      />
     </div>
   );
 }

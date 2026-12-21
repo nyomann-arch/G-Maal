@@ -1,26 +1,26 @@
 import { Toaster, toast } from 'react-hot-toast';
 
-// Toast configuration untuk G-Maal
+// Toast configuration untuk G-Maal — sesuai design system
 const toastOptions = {
   duration: 3000,
   style: {
-    background: '#1F2B24', // ghifari-card
-    color: '#F7F4EC', // ghifari-ivory
-    border: '1px solid #E8E2D2',
-    borderRadius: '8px',
+    background: '#FFFFFF',
+    color: '#181D18',
+    border: '1px solid #BFC9BD',
+    borderRadius: '12px',
     fontSize: '14px',
     fontFamily: 'Instrument Sans, sans-serif',
+    padding: '12px 16px',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
   },
   success: {
-    icon: '✅',
     style: {
-      border: '1px solid #16a34a',
+      border: '1px solid #126B37',
     },
   },
   error: {
-    icon: '❌',
     style: {
-      border: '1px solid #dc2626',
+      border: '1px solid #BA1A1A',
     },
   },
   loading: {
@@ -30,7 +30,29 @@ const toastOptions = {
 
 // Toast container component
 export function ToastContainer() {
-  return <Toaster {...toastOptions} position="top-right" />;
+  return (
+    <Toaster
+      {...toastOptions}
+      position="top-right"
+      toastOptions={{
+        className: 'toast-custom',
+        success: {
+          icon: (
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ghifari-green text-white">
+              <span className="material-symbols-outlined text-[16px]">check</span>
+            </div>
+          ),
+        },
+        error: {
+          icon: (
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-white">
+              <span className="material-symbols-outlined text-[16px]">close</span>
+            </div>
+          ),
+        },
+      }}
+    />
+  );
 }
 
 // Predefined toast functions untuk konsistensi

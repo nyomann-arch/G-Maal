@@ -1,5 +1,5 @@
-import { HashRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-import { lazy, Suspense, useMemo } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
 import { buatPaketPublik } from './lib/financeEngine';
@@ -29,9 +29,31 @@ function StatusMessage({ judul, deskripsi }) {
 }
 
 // Beranda publik: / atau /?p=... (Link Publik terkompresi)
+// Kompatibilitas: link lama berbentuk /#/?p=... tetap dibaca dari hash.
 function Beranda() {
   const [searchParams] = useSearchParams();
-  const p = searchParams.get('p');
+  const navigate = useNavigate();
+  let p = searchParams.get('p');
+
+  // Migrasi bookmark lama berbasis hash: '#/admin/laporan' → '/admin/laporan'.
+  // '#/?p=...' sudah ditangani lewat pembacaan `p` di bawah, jadi dilewati.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#/')) return;
+    const target = hash.slice(1);
+    if (target === '/' || target.includes('?p=')) return;
+    navigate(target, { replace: true });
+  }, [navigate]);
+  if (!p) {
+    const cocok = window.location.hash.match(/[?&]p=([^&#]+)/);
+    if (cocok) {
+      try {
+        p = decodeURIComponent(cocok[1]);
+      } catch {
+        p = null;
+      }
+    }
+  }
 
   if (p) {
     const hasil = decodePaketParam(p);
@@ -88,7 +110,7 @@ export default function App() {
       <ToastContainer />
       <AuthProvider>
         <DataProvider>
-          <HashRouter>
+          <BrowserRouter>
             <Routes>
             <Route path="/" element={<Beranda />} />
             <Route path="/login" element={<LoginAdmin />} />
@@ -115,7 +137,7 @@ export default function App() {
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </HashRouter>
+          </BrowserRouter>
         </DataProvider>
       </AuthProvider>
     </ErrorBoundary>

@@ -8,8 +8,22 @@ import { muatData, simpanData } from '../lib/storage';
 
 const DataContext = createContext(null);
 
+// Normalisasi data tersimpan: data lama/rusak di localStorage digabung dengan
+// struktur awal agar field wajib (transaksi, saldoAwal, rekonsiliasi) selalu ada.
+function normalisasiData(tersimpan) {
+  const awal = createInitialData();
+  if (!tersimpan || typeof tersimpan !== 'object') return awal;
+  return {
+    ...awal,
+    ...tersimpan,
+    saldoAwal: { ...awal.saldoAwal, ...(tersimpan.saldoAwal ?? {}) },
+    transaksi: Array.isArray(tersimpan.transaksi) ? tersimpan.transaksi : [],
+    rekonsiliasi: { ...awal.rekonsiliasi, ...(tersimpan.rekonsiliasi ?? {}) },
+  };
+}
+
 export function DataProvider({ children }) {
-  const [data, setData] = useState(() => muatData() ?? createInitialData());
+  const [data, setData] = useState(() => normalisasiData(muatData()));
 
   useEffect(() => {
     simpanData(data);

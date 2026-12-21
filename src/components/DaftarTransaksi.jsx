@@ -1,9 +1,31 @@
+import { useState } from 'react';
 import { cariKategori, formatRupiah, toCents } from '../lib/financeEngine';
+import ConfirmDialog from './ConfirmDialog';
 
 // DaftarTransaksi — ledger "Daftar Transaksi Terbaru" sesuai desain HTML:
 // tabel editorial dengan badge Aliran (Masuk/Keluar) dan aksi hapus.
 export default function DaftarTransaksi({ transaksi, onHapus }) {
   const urut = [...transaksi].reverse();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [txToDelete, setTxToDelete] = useState(null);
+
+  function handleHapusClick(tx) {
+    setTxToDelete(tx);
+    setConfirmOpen(true);
+  }
+
+  function handleConfirmDelete() {
+    if (txToDelete) {
+      onHapus(txToDelete.id);
+    }
+    setConfirmOpen(false);
+    setTxToDelete(null);
+  }
+
+  function handleCancelDelete() {
+    setConfirmOpen(false);
+    setTxToDelete(null);
+  }
 
   return (
     <section className="flex flex-col gap-6">
@@ -99,9 +121,7 @@ export default function DaftarTransaksi({ transaksi, onHapus }) {
                   <td className="px-4 py-2 text-right">
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm(`Hapus ${namaKategori}?`)) onHapus(tx.id);
-                      }}
+                      onClick={() => handleHapusClick(tx)}
                       aria-label={`Hapus ${namaKategori}`}
                       className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded text-on-surface-variant transition duration-150 hover:bg-error-container hover:text-on-error-container active:scale-90"
                     >
@@ -126,6 +146,17 @@ export default function DaftarTransaksi({ transaksi, onHapus }) {
           </tbody>
         </table>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Hapus Transaksi"
+        message={`Hapus ${txToDelete ? cariKategori(txToDelete.tipe, txToDelete.kategori)?.nama || 'transaksi ini' : 'transaksi ini'}?`}
+        confirmText="Hapus"
+        cancelText="Batal"
+        variant="danger"
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+      />
     </section>
   );
 }

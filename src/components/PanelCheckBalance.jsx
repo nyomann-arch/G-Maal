@@ -97,7 +97,7 @@ export default function PanelCheckBalance({
   l,
   rekonsiliasi,
   onUpdate,
-  onTutupBuku,
+  onTutupBukuClick,
   periodeBerikutnya,
 }) {
   const { porsi, totalRiilLDPS, selisih, status } = l.rekonsiliasi;
@@ -200,7 +200,7 @@ export default function PanelCheckBalance({
         </span>
         <button
           type="button"
-          onClick={onTutupBuku}
+          onClick={onTutupBukuClick}
           className="inline-flex cursor-pointer items-center justify-center gap-2 rounded bg-secondary px-6 py-2.5 font-label text-label-lg text-on-secondary transition duration-150 hover:bg-error active:scale-[0.98]"
         >
           <span className="material-symbols-outlined text-body-lg" aria-hidden="true">

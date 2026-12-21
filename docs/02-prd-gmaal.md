@@ -51,11 +51,13 @@ Aplikasi ini berfokus pada **3 fitur utama** dengan **2 peran pengguna** yang di
 Fitur-fitur berikut diimplementasikan setelah MVP untuk meningkatkan UX dan reliability:
 
 - **Error Boundary**: Menggunakan `react-error-boundary` untuk mencegah crash aplikasi dan memberikan fallback UI.
-- **Toast Notifications**: Menggunakan `react-hot-toast` untuk feedback instant pada setiap aksi user (transaksi, login, logout, dll).
+- **Toast Notifications**: Menggunakan `react-hot-toast` untuk feedback instant pada setiap aksi user (transaksi, login, logout, dll) dengan icon lingkaran Material Symbols.
+- **ConfirmDialog**: Modal konfirmasi kustom untuk aksi penting (hapus transaksi, tutup buku) dengan variant danger/info dan Escape key support.
 - **Form Validation**: Menggunakan `zod` untuk validasi data yang type-safe dan error messages yang jelas.
 - **Radix UI Components**: Menggunakan `@radix-ui/react-select` dan `@radix-ui/react-popover` untuk dropdown yang robust dan accessible.
 - **PWA (Progressive Web App)**: Menggunakan `vite-plugin-pwa` untuk caching, offline support, dan installable behavior.
-- **HashRouter**: Menggunakan `HashRouter` dari react-router-dom untuk kompatibilitas static hosting.
+- **BrowserRouter**: Menggunakan `BrowserRouter` dari react-router-dom (URL path-based) untuk kompatibilitas SEO, dengan SPA fallback di konfigurasi hosting. URL lama berbasis hash tetap didukung.
+- **SEO & Shareability**: Meta description, Open Graph, Twitter Card, canonical URL, `robots.txt`, `sitemap.xml`, `og-image.png` (1200×630), meta `google-site-verification` untuk Search Console, dan static HTML fallback di `index.html` untuk crawler.
 - **Code Splitting**: Menggunakan `React.lazy()` dan manual code splitting untuk optimal bundle size.
 - **Icon Optimization**: WebP format dengan fallback PNG untuk loading cepat (67% smaller).
 
@@ -65,7 +67,7 @@ Fitur-fitur berikut diimplementasikan setelah MVP untuk meningkatkan UX dan reli
 
 ### 4.1 Fitur 1: Pencatatan Harian (Admin — Pencatatan 1 Pintu)
 
-Bendahara mencatat seluruh transaksi periode bulan aktif menggunakan layout asimetris 5:7. Dropdown kategori dikelompokkan (`<optgroup>`) menjadi **Operasional Rutin**, **Renovasi / Non-Rutin**, dan **Dana Amanah (Off Balance Sheet)**.
+Bendahara mencatat seluruh transaksi periode bulan aktif menggunakan layout asimetris 5:7. Dropdown kategori dikelompokkan menjadi **Operasional Rutin**, **Renovasi / Non-Rutin**, dan **Dana Amanah (Off Balance Sheet)** melalui komponen `CustomSelect` (Radix UI, grouped options).
 
 #### Kategori Pemasukan (12 Pos)
 | Grup | Kode | Nama Kategori | Kolom Tambahan |
@@ -205,7 +207,7 @@ Karena menggunakan **Pencatatan 1 Pintu**, seluruh mutasi bulan berjalan cukup d
 - **Milestone 1 — Setup React + Vite + Tailwind & Design Tokens:** Inisialisasi proyek, konfigurasi `tailwind.config.js` sesuai *G-Maal Editorial Amanah*, dan integrasi Google Fonts + Material Symbols.
 - **Milestone 2 — Mesin Perhitungan (`financeEngine.js`):** Implementasi rumus berbasis integer sen, pemetaan 24 kategori (12 masuk + 12 keluar, On & Off Balance Sheet), dan sanitizer Paket Publik. Verifikasi dengan angka acuan Excel Ghifari.
 - **Milestone 3 — Autentikasi Sederhana & Routing:** Implementasi `AuthContext`, halaman `LoginAdmin`, `<ProtectedRoute>`, serta pemisahan rute Publik (`/`) dan Admin (`/admin/pencatatan`, `/admin/laporan`).
-- **Milestone 4 — Fitur 1 (Pencatatan Harian — 1 Pintu):** Layout asimetris 5:7, toggle Pemasukan/Pengeluaran, dropdown `<optgroup>` (Operasional, Renovasi, Dana Amanah), Mode Input Cepat + Paste Massal *Infaq Umum*, daftar transaksi dengan badge grup, dan ringkasan subtotal live.
+- **Milestone 4 — Fitur 1 (Pencatatan Harian — 1 Pintu):** Layout asimetris 5:7, toggle Pemasukan/Pengeluaran, dropdown kategori bergrup via `CustomSelect`, pemilih periode via `CustomMonthPicker`, Mode Input Cepat + Paste Massal *Infaq Umum*, daftar transaksi dengan badge grup, dan ringkasan subtotal live.
 - **Milestone 5 — Fitur 2 (Laporan & Rekonsiliasi):** Layout asimetris 7:5, tabel *On Balance Sheet*, *Panel Check & Balance* (termasuk pemecahan porsi On/Off Balance Sheet Fisik & BSI), *Talangan Renovasi*, *Dana Amanah* otomatis, modal *Buat Link Publik*, dan tombol *Tutup Buku*.
 - **Milestone 6 — Fitur 3 (Kesimpulan Publik), Cetak PDF & Publikasi:** Halaman *Kesimpulan* ramah jamaah, styling `@media print`, uji regresi, dan deploy ke Vercel/Netlify.
 
@@ -236,7 +238,7 @@ Karena menggunakan **Pencatatan 1 Pintu**, seluruh mutasi bulan berjalan cukup d
 - **Vite Build**: CSS minification, modern browser target (ES2020)
 - **Production vs Development**: StrictMode hanya di development untuk menghindari double rendering
 - **Bundle Size**: ~165KB JS (51KB gzipped), ~79KB CSS (13KB gzipped)
-- **Code Splitting**: React.lazy() untuk lazy loading pages (Pencatatan, Laporan, Kesimpulan)
+- **Code Splitting**: React.lazy() untuk lazy loading pages admin (Pencatatan & Laporan); `Kesimpulan` eager-loaded sebagai halaman publik utama
 - **Manual Code Splitting**: Vendor chunks untuk React, Radix UI, utils
 - **PWA**: Service worker untuk caching dan offline support
 
@@ -251,10 +253,11 @@ Karena menggunakan **Pencatatan 1 Pintu**, seluruh mutasi bulan berjalan cukup d
 - **Accessibility**: Radix UI components dengan ARIA attributes built-in
 
 ### 8.4 Deployment
-- **Static Hosting**: HashRouter untuk kompatibilitas dengan Vercel, Netlify, GitHub Pages
+- **Static Hosting**: BrowserRouter (path-based) untuk Vercel dan Netlify; memerlukan SPA fallback (`vercel.json` rewrite, `netlify.toml` + `public/_redirects`). GitHub Pages memerlukan trik `404.html` karena tidak ada history-API fallback native.
 - **Configuration Files**:
   - `vercel.json` - Konfigurasi untuk Vercel
   - `netlify.toml` - Konfigurasi untuk Netlify
   - `public/_redirects` - Konfigurasi untuk Netlify redirects
-- **PWA Manifest**: `manifest.webmanifest` untuk installable behavior
+- **PWA Manifest**: `manifest.webmanifest` untuk installable behavior (`lang: id`, `scope: /`)
 - **Service Worker**: `sw.js` untuk caching dan offline support
+- **SEO Files**: `public/robots.txt`, `public/sitemap.xml`, `public/og-image.png`, dan meta tags Open Graph/Twitter Card + `google-site-verification` di `index.html` — canonical masih placeholder domain dan wajib disesuaikan dengan domain produksi

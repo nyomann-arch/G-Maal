@@ -90,7 +90,7 @@ export default function LoginAdmin() {
         </form>
 
         <p className="mt-6 text-center">
-          <a href="#/" className="text-label-lg text-on-surface-variant underline-offset-4 hover:underline">
+          <a href="/" className="text-label-lg text-on-surface-variant underline-offset-4 hover:underline">
             ← Kembali ke halaman publik
           </a>
         </p>

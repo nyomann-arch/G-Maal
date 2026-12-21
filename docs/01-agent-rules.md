@@ -54,7 +54,7 @@ Stack yang digunakan:
 - **Framework & Build Tool:** **React 18+ dengan Vite**.
 - **Styling:** **Tailwind CSS** yang dikonfigurasi menggunakan seluruh token warna, tipografi, spasi, dan radius dari `03-design-systems.md`.
 - **Tipografi & Ikon:** Google Fonts (*Wix Madefor Display*, *Instrument Sans*, *Spline Sans Mono*) dan *Material Symbols Outlined* sesuai spesifikasi Stitch.
-- **Routing:** `react-router-dom` dengan **HashRouter** untuk kompatibilitas static hosting.
+- **Routing:** `react-router-dom` dengan **BrowserRouter** (path-based, SEO-friendly). Memerlukan SPA fallback di hosting (`vercel.json`, `netlify.toml`, `public/_redirects`) agar route dalam seperti `/admin/*` dan `/login` tetap menyajikan `index.html`. URL lama berbasis hash (`/#/?p=...`, `/#/admin/...`) tetap didukung lewat kompatibilitas di `App.jsx`.
 - **Penyimpanan Data Lokal:** `localStorage` untuk menyimpan data kerja Admin secara otomatis di browser perangkat bendahara.
 - **Kompresi Link Publik:** `lz-string` untuk mengemas paket data halaman *Kesimpulan* ke dalam parameter URL `?p=...`.
 - **Cetak / PDF:** Print stylesheet (`@media print` / kelas `print:` Tailwind) untuk halaman *Kesimpulan*.
@@ -63,6 +63,7 @@ Stack yang digunakan:
 - **Toast Notifications:** **react-hot-toast** untuk feedback instant ke user.
 - **Form Validation:** **zod** untuk validasi data yang type-safe.
 - **PWA:** **vite-plugin-pwa** untuk caching, offline support, dan installable behavior.
+- **SEO:** Meta description, Open Graph, Twitter Card, canonical, `robots.txt`, `sitemap.xml`, `og-image.png`, meta `google-site-verification` (Search Console), dan static HTML fallback di `index.html`. Domain canonical masih berupa placeholder (`g-maal.vercel.app`) dan wajib diganti sesuai domain produksi.
 
 ### 3.2 Teknologi & Fitur yang tidak boleh digunakan untuk MVP
 
@@ -110,6 +111,7 @@ Saat Admin membuat **Link Publik** (`?p=...`), fungsi generator paket **dilarang
 - **Presisi angka:** Gunakan helper `toCents(num)` dan `fromCents(cents)` untuk semua operasi aritmetika nominal Rupiah.
 - Gunakan token warna dan tipografi kustom di `tailwind.config.js` tanpa *arbitrary hex color*.
 - Terapkan `tabular-nums` pada setiap elemen yang menampilkan nominal uang.
+- **Jangan menghapus konten statis di dalam `<div id="root">` pada `index.html`.** Konten tersebut adalah fallback SEO (teks semantik untuk crawler & noscript) yang digantikan React saat mount — bagian dari strategi indexing, bukan sisa kode.
 
 ---
 
@@ -146,6 +148,7 @@ Saat Admin membuat **Link Publik** (`?p=...`), fungsi generator paket **dilarang
   - Grid layout 3x4 untuk bulan
   - Portal-based rendering
   - Auto-positioning dengan collision detection
+  - Validasi format periode `YYYY-MM` (bulan 01–12) dengan fallback "Pilih periode"
 
 ### 7.3 Error Handling & Feedback
 - **ErrorBoundary**: `react-error-boundary` untuk menangani runtime errors
@@ -155,7 +158,13 @@ Saat Admin membuat **Link Publik** (`?p=...`), fungsi generator paket **dilarang
 - **Toast Notifications**: `react-hot-toast` untuk feedback instant
   - Predefined toast messages untuk konsistensi
   - Custom styling sesuai design system
+  - Icon lingkaran Material Symbols (check untuk success, close untuk error)
   - Auto-dismiss setelah 3 detik
+- **ConfirmDialog**: Modal konfirmasi kustom untuk aksi penting
+  - Variant `danger` (merah) untuk hapus/tutup buku
+  - Variant `info` (hijau) untuk aksi positif
+  - Support Escape key untuk menutup
+  - Portal-based rendering untuk menghindari clipping
 
 ### 7.4 Form Validation
 - **Zod Schema**: Validasi data dengan schema yang type-safe
@@ -168,8 +177,7 @@ Saat Admin membuat **Link Publik** (`?p=...`), fungsi generator paket **dilarang
   - Precache critical assets
   - Runtime caching untuk fonts dan images
   - Auto-update service worker
-- **Code Splitting**: React.lazy() untuk lazy loading pages
-  - Pencatatan, Laporan, Kesimpulan di-split ke chunks terpisah
+- **Code Splitting**: React.lazy() untuk lazy loading pages admin (Pencatatan & Laporan); `Kesimpulan` tetap eager karena halaman publik pertama yang harus cepat dirender.
   - Vendor chunks untuk React, Radix UI, utils
 - **Font Loading**: Async loading dengan `media="print" onload="this.media='all'"`
 - **Icon Optimization**: WebP dengan fallback PNG (67% smaller)

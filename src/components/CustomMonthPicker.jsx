@@ -9,13 +9,13 @@ const BULAN = [
 export default function CustomMonthPicker({ value, onChange, className = '' }) {
   const [open, setOpen] = useState(false);
 
-  const selectedMonth = value ? parseInt(value.split('-')[1], 10) - 1 : null;
-  const tempYearFromValue = value ? parseInt(value.split('-')[0], 10) : null;
-  const [tempYear, setTempYear] = useState(() => tempYearFromValue ?? new Date().getFullYear());
-  const [baseYear] = useState(() => tempYearFromValue ?? new Date().getFullYear());
+  const periodeValid = value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+  const selectedMonth = periodeValid ? parseInt(value.split('-')[1], 10) - 1 : null;
+  const valueYear = periodeValid ? parseInt(value.split('-')[0], 10) : null;
+  const [tempYear, setTempYear] = useState(() => valueYear ?? new Date().getFullYear());
 
-  const displayValue = value
-    ? `${BULAN[selectedMonth]} ${parseInt(value.split('-')[0], 10)}`
+  const displayValue = periodeValid
+    ? `${BULAN[selectedMonth]} ${valueYear}`
     : 'Pilih periode';
 
   function handleMonthClick(monthIndex) {
@@ -45,8 +45,13 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
     setOpen(false);
   }
 
+  function handleOpenChange(akanBuka) {
+    if (akanBuka) setTempYear(valueYear ?? new Date().getFullYear());
+    setOpen(akanBuka);
+  }
+
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Popover.Trigger asChild>
         <button
           type="button"
@@ -93,7 +98,7 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
           {/* Month grid */}
           <div className="grid grid-cols-3 gap-1 p-2">
             {BULAN.map((bulan, index) => {
-              const isSelected = selectedMonth === index && tempYear === baseYear;
+              const isSelected = selectedMonth === index && tempYear === valueYear;
               return (
                 <button
                   key={bulan}

@@ -74,16 +74,35 @@ function TabelRincian({ judul, subjudul, items, total, posLabel, warnaBar }) {
 // Kesimpulan — halaman publik read-only sesuai desain g_maal_publik.html.
 // Menerima `paket` hasil buatPaketPublik() (sudah tersanitasi).
 export default function Kesimpulan({ paket, previewAdmin = false }) {
-  const { kpi, rincian, danaAmanah, kebutuhanTalanganRenovasi, labelPeriode } = paket;
+  const {
+    kpi = {},
+    rincian = {},
+    danaAmanah = {},
+    kebutuhanTalanganRenovasi = 0,
+    labelPeriode = '',
+  } = paket ?? {};
+  const kpiN = {
+    saldoOperasional: kpi.saldoOperasional ?? 0,
+    totalPemasukan: kpi.totalPemasukan ?? 0,
+    totalPengeluaran: kpi.totalPengeluaran ?? 0,
+  };
+  const amanah = {
+    zakatMaal: danaAmanah.zakatMaal ?? 0,
+    itikaf: danaAmanah.itikaf ?? 0,
+    kajianSpesial: danaAmanah.kajianSpesial ?? 0,
+    total: danaAmanah.total ?? 0,
+  };
+  const rincianMasuk = rincian.pemasukan ?? [];
+  const rincianKeluar = rincian.pengeluaran ?? [];
 
-  const totalArus = kpi.totalPemasukan + kpi.totalPengeluaran;
-  const porsiMasuk = totalArus > 0 ? (kpi.totalPemasukan / totalArus) * 100 : 0;
-  const porsiKeluar = totalArus > 0 ? (kpi.totalPengeluaran / totalArus) * 100 : 0;
+  const totalArus = kpiN.totalPemasukan + kpiN.totalPengeluaran;
+  const porsiMasuk = totalArus > 0 ? (kpiN.totalPemasukan / totalArus) * 100 : 0;
+  const porsiKeluar = totalArus > 0 ? (kpiN.totalPengeluaran / totalArus) * 100 : 0;
 
   const amanahTerisi = [
-    { label: 'Zakat Maal', nilai: danaAmanah.zakatMaal },
-    { label: "Dana I'tikaf", nilai: danaAmanah.itikaf },
-    { label: 'Kajian Spesial', nilai: danaAmanah.kajianSpesial },
+    { label: 'Zakat Maal', nilai: amanah.zakatMaal },
+    { label: "Dana I'tikaf", nilai: amanah.itikaf },
+    { label: 'Kajian Spesial', nilai: amanah.kajianSpesial },
   ].filter((a) => a.nilai !== 0);
 
   return (
@@ -141,7 +160,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                   Saldo Operasional Akhir
                 </span>
                 <h1 className="font-display text-display-lg-mobile tabular-nums tracking-tight text-white lg:text-display-lg">
-                  {formatRupiah(kpi.saldoOperasional)}
+                  {formatRupiah(kpiN.saldoOperasional)}
                 </h1>
               </div>
 
@@ -188,7 +207,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                       </span>
                     </div>
                     <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
-                      {formatRupiah(kpi.totalPemasukan)}
+                      {formatRupiah(kpiN.totalPemasukan)}
                     </span>
                   </div>
 
@@ -200,7 +219,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                       </span>
                     </div>
                     <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
-                      {formatRupiah(kpi.totalPengeluaran)}
+                      {formatRupiah(kpiN.totalPengeluaran)}
                     </span>
                   </div>
                 </div>
@@ -239,8 +258,8 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
             <TabelRincian
               judul="Sumber Pemasukan"
               subjudul="Dukungan rutin jamaah dan donatur renovasi."
-              items={rincian.pemasukan}
-              total={kpi.totalPemasukan}
+              items={rincianMasuk}
+              total={kpiN.totalPemasukan}
               posLabel="Pos Pemasukan"
             />
           </div>
@@ -248,8 +267,8 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
             <TabelRincian
               judul="Alokasi Pengeluaran"
               subjudul="Penyaluran kafalah, utilitas masjid, kegiatan dakwah, dan pembangunan."
-              items={rincian.pengeluaran}
-              total={kpi.totalPengeluaran}
+              items={rincianKeluar}
+              total={kpiN.totalPengeluaran}
               posLabel="Pos Pengeluaran"
               warnaBar="bg-publik-sage"
             />
@@ -288,7 +307,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                   Total Dana Amanah
                 </span>
                 <span className="font-mono text-mono-lg font-semibold tabular-nums text-publik-dark">
-                  {formatRupiah(danaAmanah.total)}
+                  {formatRupiah(amanah.total)}
                 </span>
               </div>
             </div>
@@ -301,7 +320,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
             </p>
             {!previewAdmin && (
               <a
-                href="#/login"
+                href="/login"
                 className="font-label text-label-sm text-publik-muted underline-offset-4 hover:underline print:hidden"
               >
                 Masuk Admin

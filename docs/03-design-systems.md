@@ -64,6 +64,21 @@ colors:
   on-info: "#FFFFFF"
   info-container: "#DDE1FF"
   on-info-container: "#001453"
+  # Palet halaman publik Kesimpulan (g_maal_publik.html)
+  publik-dark: "#0B241C"
+  publik-ink: "#111C17"
+  publik-muted: "#55645D"
+  publik-line: "#DCE2DD"
+  publik-line-soft: "#E5EAE6"
+  publik-bg: "#F8F9F7"
+  publik-mint: "#6FD09C"
+  publik-mist: "#A8C2B6"
+  publik-mist-bright: "#E2EFE8"
+  publik-coral: "#D96057"
+  publik-coral-bg: "#FBF1F0"
+  publik-coral-label: "#B4453C"
+  publik-coral-amount: "#C4493F"
+  publik-sage: "#5D7067"
 ```
 
 ## Typography
@@ -257,6 +272,7 @@ Component implementations live as individual HTML sticker sheet files in
 - Portal-based rendering dengan collision detection
 - Smooth animations
 - Auto-positioning untuk menghindari overflow
+- Validasi format periode `YYYY-MM` — nilai korup fallback ke "Pilih periode"
 
 ### Error Handling & Feedback
 
@@ -274,8 +290,17 @@ Component implementations live as individual HTML sticker sheet files in
   - Link publik disalin
   - Login/logout berhasil
   - Data tersimpan
-- Custom styling sesuai design system
+- Custom styling sesuai design system (background putih, border terang, shadow halus)
+- Icon lingkaran Material Symbols (check hijau untuk success, close merah untuk error)
 - Auto-dismiss setelah 3 detik
+
+**ConfirmDialog** (`ConfirmDialog.jsx`)
+- Modal konfirmasi kustom untuk aksi penting (hapus transaksi, tutup buku)
+- Variant `danger` (tombol merah) untuk aksi destruktif
+- Variant `info` (tombol hijau) untuk aksi positif
+- Support Escape key untuk menutup modal
+- Portal-based rendering untuk menghindari clipping
+- Overlay gelap dengan animasi fade-in
 
 ### Form Validation
 
@@ -289,10 +314,12 @@ Component implementations live as individual HTML sticker sheet files in
 ### Public Page Components
 
 **Kesimpulan** (`Kesimpulan.jsx`)
-- Dark hero section with gradient background
-- Coral renovation strip
-- Editorial tables with micro-bars
-- Dana Amanah footer
-- Print-optimized styling
-- Responsive design for mobile/desktop
+- Dark hero section berlatar solid `publik-dark` (#0B241C) — tanpa gradien — berisi badge verifikasi, saldo operasional monumental, dan cashflow ratio bar (SVG stacked bar Pemasukan vs Pengeluaran)
+- Coral renovation strip (`publik-coral-bg` + border kiri `publik-coral`) untuk Kebutuhan Renovasi/Talangan
+- Dua tabel editorial berdampingan (Sumber Pemasukan & Alokasi Pengeluaran) dengan mikro-bar proporsi `animate-bar` dan persentase per pos
+- Footer Dana Amanah (Zakat Maal, I'tikaf, Kajian Spesial + total) dan strip verifikasi bendahara
+- Link "Masuk Admin" ke `/login` (hanya mode publik, tidak tampil di preview admin)
+- Print-optimized styling (`print:hidden` pada elemen aksi)
+- Responsive design untuk mobile/desktop
 - Icon "verified" dari Material Symbols (optimized loading)
+- Halaman publik memakai palet `publik-*` yang terpisah dari palet admin

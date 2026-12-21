@@ -14,8 +14,10 @@ G-Maal adalah Single-Page Application (SPA) statis tanpa backend dan database, d
 - **Mode Input Cepat** — Pencatatan cepat Infaq Umum dengan Enter
 - **Paste Massal** — Input ratusan nominal sekaligus
 - **Error Boundary** — Prevent aplikasi crash dengan fallback UI
-- **Toast Notifications** — Feedback instant untuk setiap aksi
+- **Toast Notifications** — Feedback instant untuk setiap aksi (dengan icon lingkaran Material Symbols)
+- **Confirm Dialog** — Modal konfirmasi kustom untuk aksi penting (hapus transaksi, tutup buku)
 - **Form Validation** — Validasi data dengan zod yang type-safe
+- **SEO-ready** — Meta tags, Open Graph, sitemap.xml, robots.txt, dan static HTML fallback untuk crawler
 
 ## Quick Start
 
@@ -67,6 +69,7 @@ g-maal/
 ├── src/
 │   ├── components/          # Komponen React reusable
 │   │   ├── AdminLayout.jsx      # Sidebar navigation admin
+│   │   ├── ConfirmDialog.jsx    # Modal konfirmasi kustom
 │   │   ├── CustomSelect.jsx     # Dropdown kategori (Radix UI)
 │   │   ├── CustomMonthPicker.jsx # Pemilih periode (Radix UI)
 │   │   ├── ErrorBoundary.jsx    # Error handling
@@ -90,7 +93,11 @@ g-maal/
 ├── public/                 # Static assets
 │   ├── g-maal-icon.webp    # Icon optimized (WebP)
 │   ├── g-maal-icon.png     # Icon fallback (PNG)
-│   └── _redirects          # Netlify redirects
+│   ├── g-maal-logo.svg     # Logo resmi (dipakai di README & OG image)
+│   ├── og-image.png        # Open Graph image 1200x630 untuk share preview
+│   ├── robots.txt          # Aturan crawl (admin & login di-disallow)
+│   ├── sitemap.xml         # Sitemap untuk Google Search Console
+│   └── _redirects          # Netlify redirects (SPA fallback)
 ├── docs/                   # Dokumentasi lengkap
 │   ├── 01-agent-rules.md   # Aturan AI agent
 │   ├── 02-prd-gmaal.md     # Product Requirements
@@ -108,7 +115,7 @@ g-maal/
 - **React 19** — UI framework modern
 - **Vite 8** — Build tool dengan Rolldown bundler
 - **Tailwind CSS 3.4** — Utility-first CSS framework
-- **React Router 7** — Client-side routing dengan HashRouter
+- **React Router 7** — Client-side routing dengan BrowserRouter (path-based, SEO-friendly)
 
 ### UI Components
 - **Radix UI** — Accessible, unstyled UI primitives
@@ -177,14 +184,16 @@ g-maal/
 
 ## Deployment
 
-Aplikasi menggunakan **HashRouter** untuk kompatibilitas dengan static hosting.
+Aplikasi menggunakan **BrowserRouter** (URL path-based seperti `/admin/laporan`, bukan `/#/admin/laporan`). Ini lebih ramah untuk SEO, tetapi **memerlukan SPA fallback** di hosting agar route dalam tetap menyajikan `index.html`.
+
+> **Penting:** Ganti placeholder domain `https://g-maal.vercel.app` di `index.html` (canonical & Open Graph), `public/robots.txt`, dan `public/sitemap.xml` dengan domain produksi Anda sebelum deploy.
 
 ### Vercel
 ```bash
 # Deploy ke Vercel
 vercel
 ```
-Konfigurasi di `vercel.json`.
+Konfigurasi di `vercel.json` (rewrite `/(.*) → /index.html`).
 
 ### Netlify
 ```bash
@@ -194,13 +203,17 @@ netlify deploy --prod
 Konfigurasi di `netlify.toml` dan `public/_redirects`.
 
 ### GitHub Pages
-```bash
-# Build dan deploy
-npm run build
-git add dist
-git commit -m "Deploy"
-git push
-```
+GitHub Pages **tidak mendukung** history-API fallback secara native. Agar route `/admin/*` dan `/login` tetap berfungsi saat di-refresh/diakses langsung, tambahkan file `404.html` berisi copy `index.html` (trik umum SPA di GitHub Pages), atau gunakan hash routing khusus untuk deployment tersebut.
+
+## SEO
+
+- **Meta tags lengkap** di `index.html`: description, robots, theme-color, canonical, Open Graph (`og:*`), dan Twitter Card.
+- **`og-image.png`** (1200×630) di-generate dari logo + warna brand; dibagikan saat link di-preview di WhatsApp/media sosial.
+- **`robots.txt`** mengizinkan crawl `/` dan me-`Disallow` `/admin` serta `/login`.
+- **`sitemap.xml`** berisi satu URL publik (`/`) — submit di Google Search Console.
+- **`google-site-verification`** meta tag di `index.html` untuk verifikasi ownership domain di Google Search Console.
+- **Static HTML fallback** di dalam `<div id="root">`: konten semantik (h1, deskripsi, fitur) yang dibaca crawler sebelum JavaScript dimuat; React menggantinya saat app mount. Jangan dihapus.
+- **Kompatibilitas link lama:** URL lama berbasis hash (`/#/?p=...` untuk Link Publik, `/#/admin/...` untuk bookmark admin) tetap dialihkan/dibaca otomatis.
 
 ## Testing
 

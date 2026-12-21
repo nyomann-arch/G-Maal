@@ -10,13 +10,18 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'g-maal-icon.png'],
       manifest: {
+        id: '/',
         name: 'G-Maal - Laporan Keuangan Masjid Ghifari',
         short_name: 'G-Maal',
         description: 'Aplikasi pencatatan dan pelaporan keuangan Masjid Ghifari',
+        lang: 'id',
+        dir: 'ltr',
         theme_color: '#0B241C',
         background_color: '#0B241C',
         display: 'standalone',
         start_url: '/',
+        scope: '/',
+        categories: ['finance', 'productivity'],
         icons: [
           {
             src: 'g-maal-icon.png',
