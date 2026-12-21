@@ -236,14 +236,12 @@ motion:
 - **Label Aksi:** Gunakan kata kerja yang jelas hasilnya (`Catat Pemasukan`, `Tambahkan ke Infaq Umum`, `Buat Link Publik`, `Tutup Buku Bulan Ini`, `Cetak / Simpan PDF`).
 - **Format Angka Wajib:** Standar Indonesia dengan pemisah ribuan titik dan desimal koma hanya jika ada nilai sen (`Rp51.750.925,87`), nilai negatif menggunakan tanda minus di depan (`-Rp7.136.749`). Semua angka nominal menggunakan `tabular-nums` dan rata kanan pada tabel.
 - **Do's and Don'ts:**
-  - **Do:** Selang-selingkan blok tabel/input padat dengan ruang kosong lebar; tampilkan logo resmi `contoh-logo-97540c.svg` atau `ikon-g-maal-8a25e4.svg` melalui path relatif.
+  - **Do:** Selang-selingkan blok tabel/input padat dengan ruang kosong lebar; tampilkan aset merek resmi dari `public/` (`/g-maal-icon.webp` dengan fallback `/g-maal-icon.png`, dan `/g-maal-logo.svg` untuk logo).
   - **Don't:** Jangan gunakan gradien mencolok, warna neon, *card grid* 3 kolom simetris yang identik, atau mengekspos data internal Admin (*nama penerima kafalah*, *kas kecil fisik*, *saldo rekening BSI*) pada halaman *Kesimpulan Publik*.
 
 ## Components
 
-Component implementations live as individual HTML sticker sheet files in
-`components/`. Each file contains the canonical, styled HTML components with
-`<!-- COMPONENT: name -->` comment markers. Read each file before use.
+Component implementations live as React components di `src/components/` (UI generik) dan `src/pages/` (halaman). Semua mengikuti token dan gaya yang didefinisikan di dokumen ini.
 
 ### Admin Navigation
 
@@ -252,8 +250,8 @@ Component implementations live as individual HTML sticker sheet files in
 - Smooth width transition (300ms)
 - Material Symbols icons for each nav item
 - Sticky positioning with full viewport height
-- Logout button at bottom
-- Responsive design with tooltips when collapsed
+- Logout button at bottom (SPA navigation kembali ke `/`)
+- Tooltip native `title` saat collapsed
 
 ### Custom Components (Radix UI)
 
@@ -268,11 +266,12 @@ Component implementations live as individual HTML sticker sheet files in
 **CustomMonthPicker** (`CustomMonthPicker.jsx`)
 - Menggunakan `@radix-ui/react-popover` untuk pemilihan periode
 - Year navigation dengan tombol previous/next
-- 3x4 grid layout untuk bulan
+- 3x4 grid layout untuk bulan (label 3 huruf)
 - Portal-based rendering dengan collision detection
 - Smooth animations
 - Auto-positioning untuk menghindari overflow
-- Validasi format periode `YYYY-MM` — nilai korup fallback ke "Pilih periode"
+- Validasi format periode `YYYY-MM` (bulan 01–12) — nilai korup fallback ke "Pilih periode"
+- Aksi footer "Hapus" (reset periode) dan "Bulan ini" (periode bulan berjalan)
 
 ### Error Handling & Feedback
 

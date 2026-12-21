@@ -30,6 +30,8 @@ function InputRupiah({ label, value, onCommit, placeholder = '0' }) {
     if (cents !== null) {
       onCommit(fromCents(cents));
       showToast.success('Rekonsiliasi berhasil disimpan');
+    } else if (teks.trim() !== '') {
+      showToast.error('Nominal tidak valid — perubahan dibatalkan');
     }
     setTeks('');
     setFokus(false);

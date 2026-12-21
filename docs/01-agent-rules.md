@@ -54,7 +54,7 @@ Stack yang digunakan:
 - **Framework & Build Tool:** **React 18+ dengan Vite**.
 - **Styling:** **Tailwind CSS** yang dikonfigurasi menggunakan seluruh token warna, tipografi, spasi, dan radius dari `03-design-systems.md`.
 - **Tipografi & Ikon:** Google Fonts (*Wix Madefor Display*, *Instrument Sans*, *Spline Sans Mono*) dan *Material Symbols Outlined* sesuai spesifikasi Stitch.
-- **Routing:** `react-router-dom` dengan **BrowserRouter** (path-based, SEO-friendly). Memerlukan SPA fallback di hosting (`vercel.json`, `netlify.toml`, `public/_redirects`) agar route dalam seperti `/admin/*` dan `/login` tetap menyajikan `index.html`. URL lama berbasis hash (`/#/?p=...`, `/#/admin/...`) tetap didukung lewat kompatibilitas di `App.jsx`.
+- **Routing:** `react-router-dom` dengan **BrowserRouter** (path-based, SEO-friendly). Memerlukan SPA fallback di hosting (`vercel.json`) agar route dalam seperti `/admin/*` dan `/login` tetap menyajikan `index.html`. URL lama berbasis hash (`/#/?p=...`, `/#/admin/...`) tetap didukung lewat kompatibilitas di `App.jsx`.
 - **Penyimpanan Data Lokal:** `localStorage` untuk menyimpan data kerja Admin secara otomatis di browser perangkat bendahara.
 - **Kompresi Link Publik:** `lz-string` untuk mengemas paket data halaman *Kesimpulan* ke dalam parameter URL `?p=...`.
 - **Cetak / PDF:** Print stylesheet (`@media print` / kelas `print:` Tailwind) untuk halaman *Kesimpulan*.
@@ -145,10 +145,11 @@ Saat Admin membuat **Link Publik** (`?p=...`), fungsi generator paket **dilarang
   - Accessibility built-in (ARIA attributes)
 - **CustomMonthPicker**: Menggunakan `@radix-ui/react-popover` untuk pemilihan periode
   - Year navigation dengan tombol previous/next
-  - Grid layout 3x4 untuk bulan
+  - Grid layout 3x4 untuk bulan (label 3 huruf)
   - Portal-based rendering
   - Auto-positioning dengan collision detection
   - Validasi format periode `YYYY-MM` (bulan 01–12) dengan fallback "Pilih periode"
+  - Aksi footer "Hapus" (reset periode) dan "Bulan ini" (periode berjalan)
 
 ### 7.3 Error Handling & Feedback
 - **ErrorBoundary**: `react-error-boundary` untuk menangani runtime errors

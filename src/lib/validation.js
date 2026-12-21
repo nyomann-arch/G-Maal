@@ -8,8 +8,7 @@ export const transaksiSchema = z.object({
     .min(1, 'Nominal wajib diisi')
     .refine(
       (val) => {
-        const angka = val.replace(/[.,]/g, '');
-        const num = parseInt(angka, 10);
+        const num = parseInt(val.replace(/[^0-9]/g, ''), 10);
         return !isNaN(num) && num > 0;
       },
       { message: 'Nominal harus berupa angka positif' }

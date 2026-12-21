@@ -28,7 +28,7 @@ function BarisRincian({ item, total, warnaBar = 'bg-publik-dark' }) {
   );
 }
 
-function TabelRincian({ judul, subjudul, items, total, posLabel, warnaBar }) {
+function TabelRincian({ judul, subjudul, items, total, posLabel, warnaBar, totalLabel }) {
   const terisi = items.filter((i) => i.nominal !== 0).sort((a, b) => b.nominal - a.nominal);
   return (
     <div className="flex flex-col gap-4">
@@ -60,7 +60,7 @@ function TabelRincian({ judul, subjudul, items, total, posLabel, warnaBar }) {
 
         <div className="mt-4 flex items-center justify-between gap-2 border-t-2 border-publik-ink pt-4">
           <span className="font-label text-label-lg font-semibold text-publik-ink">
-            {judul === 'Sumber Pemasukan' ? 'Total Pemasukan' : 'Total Pengeluaran'}
+            {totalLabel}
           </span>
           <span className="shrink-0 text-right font-mono text-mono-md font-semibold tabular-nums text-publik-ink">
             {formatRupiah(total)}
@@ -261,6 +261,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
               items={rincianMasuk}
               total={kpiN.totalPemasukan}
               posLabel="Pos Pemasukan"
+              totalLabel="Total Pemasukan"
             />
           </div>
           <div className="lg:col-span-6">
@@ -271,6 +272,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
               total={kpiN.totalPengeluaran}
               posLabel="Pos Pengeluaran"
               warnaBar="bg-publik-sage"
+              totalLabel="Total Pengeluaran"
             />
           </div>
         </section>

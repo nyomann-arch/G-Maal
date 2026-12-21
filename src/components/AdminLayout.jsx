@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { showToast } from './Toast';
 
@@ -13,18 +13,13 @@ const navItems = [
 export default function AdminLayout() {
   const { logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   function handleLogout() {
-    // Clear session storage first
-    sessionStorage.removeItem('gmaal:auth:v1');
-    // Logout will update auth state
     logout();
     showToast.logoutBerhasil();
-    // Use setTimeout to ensure React state update completes
-    setTimeout(() => {
-      window.location.href = '/';
-    }, 50);
+    navigate('/', { replace: true });
   }
 
   return (

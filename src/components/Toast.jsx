@@ -32,11 +32,13 @@ const toastOptions = {
 export function ToastContainer() {
   return (
     <Toaster
-      {...toastOptions}
       position="top-right"
       toastOptions={{
+        duration: toastOptions.duration,
+        style: toastOptions.style,
         className: 'toast-custom',
         success: {
+          ...toastOptions.success,
           icon: (
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ghifari-green text-white">
               <span className="material-symbols-outlined text-[16px]">check</span>
@@ -44,12 +46,14 @@ export function ToastContainer() {
           ),
         },
         error: {
+          ...toastOptions.error,
           icon: (
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-white">
               <span className="material-symbols-outlined text-[16px]">close</span>
             </div>
           ),
         },
+        loading: toastOptions.loading,
       }}
     />
   );

@@ -51,15 +51,19 @@ Aplikasi ini berfokus pada **3 fitur utama** dengan **2 peran pengguna** yang di
 Fitur-fitur berikut diimplementasikan setelah MVP untuk meningkatkan UX dan reliability:
 
 - **Error Boundary**: Menggunakan `react-error-boundary` untuk mencegah crash aplikasi dan memberikan fallback UI.
-- **Toast Notifications**: Menggunakan `react-hot-toast` untuk feedback instant pada setiap aksi user (transaksi, login, logout, dll) dengan icon lingkaran Material Symbols.
-- **ConfirmDialog**: Modal konfirmasi kustom untuk aksi penting (hapus transaksi, tutup buku) dengan variant danger/info dan Escape key support.
+- **Toast Notifications**: Menggunakan `react-hot-toast` untuk feedback instant pada setiap aksi user (transaksi, login, logout, rekonsiliasi, dll) dengan icon lingkaran Material Symbols dan styling custom sesuai design system.
+- **ConfirmDialog**: Modal konfirmasi kustom untuk aksi penting (hapus transaksi, tutup buku) dengan variant danger/info, Escape key support, dan portal rendering.
 - **Form Validation**: Menggunakan `zod` untuk validasi data yang type-safe dan error messages yang jelas.
 - **Radix UI Components**: Menggunakan `@radix-ui/react-select` dan `@radix-ui/react-popover` untuk dropdown yang robust dan accessible.
+- **AdminLayout Collapsible**: Sidebar admin yang dapat di-collapse (256px → 80px) dengan transisi halus dan tooltip `title` saat collapsed.
+- **CustomMonthPicker Lanjutan**: Navigasi tahun, aksi "Hapus" (reset periode) dan "Bulan ini".
 - **PWA (Progressive Web App)**: Menggunakan `vite-plugin-pwa` untuk caching, offline support, dan installable behavior.
-- **BrowserRouter**: Menggunakan `BrowserRouter` dari react-router-dom (URL path-based) untuk kompatibilitas SEO, dengan SPA fallback di konfigurasi hosting. URL lama berbasis hash tetap didukung.
+- **BrowserRouter**: Menggunakan `BrowserRouter` dari react-router-dom (URL path-based) untuk kompatibilitas SEO, dengan SPA fallback di `vercel.json`. URL lama berbasis hash tetap didukung.
 - **SEO & Shareability**: Meta description, Open Graph, Twitter Card, canonical URL, `robots.txt`, `sitemap.xml`, `og-image.png` (1200×630), meta `google-site-verification` untuk Search Console, dan static HTML fallback di `index.html` untuk crawler.
-- **Code Splitting**: Menggunakan `React.lazy()` dan manual code splitting untuk optimal bundle size.
-- **Icon Optimization**: WebP format dengan fallback PNG untuk loading cepat (67% smaller).
+- **Code Splitting**: Menggunakan `React.lazy()` untuk halaman admin (Pencatatan & Laporan); `Kesimpulan` tetap eager-loaded.
+- **Icon Optimization**: WebP format dengan fallback PNG untuk loading cepat.
+- **Print Stylesheet**: `@media print` global plus kelas `print:hidden` untuk elemen aksi pada halaman Kesimpulan.
+- **Test Engine**: `verify-engine.mjs` (`npm test`) memverifikasi seluruh rumus `financeEngine.js` terhadap angka referensi Excel.
 
 ---
 
@@ -209,7 +213,7 @@ Karena menggunakan **Pencatatan 1 Pintu**, seluruh mutasi bulan berjalan cukup d
 - **Milestone 3 — Autentikasi Sederhana & Routing:** Implementasi `AuthContext`, halaman `LoginAdmin`, `<ProtectedRoute>`, serta pemisahan rute Publik (`/`) dan Admin (`/admin/pencatatan`, `/admin/laporan`).
 - **Milestone 4 — Fitur 1 (Pencatatan Harian — 1 Pintu):** Layout asimetris 5:7, toggle Pemasukan/Pengeluaran, dropdown kategori bergrup via `CustomSelect`, pemilih periode via `CustomMonthPicker`, Mode Input Cepat + Paste Massal *Infaq Umum*, daftar transaksi dengan badge grup, dan ringkasan subtotal live.
 - **Milestone 5 — Fitur 2 (Laporan & Rekonsiliasi):** Layout asimetris 7:5, tabel *On Balance Sheet*, *Panel Check & Balance* (termasuk pemecahan porsi On/Off Balance Sheet Fisik & BSI), *Talangan Renovasi*, *Dana Amanah* otomatis, modal *Buat Link Publik*, dan tombol *Tutup Buku*.
-- **Milestone 6 — Fitur 3 (Kesimpulan Publik), Cetak PDF & Publikasi:** Halaman *Kesimpulan* ramah jamaah, styling `@media print`, uji regresi, dan deploy ke Vercel/Netlify.
+- **Milestone 6 — Fitur 3 (Kesimpulan Publik), Cetak PDF & Publikasi:** Halaman *Kesimpulan* ramah jamaah, styling `@media print`, uji regresi, dan deploy ke Vercel.
 
 ---
 
@@ -253,11 +257,9 @@ Karena menggunakan **Pencatatan 1 Pintu**, seluruh mutasi bulan berjalan cukup d
 - **Accessibility**: Radix UI components dengan ARIA attributes built-in
 
 ### 8.4 Deployment
-- **Static Hosting**: BrowserRouter (path-based) untuk Vercel dan Netlify; memerlukan SPA fallback (`vercel.json` rewrite, `netlify.toml` + `public/_redirects`). GitHub Pages memerlukan trik `404.html` karena tidak ada history-API fallback native.
+- **Static Hosting**: BrowserRouter (path-based) di-deploy ke Vercel; memerlukan SPA fallback (`vercel.json` rewrite).
 - **Configuration Files**:
-  - `vercel.json` - Konfigurasi untuk Vercel
-  - `netlify.toml` - Konfigurasi untuk Netlify
-  - `public/_redirects` - Konfigurasi untuk Netlify redirects
+  - `vercel.json` - Konfigurasi untuk Vercel (rewrite + cache header untuk `/assets/*`)
 - **PWA Manifest**: `manifest.webmanifest` untuk installable behavior (`lang: id`, `scope: /`)
 - **Service Worker**: `sw.js` untuk caching dan offline support
 - **SEO Files**: `public/robots.txt`, `public/sitemap.xml`, `public/og-image.png`, dan meta tags Open Graph/Twitter Card + `google-site-verification` di `index.html` — canonical masih placeholder domain dan wajib disesuaikan dengan domain produksi
