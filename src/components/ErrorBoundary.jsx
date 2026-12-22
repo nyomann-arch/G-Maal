@@ -4,26 +4,30 @@ import { useEffect } from 'react';
 // ErrorBoundary — menangani runtime errors yang bisa crash app
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ghifari-forest p-4">
-      <div className="max-w-md rounded-lg bg-ghifari-card p-6 text-center shadow-lg">
-        <div className="mb-4 text-6xl text-ghifari-gold">⚠️</div>
-        <h2 className="mb-2 text-2xl font-bold text-white">Terjadi Kesalahan</h2>
-        <p className="mb-4 text-gray-300">
+    <div className="flex min-h-svh items-center justify-center bg-publik-dark p-4">
+      <div className="max-w-md rounded-lg border border-white/10 bg-surface-container-lowest p-6 text-center shadow-lg">
+        <div className="mb-4 flex justify-center">
+          <span className="material-symbols-outlined text-[56px] text-error" aria-hidden="true">
+            error
+          </span>
+        </div>
+        <h2 className="mb-2 font-display text-headline-md text-on-surface">Terjadi Kesalahan</h2>
+        <p className="mb-4 font-body text-body-md text-on-surface-variant">
           Maaf, terjadi kesalahan yang tidak terduga. Silakan coba muat ulang halaman.
         </p>
         {import.meta.env.DEV && (
           <details className="mb-4 text-left">
-            <summary className="cursor-pointer text-sm text-ghifari-gold">
+            <summary className="cursor-pointer font-label text-label-sm text-on-surface-variant">
               Detail Error (Development Only)
             </summary>
-            <pre className="mt-2 overflow-auto rounded bg-gray-800 p-2 text-xs text-gray-300">
+            <pre className="mt-2 overflow-auto rounded border border-outline-variant bg-surface-container-low p-2 font-mono text-mono-sm text-on-surface-variant">
               {error.message}
             </pre>
           </details>
         )}
         <button
           onClick={resetErrorBoundary}
-          className="rounded bg-ghifari-gold px-6 py-2 font-bold text-ghifari-forest transition-colors hover:bg-ghifari-gold-hover"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-ghifari-green px-6 py-2.5 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
         >
           Coba Lagi
         </button>

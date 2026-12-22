@@ -1,17 +1,11 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { passcodeAdmin } from '../lib/passcode';
 
 // AuthContext — gerbang autentikasi sederhana sisi klien (docs/01-agent-rules.md §4).
 // Sesi disimpan di sessionStorage key 'gmaal:auth:v1' dan hilang saat tab ditutup.
 
 const AuthContext = createContext(null);
 const SESSION_KEY = 'gmaal:auth:v1';
-
-// Fallback lokal; sebaiknya selalu diisi via VITE_ADMIN_PASSCODE di .env
-const DEFAULT_PASSCODE = 'gmaal-admin';
-
-function passcodeAdmin() {
-  return import.meta.env.VITE_ADMIN_PASSCODE || DEFAULT_PASSCODE;
-}
 
 function bacaSesi() {
   try {

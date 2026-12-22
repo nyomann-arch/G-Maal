@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useCallback, useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { parseRupiahInput, fromCents, buatTransaksi } from '../lib/financeEngine';
 
@@ -37,13 +37,23 @@ export default function PasteMassalModal({ open, onClose, onAddMassal }) {
     return { valid, invalid };
   }, [teks]);
 
-  if (!open) return null;
-
-  function handleTutup() {
+  const handleTutup = useCallback(() => {
     setTeks('');
     setHasil(null);
     onClose();
-  }
+  }, [onClose]);
+
+  // Tutup dengan Escape — konsisten dengan ConfirmDialog & LinkPublikModal
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e) {
+      if (e.key === 'Escape') handleTutup();
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, handleTutup]);
+
+  if (!open) return null;
 
   function handleTambah() {
     const items = [];

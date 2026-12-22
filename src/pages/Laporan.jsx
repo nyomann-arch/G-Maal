@@ -286,9 +286,9 @@ export default function Laporan() {
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded bg-ghifari-green px-4 py-2 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
             >
               <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
-                share
+                cloud_upload
               </span>
-              Buat Link Publik
+              Publikasikan
             </button>
             <button
               type="button"

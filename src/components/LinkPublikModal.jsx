@@ -3,13 +3,18 @@ import { createPortal } from 'react-dom';
 import { useData } from '../context/DataContext';
 import { buatPaketPublik } from '../lib/financeEngine';
 import { encodePaketParam } from '../lib/publicLink';
+import { publikasikanLaporan, supabaseTerkonfigurasi } from '../lib/supabase';
 import { showToast } from './Toast';
 
-// LinkPublikModal — generate Link Publik terkompresi (?p=...) untuk halaman Kesimpulan.
-// Paket sudah tersanitasi oleh buatPaketPublik (tanpa data internal/admin).
+// LinkPublikModal — publikasi laporan ke halaman Kesimpulan.
+// Fase 1 Supabase: paket tersanitasi (buatPaketPublik) dikirim ke RPC
+// publish_laporan → tampil otomatis di homepage /. Link ?p=... tetap ada
+// sebagai fallback/share manual (docs/04-roadmap-supabase.md).
 export default function LinkPublikModal({ open, onClose }) {
   const { data } = useData();
   const [tersalin, setTersalin] = useState(false);
+  const [publishState, setPublishState] = useState('idle'); // idle | loading | ok | error
+  const supabaseSiap = supabaseTerkonfigurasi();
 
   // Lock body scroll saat modal terbuka
   useEffect(() => {
@@ -26,6 +31,27 @@ export default function LinkPublikModal({ open, onClose }) {
     };
   }, [open]);
 
+  // Tutup dengan Escape — konsisten dengan ConfirmDialog
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e) {
+      if (e.key === 'Escape') {
+        setPublishState('idle');
+        setTersalin(false);
+        onClose();
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  // Reset status publish & salin setiap modal ditutup
+  function handleTutup() {
+    setPublishState('idle');
+    setTersalin(false);
+    onClose();
+  }
+
   const url = useMemo(() => {
     if (!open) return '';
     const paket = buatPaketPublik(data);
@@ -33,6 +59,22 @@ export default function LinkPublikModal({ open, onClose }) {
   }, [open, data]);
 
   if (!open) return null;
+
+  async function handlePublikasikan() {
+    setPublishState('loading');
+    const hasil = await publikasikanLaporan(buatPaketPublik(data));
+    if (hasil.ok) {
+      setPublishState('ok');
+      showToast.success('Laporan berhasil dipublikasikan');
+    } else {
+      setPublishState('error');
+      showToast.error(
+        hasil.error === 'passcode_salah'
+          ? 'Passcode admin tidak cocok dengan server'
+          : 'Gagal mempublikasikan laporan',
+      );
+    }
+  }
 
   async function handleSalin() {
     try {
@@ -63,8 +105,8 @@ export default function LinkPublikModal({ open, onClose }) {
       }}
       role="dialog"
       aria-modal="true"
-      aria-label="Buat Link Publik"
-      onClick={onClose}
+      aria-label="Publikasikan Laporan"
+      onClick={handleTutup}
     >
       <div
         className="animate-pop flex w-full max-w-lg flex-col gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-6"
@@ -72,15 +114,15 @@ export default function LinkPublikModal({ open, onClose }) {
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-headline-md">Buat Link Publik</h2>
+            <h2 className="font-display text-headline-md">Publikasikan Laporan</h2>
             <p className="mt-1 text-body-md text-on-surface-variant">
-              Tautan ini menampilkan halaman Kesimpulan read-only. Data internal
-              bendahara tidak ikut terbawa.
+              Laporan tampil di halaman utama untuk jamaah &amp; donatur.
+              Data internal bendahara tidak ikut terbawa.
             </p>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleTutup}
             className="rounded-md p-2 text-on-surface-variant transition duration-150 hover:bg-surface-container active:scale-90"
             aria-label="Tutup"
           >
@@ -88,27 +130,69 @@ export default function LinkPublikModal({ open, onClose }) {
           </button>
         </div>
 
-        <div className="flex gap-2">
-          <input
-            type="text"
-            readOnly
-            value={url}
-            onFocus={(e) => e.target.select()}
-            className="min-w-0 flex-1 rounded border border-outline-variant bg-surface-container-low px-4 py-2 font-mono text-mono-sm text-on-surface outline-none transition-colors duration-100 focus:border-primary focus:ring-1 focus:ring-primary"
-          />
+        <div className="flex flex-col gap-2">
           <button
             type="button"
-            onClick={handleSalin}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded bg-ghifari-green px-6 py-2.5 text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
+            onClick={handlePublikasikan}
+            disabled={!supabaseSiap || publishState === 'loading' || publishState === 'ok'}
+            className="inline-flex items-center justify-center gap-2 rounded bg-ghifari-green px-6 py-2.5 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              {tersalin ? 'check' : 'content_copy'}
+            <span
+              key={publishState}
+              className="material-symbols-outlined animate-pop text-[18px]"
+              aria-hidden="true"
+            >
+              {publishState === 'loading'
+                ? 'progress_activity'
+                : publishState === 'ok'
+                  ? 'check'
+                  : 'cloud_upload'}
             </span>
-            {tersalin ? 'Tersalin' : 'Salin'}
+            {publishState === 'loading'
+              ? 'Mempublikasikan…'
+              : publishState === 'ok'
+                ? 'Terverifikasi di Situs'
+                : 'Publikasikan ke Situs'}
           </button>
+          {!supabaseSiap && (
+            <p className="animate-fade-in text-label-sm text-on-surface-variant">
+              Supabase belum dikonfigurasi — isi VITE_SUPABASE_URL dan
+              VITE_SUPABASE_ANON_KEY untuk mengaktifkan publikasi online.
+            </p>
+          )}
+          {publishState === 'error' && (
+            <p className="animate-fade-in text-label-sm text-error">
+              Publikasi gagal. Periksa koneksi atau konfigurasi server.
+            </p>
+          )}
         </div>
 
-        <p className="mt-3 text-label-sm text-on-surface-variant">
+        <div className="flex flex-col gap-2 border-t border-outline-variant pt-4">
+          <span className="font-label text-label-sm uppercase text-on-surface-variant">
+            Link langsung (fallback)
+          </span>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              readOnly
+              value={url}
+              onFocus={(e) => e.target.select()}
+              className="min-w-0 flex-1 rounded border border-outline-variant bg-surface-container-low px-4 py-2 font-mono text-mono-sm text-on-surface outline-none transition-colors duration-100 focus:border-primary focus:ring-1 focus:ring-primary"
+            />
+            <button
+              type="button"
+              onClick={handleSalin}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-6 py-2.5 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98]"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                {tersalin ? 'check' : 'content_copy'}
+              </span>
+              {tersalin ? 'Tersalin' : 'Salin'}
+            </button>
+          </div>
+        </div>
+
+        <p className="mt-1 text-label-sm text-on-surface-variant">
           Buka di jendela anonim untuk memverifikasi tampilan publik sebelum dibagikan.
         </p>
       </div>

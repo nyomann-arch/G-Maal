@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { showToast } from '../components/Toast';
 import { passcodeSchema } from '../lib/validation';
@@ -115,15 +115,15 @@ export default function LoginAdmin() {
           </form>
 
           <p className="animate-fade-up" style={{ animationDelay: '240ms' }}>
-            <a
-              href="/"
+            <Link
+              to="/"
               className="inline-flex items-center gap-1 font-label text-label-lg text-on-surface-variant transition-colors duration-150 hover:text-on-surface"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 arrow_back
               </span>
               Halaman publik
-            </a>
+            </Link>
           </p>
         </div>
       </section>

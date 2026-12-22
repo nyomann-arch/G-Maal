@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
-import { lazy, Suspense, useEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
 import { buatPaketPublik } from './lib/financeEngine';
@@ -8,6 +8,7 @@ import AdminLayout from './components/AdminLayout';
 import LoginAdmin from './pages/LoginAdmin';
 import Kesimpulan from './pages/Kesimpulan';
 import { decodePaketParam, paketDariDataLokal } from './lib/publicLink';
+import { ambilLaporanTerbit } from './lib/supabase';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ToastContainer } from './components/Toast';
 
@@ -66,9 +67,39 @@ function Beranda() {
     );
   }
 
-  const hasil = paketDariDataLokal();
-  // Selalu tampilkan Kesimpulan dengan data yang ada (kosong atau tidak)
-  return <Kesimpulan paket={hasil.status === 'ok' ? hasil.paket : createEmptyPaket()} />;
+  return <BerandaTerbit />;
+}
+
+// Beranda tanpa ?p=: utamakan laporan terbit terbaru dari Supabase (Fase 1),
+// fallback ke data lokal perangkat. Selalu render Kesimpulan — paket kosong
+// tampil dulu lalu diganti begitu respons remote tiba.
+function BerandaTerbit() {
+  const [paket, setPaket] = useState(() => {
+    const hasil = paketDariDataLokal();
+    return hasil.status === 'ok' ? hasil.paket : createEmptyPaket();
+  });
+  const [dariRemote, setDariRemote] = useState(false);
+
+  useEffect(() => {
+    let batal = false;
+    ambilLaporanTerbit().then((remote) => {
+      if (!batal && remote) {
+        setPaket(remote);
+        setDariRemote(true);
+      }
+    });
+    return () => {
+      batal = true;
+    };
+  }, []);
+
+  // Fade-in halus saat data remote Supabase menggantikan data lokal,
+  // agar perpindahan sumber data terasa intentional, bukan "blink".
+  return (
+    <div key={dariRemote ? 'remote' : 'lokal'} className={dariRemote ? 'animate-fade-in' : undefined}>
+      <Kesimpulan paket={paket} />
+    </div>
+  );
 }
 
 // Buat paket kosong dengan nilai nol untuk tampilan default
