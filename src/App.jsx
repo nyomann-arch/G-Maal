@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
@@ -97,10 +97,19 @@ function createEmptyPaket() {
 // Preview admin dari data live (tersanitasi lewat buatPaketPublik)
 function KesimpulanPreview() {
   const { data } = useData();
+  const location = useLocation();
   const paket = useMemo(
     () => (data.transaksi.length > 0 ? buatPaketPublik(data) : createEmptyPaket()),
     [data],
   );
+
+  // Aksi "Ekspor PDF" dari Laporan: buka pratinjau lalu picu dialog cetak otomatis.
+  useEffect(() => {
+    if (!location.state?.cetak) return;
+    const t = setTimeout(() => window.print(), 500);
+    return () => clearTimeout(t);
+  }, [location.state]);
+
   return <Kesimpulan paket={paket} previewAdmin />;
 }
 

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import {
   AMANAH_KATEGORI,
@@ -199,8 +200,23 @@ function KartuAmanah({ amanah, saldoAwal, mutasi, saldoTotalLaporan, labelPeriod
 
 export default function Laporan() {
   const { data, updateRekonsiliasi, tutupBuku } = useData();
+  const navigate = useNavigate();
   const [linkOpen, setLinkOpen] = useState(false);
   const [tutupBukuOpen, setTutupBukuOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  async function handleEksporExcel() {
+    setExporting(true);
+    try {
+      const { exportLaporanExcel } = await import('../lib/exportExcel');
+      exportLaporanExcel(data);
+      showToast.success('Laporan Excel berhasil diunduh');
+    } catch {
+      showToast.error('Gagal membuat file Excel');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const l = useMemo(() => computeLaporan(data), [data]);
   const obs = l.onBalanceSheet;
@@ -245,21 +261,53 @@ export default function Laporan() {
             Laporan &amp; Rekonsiliasi
           </h1>
           <p className="max-w-prose font-body text-body-lg text-on-surface-variant text-pretty">
-            Ringkasan neraca operasional, dana amanah, dan verifikasi kas riil
-            bendahara sebelum publikasi laporan jamaah.
+            Neraca operasional, dana amanah, dan rekonsiliasi kas.
           </p>
         </div>
         <div className="flex flex-col gap-2 lg:col-span-4 lg:items-end">
-          <button
-            type="button"
-            onClick={() => setLinkOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded bg-ghifari-green px-6 py-2.5 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
-          >
-            <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
-              share
-            </span>
-            Buat Link Publik
-          </button>
+          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+            <button
+              type="button"
+              onClick={() => setLinkOpen(true)}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded bg-ghifari-green px-4 py-2 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
+            >
+              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                share
+              </span>
+              Buat Link Publik
+            </button>
+            <button
+              type="button"
+              onClick={handleEksporExcel}
+              disabled={exporting}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                {exporting ? 'progress_activity' : 'download'}
+              </span>
+              {exporting ? 'Menyiapkan…' : 'Ekspor Excel'}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/kesimpulan', { state: { cetak: true } })}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98]"
+            >
+              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                picture_as_pdf
+              </span>
+              Ekspor PDF
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/kesimpulan')}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98]"
+            >
+              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                visibility
+              </span>
+              Pratinjau Publik
+            </button>
+          </div>
           <span className="font-body text-body-md text-on-surface-variant">
             Otomatis menyaring data sensitif internal
           </span>

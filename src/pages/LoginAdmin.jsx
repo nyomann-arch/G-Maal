@@ -18,7 +18,6 @@ export default function LoginAdmin() {
   function handleSubmit(e) {
     e.preventDefault();
 
-    // Validate dengan zod schema
     const validationResult = passcodeSchema.safeParse({ passcode });
     if (!validationResult.success) {
       const firstError = validationResult.error.errors[0];
@@ -38,63 +37,96 @@ export default function LoginAdmin() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-surface px-4">
-      <div className="animate-pop w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-8">
-        <div className="mb-6 flex items-center gap-3">
+    <div className="flex min-h-svh flex-col bg-surface lg:flex-row">
+      {/* Panel editorial — selaras dengan hero halaman Kesimpulan publik */}
+      <section className="flex flex-col justify-center gap-6 bg-publik-dark px-6 py-10 text-white lg:w-5/12 lg:px-14">
+        <div className="animate-fade-up flex items-center gap-3" style={{ animationDelay: '0ms' }}>
           <picture>
             <source srcSet="/g-maal-icon.webp" type="image/webp" />
             <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-11 w-11 rounded-xl" loading="eager" />
           </picture>
-          <div>
-            <h1 className="font-display text-headline-md">Masuk Admin</h1>
-            <p className="text-body-md text-on-surface-variant">
-              Area khusus bendahara G-Maal
-            </p>
-          </div>
+          <p className="font-display text-title-md font-semibold text-white">G-Maal</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-label-lg text-on-surface">Passcode Admin</span>
-            <input
-              type="password"
-              value={passcode}
-              onChange={(e) => {
-                setPasscode(e.target.value);
-                setSalah(false);
-              }}
-              autoFocus
-              autoComplete="current-password"
-              className={`rounded-md border bg-surface px-3 py-2.5 text-body-lg text-on-surface outline-none transition-colors duration-100 focus:border-ghifari-green focus:ring-2 focus:ring-ghifari-green/20 ${
-                salah ? 'border-error focus:ring-error/20' : 'border-outline-variant'
-              }`}
-              placeholder="Masukkan passcode"
-            />
-          </label>
+        <h1
+          className="animate-fade-up font-display text-display-md-mobile text-balance text-white lg:text-display-md"
+          style={{ animationDelay: '80ms' }}
+        >
+          Laporan keuangan Masjid Ghifari.
+        </h1>
+      </section>
 
-          {salah && (
-            <p className="flex items-center gap-1.5 text-label-lg text-error" role="alert">
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                error
+      {/* Panel form */}
+      <section className="flex flex-1 items-center justify-center px-4 py-12 sm:px-8">
+        <div className="flex w-full max-w-sm flex-col gap-8">
+          <div className="animate-fade-up flex flex-col gap-1" style={{ animationDelay: '60ms' }}>
+            <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">
+              Area Admin
+            </span>
+            <h2 className="font-display text-headline-lg text-on-surface">Masuk</h2>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <label
+              className="animate-fade-up flex flex-col gap-1.5"
+              style={{ animationDelay: '120ms' }}
+            >
+              <span className="font-label text-label-lg text-on-surface">Passcode</span>
+              <div className="relative flex items-center">
+                <span aria-hidden="true" className="absolute left-4 text-on-surface-variant">
+                  <span className="material-symbols-outlined text-[20px]">lock</span>
+                </span>
+                <input
+                  type="password"
+                  value={passcode}
+                  onChange={(e) => {
+                    setPasscode(e.target.value);
+                    setSalah(false);
+                  }}
+                  autoFocus
+                  autoComplete="current-password"
+                  className={`w-full rounded-md border bg-surface-container-lowest py-2.5 pl-11 pr-4 font-mono text-mono-md tabular-nums text-on-surface outline-none transition-colors duration-100 focus:border-ghifari-green focus:ring-1 focus:ring-ghifari-green ${
+                    salah ? 'border-error focus:border-error focus:ring-error' : 'border-outline-variant'
+                  }`}
+                  placeholder="••••••••"
+                />
+              </div>
+            </label>
+
+            {salah && (
+              <p
+                className="animate-fade-in flex items-center gap-1.5 text-label-lg text-error"
+                role="alert"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  error
+                </span>
+                Passcode salah. Coba lagi.
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="animate-fade-up mt-1 inline-flex w-full items-center justify-center gap-2 rounded-md bg-ghifari-green px-6 py-2.5 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
+              style={{ animationDelay: '180ms' }}
+            >
+              Masuk
+            </button>
+          </form>
+
+          <p className="animate-fade-up" style={{ animationDelay: '240ms' }}>
+            <a
+              href="/"
+              className="inline-flex items-center gap-1 font-label text-label-lg text-on-surface-variant transition-colors duration-150 hover:text-on-surface"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                arrow_back
               </span>
-              Passcode salah. Coba lagi.
-            </p>
-          )}
-
-          <button
-            type="submit"
-            className="mt-2 rounded-md bg-ghifari-green px-4 py-2.5 text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
-          >
-            Masuk
-          </button>
-        </form>
-
-        <p className="mt-6 text-center">
-          <a href="/" className="text-label-lg text-on-surface-variant underline-offset-4 hover:underline">
-            ← Kembali ke halaman publik
-          </a>
-        </p>
-      </div>
+              Halaman publik
+            </a>
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

@@ -63,8 +63,6 @@ export function ToastContainer() {
 export const showToast = {
   success: (message) => toast.success(message),
   error: (message) => toast.error(message),
-  loading: (message) => toast.loading(message),
-  dismiss: () => toast.dismiss(),
 
   // Custom toast messages untuk G-Maal
   transaksiDitambahkan: () => showToast.success('Transaksi berhasil ditambahkan!'),
@@ -78,8 +76,6 @@ export const showToast = {
   loginBerhasil: () => showToast.success('Login berhasil!'),
   loginGagal: (error) => showToast.error(`Login gagal: ${error}`),
   logoutBerhasil: () => showToast.success('Logout berhasil!'),
-  dataDisimpan: () => showToast.success('Data berhasil disimpan!'),
-  dataGagalDisimpan: () => showToast.error('Gagal menyimpan data'),
 };
 
 export default showToast;

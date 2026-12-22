@@ -186,7 +186,7 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
               <button
                 type="button"
                 onClick={onPasteMassal}
-                className="cursor-pointer font-label text-label-sm text-ghifari-green underline underline-offset-4 transition duration-150 hover:text-primary"
+                className="cursor-pointer font-label text-label-sm text-ghifari-green transition-colors duration-150 hover:text-primary"
               >
                 Paste Massal
               </button>

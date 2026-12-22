@@ -12,14 +12,14 @@ export default function CustomSelect({ value, onChange, options, placeholder, cl
   return (
     <Select.Root value={value || undefined} onValueChange={onChange}>
       <Select.Trigger
-        className={`w-full flex items-center justify-between rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-body text-body-md text-on-surface outline-none transition duration-150 focus:border-primary focus:ring-1 focus:ring-primary active:scale-[0.99] ${className}`}
+        className={`group w-full flex items-center justify-between rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-body text-body-md text-on-surface outline-none transition duration-150 focus:border-primary focus:ring-1 focus:ring-primary active:scale-[0.99] ${className}`}
         aria-label={placeholder || 'Pilih kategori'}
       >
         <span className={value ? 'text-on-surface' : 'text-on-surface-variant'}>
           {displayValue}
         </span>
         <Select.Icon asChild>
-          <span className="material-symbols-outlined text-[20px] text-on-surface-variant">
+          <span className="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200 group-data-[state=open]:rotate-180">
             expand_more
           </span>
         </Select.Icon>

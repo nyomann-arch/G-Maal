@@ -55,14 +55,14 @@ export default function CustomMonthPicker({ value, onChange, className = '' }) {
       <Popover.Trigger asChild>
         <button
           type="button"
-          className={`inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-low px-4 py-1.5 font-label text-label-lg text-on-surface outline-none transition duration-150 hover:bg-surface-container-high active:scale-95 ${className}`}
+          className={`group inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-low px-4 py-1.5 font-label text-label-lg text-on-surface outline-none transition duration-150 hover:bg-surface-container-high active:scale-95 ${className}`}
           aria-label="Pilih periode"
         >
           <span className="material-symbols-outlined text-[18px] text-ghifari-green" aria-hidden="true">
             calendar_month
           </span>
           <span className={value ? 'text-on-surface' : 'text-on-surface-variant'}>{displayValue}</span>
-          <span className="material-symbols-outlined text-[16px] text-on-surface-variant transition-transform duration-200">
+          <span className="material-symbols-outlined text-[16px] text-on-surface-variant transition-transform duration-200 group-data-[state=open]:rotate-180">
             expand_more
           </span>
         </button>

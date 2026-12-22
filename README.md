@@ -13,6 +13,7 @@ G-Maal adalah Single-Page Application statis tanpa backend dan database, dibangu
 - **Kesimpulan Publik** — halaman read-only untuk jamaah/donatur via Link Publik terkompresi (`?p=...`)
 - **Input Cepat & Paste Massal** — pencatatan cepat Infaq Umum dan input ratusan nominal sekaligus
 - **Tutup Buku** — arsipkan periode dan mulai periode baru
+- **Ekspor Laporan** — unduh Excel (.xlsx, data admin lengkap) dan PDF (versi publik) dari halaman Laporan
 - **Auth Gate Sederhana** — passcode admin, sesi `sessionStorage`, route terproteksi
 - **PWA & SEO-ready** — installable, offline support, meta tags lengkap, dan static HTML fallback untuk crawler
 
@@ -62,7 +63,7 @@ g-maal/
 │   ├── lib/                 # financeEngine, storage, periode, publicLink, validation
 │   └── main.jsx
 ├── public/                  # Static assets (icons, og-image, robots.txt, sitemap.xml)
-├── docs/                    # Source of Truth: agent-rules, PRD, design-systems
+├── docs/                    # Source of Truth internal (lokal — di-gitignore)
 ├── index.html
 ├── vite.config.js
 ├── tailwind.config.js
@@ -109,11 +110,12 @@ vercel
 
 ## Dokumentasi
 
-Dokumentasi lengkap ada di folder [`docs/`](docs/):
+Folder `docs/` berisi Source of Truth internal proyek dan **sengaja di-gitignore** — file-file berikut hanya ada di workspace lokal, tidak ikut ter-commit ke repository:
 
-- [`01-agent-rules.md`](docs/01-agent-rules.md) — aturan kerja agent, batasan arsitektur, dan standar kode
-- [`02-prd-gmaal.md`](docs/02-prd-gmaal.md) — kebutuhan produk, kategori transaksi, dan rumus perhitungan
-- [`03-design-systems.md`](docs/03-design-systems.md) — identitas visual dan token desain
+- `01-agent-rules.md` — aturan kerja agent, batasan arsitektur, dan standar kode
+- `02-prd-gmaal.md` — kebutuhan produk, kategori transaksi, dan rumus perhitungan
+- `03-design-systems.md` — identitas visual dan token desain
+- `04-roadmap-supabase.md` — rencana migrasi Supabase (belum dieksekusi)
 
 ## License
 

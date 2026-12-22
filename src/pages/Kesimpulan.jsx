@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { formatRupiah } from '../lib/financeEngine';
 
 const fmtPct = (n) => `${n.toFixed(1).replace('.', ',')}%`;
@@ -132,16 +133,28 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                   Mode Pratinjau Admin
                 </span>
               )}
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-1 font-label text-label-sm text-publik-mist-bright transition duration-150 hover:bg-white/10 active:scale-95 print:hidden"
-              >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  print
-                </span>
-                Cetak / PDF
-              </button>
+              {previewAdmin ? (
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-1 font-label text-label-sm text-publik-mist-bright transition duration-150 hover:bg-white/10 active:scale-95 print:hidden"
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    print
+                  </span>
+                  Cetak / PDF
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-1 font-label text-label-sm text-publik-mist-bright transition duration-150 hover:bg-white/10 active:scale-95 print:hidden"
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    admin_panel_settings
+                  </span>
+                  Masuk Admin
+                </Link>
+              )}
             </div>
           </header>
 
@@ -320,14 +333,6 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
               Seluruh laporan ini disusun dari pembukuan resmi bendahara dan telah
               melalui verifikasi kas fisik serta mutasi rekening lembaga.
             </p>
-            {!previewAdmin && (
-              <a
-                href="/login"
-                className="font-label text-label-sm text-publik-muted underline-offset-4 hover:underline print:hidden"
-              >
-                Masuk Admin
-              </a>
-            )}
           </footer>
         </section>
       </main>

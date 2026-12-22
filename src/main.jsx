@@ -1,14 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import React from 'react'
 import './index.css'
 import App from './App.jsx'
 
-// Gunakan StrictMode hanya di development untuk menghindari double rendering di production
-const AppWrapper = import.meta.env.DEV ? StrictMode : React.Fragment;
-
+// StrictMode hanya aktif di development (double-render check); no-op di production build.
 createRoot(document.getElementById('root')).render(
-  <AppWrapper>
+  <StrictMode>
     <App />
-  </AppWrapper>,
+  </StrictMode>,
 )

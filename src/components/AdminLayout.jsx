@@ -6,7 +6,6 @@ import { showToast } from './Toast';
 const navItems = [
   { to: '/admin/pencatatan', label: 'Pencatatan Harian', icon: 'edit_calendar' },
   { to: '/admin/laporan', label: 'Laporan & Rekonsiliasi', icon: 'assessment' },
-  { to: '/admin/kesimpulan', label: 'Kesimpulan', icon: 'description' },
 ];
 
 // AdminLayout — kerangka navigasi area admin (docs/03-design-systems.md).

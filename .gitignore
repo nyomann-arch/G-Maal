@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Dokumentasi internal (Source of Truth) — tidak di-commit ke repo
+docs/
