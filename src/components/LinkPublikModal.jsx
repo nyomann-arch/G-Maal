@@ -13,6 +13,7 @@ import { showToast } from './Toast';
 export default function LinkPublikModal({ open, onClose }) {
   const { data } = useData();
   const [tersalin, setTersalin] = useState(false);
+  const [arsipTersalin, setArsipTersalin] = useState(false);
   const [publishState, setPublishState] = useState('idle'); // idle | loading | ok | error
   const supabaseSiap = supabaseTerkonfigurasi();
 
@@ -38,6 +39,7 @@ export default function LinkPublikModal({ open, onClose }) {
       if (e.key === 'Escape') {
         setPublishState('idle');
         setTersalin(false);
+        setArsipTersalin(false);
         onClose();
       }
     }
@@ -49,6 +51,7 @@ export default function LinkPublikModal({ open, onClose }) {
   function handleTutup() {
     setPublishState('idle');
     setTersalin(false);
+    setArsipTersalin(false);
     onClose();
   }
 
@@ -57,6 +60,13 @@ export default function LinkPublikModal({ open, onClose }) {
     const paket = buatPaketPublik(data);
     return `${window.location.origin}/?p=${encodePaketParam(paket)}`;
   }, [open, data]);
+
+  // Fase 2: link arsip periode /p/<periode> — ringkas & stabil, diambil dari
+  // riwayat_laporan (atau laporan_terbit untuk periode berjalan).
+  const urlArsip = useMemo(() => {
+    if (!open || !supabaseSiap || !/^\d{4}-\d{2}$/.test(data.periode ?? '')) return '';
+    return `${window.location.origin}/p/${data.periode}`;
+  }, [open, supabaseSiap, data.periode]);
 
   if (!open) return null;
 
@@ -88,6 +98,17 @@ export default function LinkPublikModal({ open, onClose }) {
     }
   }
 
+  async function handleSalinArsip() {
+    try {
+      await navigator.clipboard.writeText(urlArsip);
+      setArsipTersalin(true);
+      showToast.linkDisalin();
+      setTimeout(() => setArsipTersalin(false), 2000);
+    } catch {
+      showToast.linkDisalinGagal();
+    }
+  }
+
   return createPortal(
     <div
       className="animate-fade-in flex items-center justify-center bg-black/70 p-4"
@@ -109,7 +130,7 @@ export default function LinkPublikModal({ open, onClose }) {
       onClick={handleTutup}
     >
       <div
-        className="animate-pop flex w-full max-w-lg flex-col gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-6"
+        className="animate-pop flex max-h-[90svh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -184,13 +205,55 @@ export default function LinkPublikModal({ open, onClose }) {
               onClick={handleSalin}
               className="inline-flex shrink-0 items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-6 py-2.5 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98]"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              <span
+                key={String(tersalin)}
+                className="material-symbols-outlined animate-pop text-[18px]"
+                aria-hidden="true"
+              >
                 {tersalin ? 'check' : 'content_copy'}
               </span>
               {tersalin ? 'Tersalin' : 'Salin'}
             </button>
           </div>
         </div>
+
+        {urlArsip && (
+          <div
+            className="animate-fade-up flex flex-col gap-2"
+            style={{ animationDelay: '120ms' }}
+          >
+            <span className="font-label text-label-sm uppercase text-on-surface-variant">
+              Link arsip periode (stabil, per bulan)
+            </span>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                readOnly
+                value={urlArsip}
+                onFocus={(e) => e.target.select()}
+                className="min-w-0 flex-1 rounded border border-outline-variant bg-surface-container-low px-4 py-2 font-mono text-mono-sm text-on-surface outline-none transition-colors duration-100 focus:border-primary focus:ring-1 focus:ring-primary"
+              />
+              <button
+                type="button"
+                onClick={handleSalinArsip}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-6 py-2.5 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98]"
+              >
+                <span
+                  key={String(arsipTersalin)}
+                  className="material-symbols-outlined animate-pop text-[18px]"
+                  aria-hidden="true"
+                >
+                  {arsipTersalin ? 'check' : 'content_copy'}
+                </span>
+                {arsipTersalin ? 'Tersalin' : 'Salin'}
+              </button>
+            </div>
+            <p className="text-label-sm text-on-surface-variant">
+              Selalu menampilkan laporan periode {data.labelPeriode || data.periode} —
+              diisi otomatis saat periode diterbitkan atau ditutup buku.
+            </p>
+          </div>
+        )}
 
         <p className="mt-1 text-label-sm text-on-surface-variant">
           Buka di jendela anonim untuk memverifikasi tampilan publik sebelum dibagikan.

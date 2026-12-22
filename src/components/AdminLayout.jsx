@@ -13,7 +13,11 @@ export default function AdminLayout() {
   const { logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  // Di layar kecil sidebar mulai dalam keadaan collapsed (80px) agar area
+  // konten utama tidak terjepit; pengguna tetap bisa expand manual.
+  const [isCollapsed, setIsCollapsed] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 1024,
+  );
 
   function handleLogout() {
     logout();

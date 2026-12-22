@@ -66,6 +66,25 @@ export default defineConfig({
               },
             },
           },
+          {
+            // Fase 1–2 Supabase: laporan terbit & arsip periode bersifat
+            // kuasi-statis — StaleWhileRevalidate membuat kunjungan ulang
+            // instan sambil tetap memperbarui cache di background.
+            // Hanya GET; RPC POST (publish/arsip) tidak ikut ter-cache.
+            urlPattern: /^https:\/\/[a-z0-9-]+\.supabase\.co\/rest\/v1\/(laporan_terbit|riwayat_laporan)/i,
+            method: 'GET',
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'gmaal-laporan-cache',
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 60 * 60 * 24, // 24 jam
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
         ],
       },
     }),

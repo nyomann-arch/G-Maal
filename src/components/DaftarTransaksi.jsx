@@ -73,7 +73,7 @@ export default function DaftarTransaksi({ transaksi, onHapus }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-outline-variant">
-            {urut.map((tx) => {
+            {urut.map((tx, i) => {
               const meta = cariKategori(tx.tipe, tx.kategori);
               const masuk = tx.tipe === 'masuk';
               const namaKategori = meta?.nama ?? tx.kategori;
@@ -86,7 +86,7 @@ export default function DaftarTransaksi({ transaksi, onHapus }) {
               return (
                 <tr
                   key={tx.id}
-                  className="animate-fade-in transition-colors duration-100 hover:bg-surface-container-low"
+                  className={`transition-colors duration-100 hover:bg-surface-container-low ${i < 30 ? 'animate-fade-in' : ''}`}
                 >
                   <td className="px-4 py-2">
                     <span className="block font-label text-label-lg text-on-surface">

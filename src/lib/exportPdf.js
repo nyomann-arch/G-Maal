@@ -154,7 +154,12 @@ export function exportPdfLaporan(data) {
   });
   y = doc.lastAutoTable.finalY + 10;
 
-  // Footer
+  // Footer — pindah ke halaman baru bila tabel memenuhi halaman
+  // (A4 tinggi 297mm; sisakan ruang footer ±12mm).
+  if (y > 280) {
+    doc.addPage();
+    y = 20;
+  }
   doc.setDrawColor(...GARIS);
   doc.line(14, y, pageW - 14, y);
   doc.setFont('helvetica', 'normal');

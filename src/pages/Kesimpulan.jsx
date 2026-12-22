@@ -110,7 +110,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
     <div className="flex min-h-svh flex-col bg-publik-bg font-body text-publik-ink antialiased">
       {/* Deep Forest Dark Hero */}
       <section className="animate-fade-up w-full bg-publik-dark text-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-6 lg:px-8 lg:pb-18 lg:pt-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-6 lg:px-8 lg:pb-[4.5rem] lg:pt-6">
           {/* Header */}
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
             <div className="flex items-center gap-4">

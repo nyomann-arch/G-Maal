@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import {
   AMANAH_KATEGORI,
+  buatPaketPublik,
   cariKategori,
   computeLaporan,
   formatRupiah,
   toCents,
 } from '../lib/financeEngine';
+import { arsipkanPeriode, supabaseTerkonfigurasi } from '../lib/supabase';
 import { labelDariPeriode, periodeBerikutnya } from '../lib/periode';
 import PanelCheckBalance from '../components/PanelCheckBalance';
 import LinkPublikModal from '../components/LinkPublikModal';
@@ -203,6 +205,7 @@ export default function Laporan() {
   const navigate = useNavigate();
   const [linkOpen, setLinkOpen] = useState(false);
   const [tutupBukuOpen, setTutupBukuOpen] = useState(false);
+  const [sedangTutup, setSedangTutup] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
 
@@ -256,10 +259,32 @@ export default function Laporan() {
     return buckets;
   }, [data.transaksi]);
 
-  function handleTutupBukuConfirm() {
-    tutupBuku();
-    showToast.success('Tutup buku berhasil!');
-    setTutupBukuOpen(false);
+  // Fase 2 Supabase: sebelum data direset, snapshot paket publik (sudah
+  // tersanitasi buatPaketPublik) diarsip ke riwayat_laporan per periode.
+  // Kegagalan arsip TIDAK membatalkan tutup buku — localStorage tetap
+  // source of truth (docs/04-roadmap-supabase.md §Fase 2).
+  async function handleTutupBukuConfirm() {
+    if (sedangTutup) return;
+    setSedangTutup(true);
+    try {
+      if (supabaseTerkonfigurasi() && /^\d{4}-\d{2}$/.test(data.periode ?? '')) {
+        const hasil = await arsipkanPeriode(buatPaketPublik(data));
+        if (hasil.ok) {
+          showToast.success(`Periode ${data.periode} diarsipkan ke cloud`);
+        } else {
+          showToast.error(
+            hasil.error === 'passcode_salah'
+              ? 'Passcode admin tidak cocok dengan server — arsip dilewati'
+              : 'Arsip periode gagal — tutup buku tetap dilanjutkan',
+          );
+        }
+      }
+      tutupBuku();
+      showToast.success('Tutup buku berhasil!');
+    } finally {
+      setSedangTutup(false);
+      setTutupBukuOpen(false);
+    }
   }
 
   function handleTutupBukuClick() {
@@ -375,9 +400,10 @@ export default function Laporan() {
         open={tutupBukuOpen}
         title="Tutup Buku Bulan Ini"
         message={`Tutup buku periode ${data.labelPeriode || data.periode}?\n\nSeluruh saldo akhir akan dipindahkan sebagai saldo awal bulan berikutnya dan daftar transaksi akan dikosongkan. Lanjutkan?`}
-        confirmText="Tutup Buku"
+        confirmText={sedangTutup ? 'Menyimpan…' : 'Tutup Buku'}
         cancelText="Batal"
         variant="danger"
+        busy={sedangTutup}
         onConfirm={handleTutupBukuConfirm}
         onCancel={() => setTutupBukuOpen(false)}
       />

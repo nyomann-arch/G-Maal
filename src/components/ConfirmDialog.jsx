@@ -10,16 +10,17 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
   variant = 'danger', // 'danger' | 'info'
+  busy = false, // true → kedua tombol nonaktif saat aksi async berjalan
 }) {
   // Handle Escape key
   useEffect(() => {
     if (!open) return;
     function handleKeyDown(e) {
-      if (e.key === 'Escape') onCancel?.();
+      if (e.key === 'Escape' && !busy) onCancel?.();
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onCancel]);
+  }, [open, onCancel, busy]);
 
   if (!open) return null;
 
@@ -54,7 +55,7 @@ export default function ConfirmDialog({
   const colors = variant === 'danger' ? dangerColors : infoColors;
 
   function handleOverlayClick(e) {
-    if (e.target === e.currentTarget) onCancel?.();
+    if (e.target === e.currentTarget && !busy) onCancel?.();
   }
 
   return createPortal(
@@ -94,15 +95,25 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className={`rounded-md px-4 py-2.5 font-label text-label-lg transition duration-150 active:scale-[0.98] ${colors.cancelBg} ${colors.cancelText} ${colors.cancelHover}`}
+            disabled={busy}
+            className={`rounded-md px-4 py-2.5 font-label text-label-lg transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${colors.cancelBg} ${colors.cancelText} ${colors.cancelHover}`}
           >
             {cancelText}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`rounded-md px-4 py-2.5 font-label text-label-lg transition duration-150 active:scale-[0.98] ${colors.confirmBg} ${colors.confirmText} ${colors.confirmHover}`}
+            disabled={busy}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md px-4 py-2.5 font-label text-label-lg transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${colors.confirmBg} ${colors.confirmText} ${colors.confirmHover}`}
           >
+            {busy && (
+              <span
+                className="material-symbols-outlined animate-spin text-[16px]"
+                aria-hidden="true"
+              >
+                progress_activity
+              </span>
+            )}
             {confirmText}
           </button>
         </div>

@@ -6,7 +6,6 @@ import { parseRupiahInput, fromCents, buatTransaksi } from '../lib/financeEngine
 // Membersihkan 'Rp', titik ribuan, dan baris kosong; baris tak valid dilewati.
 export default function PasteMassalModal({ open, onClose, onAddMassal }) {
   const [teks, setTeks] = useState('');
-  const [hasil, setHasil] = useState(null);
 
   // Lock body scroll saat modal terbuka
   useEffect(() => {
@@ -39,7 +38,6 @@ export default function PasteMassalModal({ open, onClose, onAddMassal }) {
 
   const handleTutup = useCallback(() => {
     setTeks('');
-    setHasil(null);
     onClose();
   }, [onClose]);
 
@@ -71,7 +69,6 @@ export default function PasteMassalModal({ open, onClose, onAddMassal }) {
       }
     }
     onAddMassal(items);
-    setHasil({ ditambahkan: items.length, dilewati: baris.invalid });
     setTeks('');
   }
 
@@ -119,10 +116,7 @@ export default function PasteMassalModal({ open, onClose, onAddMassal }) {
         <div className="flex-1 overflow-y-auto px-5 py-4">
           <textarea
             value={teks}
-            onChange={(e) => {
-              setTeks(e.target.value);
-              setHasil(null);
-            }}
+            onChange={(e) => setTeks(e.target.value)}
             rows={10}
             placeholder={'50000\nRp25.000\n1.000\n\n75000'}
             className="w-full rounded-md border border-outline-variant bg-surface px-3 py-2.5 font-mono text-mono-md tabular-nums text-on-surface outline-none transition-colors duration-100 focus:border-ghifari-green focus:ring-2 focus:ring-ghifari-green/20"
@@ -131,15 +125,6 @@ export default function PasteMassalModal({ open, onClose, onAddMassal }) {
             {baris.valid.length} baris valid
             {baris.invalid > 0 && ` · ${baris.invalid} baris dilewati (tidak valid)`}
           </p>
-          {hasil && (
-            <p className="mt-2 flex items-center gap-1.5 text-label-lg text-primary" role="status">
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                check_circle
-              </span>
-              {hasil.ditambahkan} transaksi ditambahkan
-              {hasil.dilewati > 0 && `, ${hasil.dilewati} baris dilewati`}
-            </p>
-          )}
         </div>
 
         <footer className="flex justify-end gap-2 border-t border-outline-variant px-5 py-4">

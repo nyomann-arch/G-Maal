@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
@@ -8,7 +8,7 @@ import AdminLayout from './components/AdminLayout';
 import LoginAdmin from './pages/LoginAdmin';
 import Kesimpulan from './pages/Kesimpulan';
 import { decodePaketParam, paketDariDataLokal } from './lib/publicLink';
-import { ambilLaporanTerbit } from './lib/supabase';
+import { ambilLaporanTerbit, ambilPaketPeriode } from './lib/supabase';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ToastContainer } from './components/Toast';
 
@@ -16,12 +16,17 @@ import { ToastContainer } from './components/Toast';
 const Pencatatan = lazy(() => import('./pages/Pencatatan'));
 const Laporan = lazy(() => import('./pages/Laporan'));
 
-function StatusMessage({ judul, deskripsi }) {
+function StatusMessage({ judul, deskripsi, loading = false }) {
   return (
     <div className="animate-fade-up mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center px-4 text-center">
       <picture>
         <source srcSet="/g-maal-icon.webp" type="image/webp" />
-        <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-16 w-16 rounded-xl opacity-50" loading="lazy" />
+        <img
+          src="/g-maal-icon.png"
+          alt="G-Maal Icon"
+          className={`h-16 w-16 rounded-xl ${loading ? 'animate-pulse opacity-70' : 'opacity-50'}`}
+          loading="lazy"
+        />
       </picture>
       <h1 className="mt-4 font-display text-headline-lg">{judul}</h1>
       <p className="mt-2 max-w-md text-body-md text-on-surface-variant">{deskripsi}</p>
@@ -125,6 +130,48 @@ function createEmptyPaket() {
   };
 }
 
+// Arsip periode (Fase 2): /p/<periode> mis. /p/2026-06 — mengambil snapshot
+// publik tersanitasi dari riwayat_laporan (fallback laporan_terbit).
+function PaketPeriode() {
+  const { periode } = useParams();
+  // hasil menyimpan periode sumbernya agar navigasi /p/A → /p/B tidak
+  // menampilkan paket periode lama selama fetch baru berjalan.
+  const [hasil, setHasil] = useState(null);
+
+  useEffect(() => {
+    let batal = false;
+    ambilPaketPeriode(periode).then((paket) => {
+      if (!batal) setHasil({ periode, paket });
+    });
+    return () => {
+      batal = true;
+    };
+  }, [periode]);
+
+  if (!hasil || hasil.periode !== periode) {
+    return (
+      <StatusMessage
+        judul="Memuat laporan…"
+        deskripsi="Sedang mengambil arsip periode dari server."
+        loading
+      />
+    );
+  }
+  if (!hasil.paket) {
+    return (
+      <StatusMessage
+        judul="Arsip tidak ditemukan"
+        deskripsi="Laporan untuk periode ini belum diarsipkan atau tautannya salah. Minta tautan terbaru kepada bendahara."
+      />
+    );
+  }
+  return (
+    <div className="animate-fade-in">
+      <Kesimpulan paket={hasil.paket} />
+    </div>
+  );
+}
+
 // Preview admin dari data live (tersanitasi lewat buatPaketPublik)
 function KesimpulanPreview() {
   const { data } = useData();
@@ -144,6 +191,7 @@ export default function App() {
           <BrowserRouter>
             <Routes>
             <Route path="/" element={<Beranda />} />
+            <Route path="/p/:periode" element={<PaketPeriode />} />
             <Route path="/login" element={<LoginAdmin />} />
             <Route
               path="/admin"

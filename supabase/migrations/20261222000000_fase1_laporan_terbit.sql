@@ -23,6 +23,8 @@ create table if not exists public.laporan_terbit (
 alter table public.laporan_terbit enable row level security;
 
 -- Publik (anon) boleh membaca laporan terbit; tidak boleh menulis.
+-- drop policy if exists agar migrasi idempotent (aman dijalankan berulang).
+drop policy if exists "anon baca laporan terbit" on public.laporan_terbit;
 create policy "anon baca laporan terbit"
   on public.laporan_terbit
   for select

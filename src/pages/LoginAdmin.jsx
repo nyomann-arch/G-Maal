@@ -20,7 +20,7 @@ export default function LoginAdmin() {
 
     const validationResult = passcodeSchema.safeParse({ passcode });
     if (!validationResult.success) {
-      const firstError = validationResult.error.errors[0];
+      const firstError = validationResult.error.issues[0];
       showToast.error(firstError.message);
       return;
     }
