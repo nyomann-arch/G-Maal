@@ -133,18 +133,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                   Mode Pratinjau Admin
                 </span>
               )}
-              {previewAdmin ? (
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-1 font-label text-label-sm text-publik-mist-bright transition duration-150 hover:bg-white/10 active:scale-95 print:hidden"
-                >
-                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                    print
-                  </span>
-                  Cetak / PDF
-                </button>
-              ) : (
+              {!previewAdmin && (
                 <Link
                   to="/login"
                   className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-1 font-label text-label-sm text-publik-mist-bright transition duration-150 hover:bg-white/10 active:scale-95 print:hidden"

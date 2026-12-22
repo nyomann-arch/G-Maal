@@ -71,7 +71,10 @@ export default function AdminLayout() {
             className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-outline-variant px-3 py-3 text-on-surface-variant transition duration-150 hover:bg-surface-container hover:text-on-surface active:scale-95"
             title={isCollapsed ? 'Perluas' : 'Ciutkan'}
           >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+            <span
+              className={`material-symbols-outlined text-[20px] transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            >
               {isCollapsed ? 'menu_open' : 'menu'}
             </span>
           </button>

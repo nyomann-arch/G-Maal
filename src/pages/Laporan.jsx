@@ -204,6 +204,7 @@ export default function Laporan() {
   const [linkOpen, setLinkOpen] = useState(false);
   const [tutupBukuOpen, setTutupBukuOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   async function handleEksporExcel() {
     setExporting(true);
@@ -215,6 +216,19 @@ export default function Laporan() {
       showToast.error('Gagal membuat file Excel');
     } finally {
       setExporting(false);
+    }
+  }
+
+  async function handleEksporPdf() {
+    setExportingPdf(true);
+    try {
+      const { exportPdfLaporan } = await import('../lib/exportPdf');
+      exportPdfLaporan(data);
+      showToast.success('Laporan PDF berhasil diunduh');
+    } catch {
+      showToast.error('Gagal membuat file PDF');
+    } finally {
+      setExportingPdf(false);
     }
   }
 
@@ -289,13 +303,14 @@ export default function Laporan() {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/admin/kesimpulan', { state: { cetak: true } })}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98]"
+              onClick={handleEksporPdf}
+              disabled={exportingPdf}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
-                picture_as_pdf
+                {exportingPdf ? 'progress_activity' : 'picture_as_pdf'}
               </span>
-              Ekspor PDF
+              {exportingPdf ? 'Menyiapkan…' : 'Ekspor PDF'}
             </button>
             <button
               type="button"
@@ -317,37 +332,41 @@ export default function Laporan() {
       {/* Workbench asimetris 7:5 */}
       <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Kolom kiri (7): ikhtisar neraca + check & balance */}
-        <div
-          className="animate-fade-up flex flex-col gap-12 lg:col-span-7"
-          style={{ animationDelay: '80ms' }}
-        >
-          <IkhtisarNeraca obs={obs} />
-          <PanelCheckBalance
-            l={l}
-            rekonsiliasi={data.rekonsiliasi ?? {}}
-            onUpdate={updateRekonsiliasi}
-            onTutupBukuClick={handleTutupBukuClick}
-            periodeBerikutnya={periodeBerikutnyaLabel}
-          />
+        <div className="flex flex-col gap-12 lg:col-span-7">
+          <div className="animate-fade-up" style={{ animationDelay: '200ms' }}>
+            <IkhtisarNeraca obs={obs} />
+          </div>
+          <div className="animate-fade-up" style={{ animationDelay: '280ms' }}>
+            <PanelCheckBalance
+              l={l}
+              rekonsiliasi={data.rekonsiliasi ?? {}}
+              onUpdate={updateRekonsiliasi}
+              onTutupBukuClick={handleTutupBukuClick}
+              periodeBerikutnya={periodeBerikutnyaLabel}
+            />
+          </div>
         </div>
 
         {/* Kolom kanan (5): rail saldo, talangan & amanah */}
-        <div
-          className="animate-fade-up flex flex-col gap-8 lg:col-span-5"
-          style={{ animationDelay: '160ms' }}
-        >
-          <KartuSaldo nilai={obs.saldoOperasional} />
-          <KartuTalangan
-            sisaTalangan={l.sisaTalangan}
-            saldoAwalTalangan={data.saldoAwal?.talanganRenovasi}
-          />
-          <KartuAmanah
-            amanah={amanah}
-            saldoAwal={data.saldoAwal}
-            mutasi={amanahMutasi}
-            saldoTotalLaporan={l.saldoTotalLaporan}
-            labelPeriode={periodeLabel}
-          />
+        <div className="flex flex-col gap-8 lg:col-span-5">
+          <div className="animate-fade-up" style={{ animationDelay: '240ms' }}>
+            <KartuSaldo nilai={obs.saldoOperasional} />
+          </div>
+          <div className="animate-fade-up" style={{ animationDelay: '320ms' }}>
+            <KartuTalangan
+              sisaTalangan={l.sisaTalangan}
+              saldoAwalTalangan={data.saldoAwal?.talanganRenovasi}
+            />
+          </div>
+          <div className="animate-fade-up" style={{ animationDelay: '400ms' }}>
+            <KartuAmanah
+              amanah={amanah}
+              saldoAwal={data.saldoAwal}
+              mutasi={amanahMutasi}
+              saldoTotalLaporan={l.saldoTotalLaporan}
+              labelPeriode={periodeLabel}
+            />
+          </div>
         </div>
       </section>
 
