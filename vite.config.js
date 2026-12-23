@@ -7,7 +7,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt' + registerSW di main.jsx: SW baru menunggu, user diberi
+      // toast "Versi baru tersedia" dan memutuskan kapan reload.
+      registerType: 'prompt',
       includeAssets: ['logo-g-sidebar.png', 'logo-g-maal-utama.svg', 'logo-g-maal-utama-white.svg', 'icons/favicon-*.png'],
       manifest: {
         id: '/',

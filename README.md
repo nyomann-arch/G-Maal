@@ -19,7 +19,7 @@ G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (
 - **Tutup Buku** — arsipkan periode dan mulai periode baru
 - **Ekspor Laporan** — unduh Excel (.xlsx, data admin lengkap) dan PDF (versi publik) dari halaman Laporan
 - **Auth Gate** — Supabase Auth (email/password) bila env Supabase terisi; fallback passcode `VITE_ADMIN_PASSCODE` (tanpa fallback, fail-closed) untuk mode lokal; sesi JWT `localStorage` / sesi passcode `sessionStorage`, route terproteksi
-- **PWA & SEO-ready** — installable, offline support, meta tags lengkap, dan static HTML fallback untuk crawler
+- **PWA & SEO-ready** — installable dengan prompt "Versi baru tersedia" (tanpa auto-reload paksa), offline support, meta tags lengkap, static HTML fallback untuk crawler, dan SEO dinamis via Vercel Edge Middleware (`middleware.js`): `sitemap.xml` digenerate dari Supabase, meta Open Graph per halaman `/p/<periode>` dan `/?p=...`
 
 ## Quick Start
 
@@ -88,6 +88,8 @@ g-maal/
 │                            # + Supabase Auth untuk RPC)
 ├── docs/                    # Source of Truth internal (lokal — di-gitignore)
 ├── index.html
+├── middleware.js             # Vercel Edge Middleware — sitemap dinamis &
+│                             # inject meta OG per /p/<periode> & /?p=...
 ├── vite.config.js
 ├── tailwind.config.js
 ├── vercel.json              # SPA fallback rewrite
@@ -101,7 +103,7 @@ g-maal/
 - **UI:** Radix UI (Select & Popover), Material Symbols Outlined
 - **State & Validasi:** React Context API, Zod
 - **UX:** react-hot-toast, react-error-boundary
-- **Lainnya:** vite-plugin-pwa, lz-string (kompresi link publik), exceljs & jspdf (ekspor, lazy-load)
+- **Lainnya:** vite-plugin-pwa (prompt update), lz-string (kompresi link publik), exceljs & jspdf (ekspor, lazy-load), Vercel Edge Middleware (SEO dinamis)
 - **Opsional:** Supabase (PostgREST + GoTrue via fetch — tanpa SDK) untuk publikasi laporan ke homepage, arsip periode `/p/<periode>`, login admin (Supabase Auth), dan sinkronisasi data kerja admin ke cloud
 
 ## Scripts
@@ -126,11 +128,20 @@ npm run build   # Pastikan kompilasi bersih
 
 Aplikasi menggunakan **BrowserRouter** (path-based seperti `/admin/laporan`, `/p/2026-06`). SPA fallback sudah dikonfigurasi di `vercel.json` (rewrite `/(.*) → /index.html`).
 
+`middleware.js` (Vercel Edge Middleware) berjalan sebelum rewrite dan menangani `/sitemap.xml`, `/p/<periode>`, serta `/?p=...`. Middleware membaca env `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` yang sama dengan build — pastikan keduanya ter-set di project Vercel, bukan hanya `.env` lokal. Semua request fallback aman ke file statis bila Supabase tidak terkonfigurasi atau gagal.
+
+Setelah deploy, verifikasi middleware aktif:
+
+```bash
+curl -s https://<domain>/sitemap.xml   # harus memuat URL /p/<periode>
+curl -s https://<domain>/p/<periode> | grep '<title>'   # meta per-periode
+```
+
 ```bash
 vercel
 ```
 
-> **Penting:** Ganti placeholder domain `https://g-maal.vercel.app` di `index.html` (canonical & Open Graph), `public/robots.txt`, dan `public/sitemap.xml` dengan domain produksi Anda sebelum deploy.
+> **Penting:** Ganti placeholder domain `https://g-maal.vercel.app` di `index.html` (canonical & Open Graph), `public/robots.txt`, `public/sitemap.xml`, dan `SITE_URL` di `middleware.js` dengan domain produksi Anda sebelum deploy.
 
 ## Dokumentasi
 
