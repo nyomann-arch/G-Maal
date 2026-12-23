@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { showToast } from '../components/Toast';
 import { passcodeSchema } from '../lib/validation';
+import { passcodeAdmin } from '../lib/passcode';
 
 export default function LoginAdmin() {
   const { isAdmin, login } = useAuth();
@@ -10,6 +11,9 @@ export default function LoginAdmin() {
   const location = useLocation();
   const [passcode, setPasscode] = useState('');
   const [salah, setSalah] = useState(false);
+  // Fase 3: tanpa VITE_ADMIN_PASSCODE login mustahil — beri tahu admin
+  // daripada membiarkan "Passcode salah" yang menyesatkan.
+  const passcodeTerKonfigurasi = passcodeAdmin() !== null;
 
   if (isAdmin) {
     return <Navigate to="/admin/pencatatan" replace />;
@@ -66,6 +70,19 @@ export default function LoginAdmin() {
             <h2 className="font-display text-headline-lg text-on-surface">Masuk</h2>
           </div>
 
+          {!passcodeTerKonfigurasi && (
+            <p
+              className="animate-fade-in flex items-center gap-1.5 rounded-md border border-warning/40 bg-warning-container px-3 py-2 text-label-lg text-on-warning-container"
+              role="alert"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                warning
+              </span>
+              Passcode admin belum dikonfigurasi. Isi VITE_ADMIN_PASSCODE di
+              environment build.
+            </p>
+          )}
+
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <label
               className="animate-fade-up flex flex-col gap-1.5"
@@ -107,7 +124,8 @@ export default function LoginAdmin() {
 
             <button
               type="submit"
-              className="animate-fade-up mt-1 inline-flex w-full items-center justify-center gap-2 rounded-md bg-ghifari-green px-6 py-2.5 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
+              disabled={!passcodeTerKonfigurasi}
+              className="animate-fade-up mt-1 inline-flex w-full items-center justify-center gap-2 rounded-md bg-ghifari-green px-6 py-2.5 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
               style={{ animationDelay: '180ms' }}
             >
               Masuk

@@ -7,9 +7,10 @@ import {
   cariKategori,
   computeLaporan,
   formatRupiah,
+  formatRupiahTanda,
   toCents,
 } from '../lib/financeEngine';
-import { arsipkanPeriode, supabaseTerkonfigurasi } from '../lib/supabase';
+import { arsipkanPeriode, pesanErrorSupabase, supabaseTerkonfigurasi } from '../lib/supabase';
 import { labelDariPeriode, periodeBerikutnya } from '../lib/periode';
 import PanelCheckBalance from '../components/PanelCheckBalance';
 import LinkPublikModal from '../components/LinkPublikModal';
@@ -22,12 +23,6 @@ const AMANAH_ROWS = [
   { key: 'itikaf', label: "Dana I'tikaf" },
   { key: 'kajianSpesial', label: 'Kajian Spesial' },
 ];
-
-// formatRupiahTanda — nominal dengan tanda +/- eksplisit untuk baris mutasi.
-function formatRupiahTanda(cents) {
-  if (cents > 0) return `+${formatRupiah(cents)}`;
-  return formatRupiah(cents);
-}
 
 // IkhtisarNeraca — tabel "Ikhtisar On Balance Sheet" sesuai desain HTML.
 function IkhtisarNeraca({ obs }) {
@@ -272,15 +267,19 @@ export default function Laporan() {
         if (hasil.ok) {
           showToast.success(`Periode ${data.periode} diarsipkan ke cloud`);
         } else {
+          const pesan = pesanErrorSupabase(hasil.error);
           showToast.error(
             hasil.error === 'passcode_salah'
-              ? 'Passcode admin tidak cocok dengan server — arsip dilewati'
-              : 'Arsip periode gagal — tutup buku tetap dilanjutkan',
+              ? `${pesan} — arsip dilewati`
+              : `${pesan} Tutup buku tetap dilanjutkan.`,
           );
         }
       }
       tutupBuku();
       showToast.success('Tutup buku berhasil!');
+    } catch (e) {
+      console.error('Tutup buku gagal:', e);
+      showToast.error('Tutup buku gagal — coba lagi.');
     } finally {
       setSedangTutup(false);
       setTutupBukuOpen(false);

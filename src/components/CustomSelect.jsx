@@ -1,9 +1,14 @@
+import { useMemo } from 'react';
 import * as Select from '@radix-ui/react-select';
 
 export default function CustomSelect({ value, onChange, options, placeholder, className = '' }) {
-  // Flatten options for Radix Select
-  const flatOptions = options.flatMap((group) =>
-    group.items.map((item) => ({ ...item, groupLabel: group.label }))
+  // Flatten options for Radix Select — di-memo agar tidak dihitung ulang
+  // setiap render trigger.
+  const flatOptions = useMemo(
+    () => options.flatMap((group) =>
+      group.items.map((item) => ({ ...item, groupLabel: group.label }))
+    ),
+    [options],
   );
 
   const selectedOption = flatOptions.find((opt) => opt.value === value);

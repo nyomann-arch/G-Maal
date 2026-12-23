@@ -18,6 +18,9 @@ export function supabaseTerkonfigurasi() {
   return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 }
 
+// Timeout semua request — tanpa ini fetch bisa hang dan UI stuck di loading.
+const TIMEOUT_MS = 12000;
+
 function headers() {
   return {
     apikey: SUPABASE_ANON_KEY,
@@ -26,10 +29,45 @@ function headers() {
   };
 }
 
+// kodeErrorSupabase(e) — normalisasi exception fetch → kode error stabil.
+function kodeErrorSupabase(e) {
+  return e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'timeout' : 'jaringan';
+}
+
+// pesanErrorSupabase(error) — petakan kode error RPC/fetch ke pesan
+// Indonesia yang bisa ditampilkan ke admin (Fase 3 menambah banyak kode).
+export function pesanErrorSupabase(error) {
+  switch (error) {
+    case 'rate_limit':
+      return 'Terlalu banyak percobaan — tunggu ±10 menit lalu coba lagi.';
+    case 'passcode_salah':
+      return 'Passcode admin tidak cocok dengan server.';
+    case 'payload_tidak_valid':
+    case 'payload_key_terlarang':
+    case 'payload_terlalu_besar':
+    case 'invariant_gagal':
+    case 'periode_tidak_valid':
+      return 'Data laporan ditolak server — format tidak valid.';
+    case 'belum_dikonfigurasi':
+      return 'Supabase belum dikonfigurasi.';
+    case 'timeout':
+      return 'Koneksi ke server timeout — periksa internet lalu coba lagi.';
+    case 'jaringan':
+      return 'Koneksi gagal — periksa internet lalu coba lagi.';
+    default:
+      return error?.startsWith('http_')
+        ? `Server menolak permintaan (${error.slice(5)}).`
+        : 'Terjadi kesalahan yang tidak dikenal.';
+  }
+}
+
 // getRest(path) — GET ke PostgREST; mengembalikan array rows atau null.
 async function getRest(path) {
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: headers() });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      headers: headers(),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
     if (!res.ok) return null;
     const rows = await res.json();
     return Array.isArray(rows) ? rows : null;
@@ -44,22 +82,36 @@ function paketDariRows(rows) {
   return paket && paket.app === 'g-maal' ? paket : null;
 }
 
+// panggilRpc(nama, argumen) — POST ke /rest/v1/rpc/<nama>. Mengembalikan
+// { ok, ... } dari server, atau { ok:false, error } ternormalisasi.
+async function panggilRpc(nama, argumen) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nama}`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify(argumen),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) return { ok: false, error: `http_${res.status}` };
+    let hasil;
+    try {
+      hasil = await res.json();
+    } catch {
+      return { ok: false, error: 'respons_tidak_valid' };
+    }
+    return hasil && typeof hasil === 'object'
+      ? hasil
+      : { ok: false, error: 'respons_tidak_valid' };
+  } catch (e) {
+    return { ok: false, error: kodeErrorSupabase(e) };
+  }
+}
+
 // publikasikanLaporan(paket) — kirim paket publik (sudah tersanitasi oleh
 // buatPaketPublik) ke RPC publish_laporan. Mengembalikan { ok, error? }.
 export async function publikasikanLaporan(paket) {
   if (!supabaseTerkonfigurasi()) return { ok: false, error: 'belum_dikonfigurasi' };
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/publish_laporan`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify({ payload: paket, passcode: passcodeAdmin() }),
-    });
-    if (!res.ok) return { ok: false, error: `http_${res.status}` };
-    const hasil = await res.json();
-    return hasil && typeof hasil === 'object' ? hasil : { ok: false, error: 'respons_tidak_valid' };
-  } catch {
-    return { ok: false, error: 'jaringan' };
-  }
+  return panggilRpc('publish_laporan', { payload: paket, passcode: passcodeAdmin() });
 }
 
 // ambilLaporanTerbit() — ambil payload laporan paling baru dari tabel
@@ -75,18 +127,7 @@ export async function ambilLaporanTerbit() {
 // Mengembalikan { ok, error?, periode? }.
 export async function arsipkanPeriode(paket) {
   if (!supabaseTerkonfigurasi()) return { ok: false, error: 'belum_dikonfigurasi' };
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/arsipkan_periode`, {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify({ payload: paket, passcode: passcodeAdmin() }),
-    });
-    if (!res.ok) return { ok: false, error: `http_${res.status}` };
-    const hasil = await res.json();
-    return hasil && typeof hasil === 'object' ? hasil : { ok: false, error: 'respons_tidak_valid' };
-  } catch {
-    return { ok: false, error: 'jaringan' };
-  }
+  return panggilRpc('arsipkan_periode', { payload: paket, passcode: passcodeAdmin() });
 }
 
 // ambilPaketPeriode(periode) — Fase 2: ambil paket publik untuk satu periode
@@ -95,7 +136,7 @@ export async function arsipkanPeriode(paket) {
 // tetapi belum tutup buku). Kedua request dikirim paralel — latensi total
 // = request terlama, bukan jumlah keduanya. Mengembalikan paket atau null.
 export async function ambilPaketPeriode(periode) {
-  if (!supabaseTerkonfigurasi() || !/^\d{4}-\d{2}$/.test(periode ?? '')) return null;
+  if (!supabaseTerkonfigurasi() || !/^\d{4}-(0[1-9]|1[0-2])$/.test(periode ?? '')) return null;
   const per = encodeURIComponent(periode);
   const [rowsRiwayat, rowsTerbit] = await Promise.all([
     getRest(`riwayat_laporan?periode=eq.${per}&select=payload&limit=1`),

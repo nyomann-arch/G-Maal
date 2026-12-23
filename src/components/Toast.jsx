@@ -69,8 +69,6 @@ export const showToast = {
   transaksiDihapus: () => showToast.success('Transaksi berhasil dihapus!'),
   pasteMassalBerhasil: (count) =>
     showToast.success(`${count} transaksi berhasil ditambahkan!`),
-  pasteMassalGagal: (error) =>
-    showToast.error(`Gagal paste massal: ${error}`),
   linkDisalin: () => showToast.success('Link publik berhasil disalin!'),
   linkDisalinGagal: () => showToast.error('Gagal menyalin link publik'),
   loginBerhasil: () => showToast.success('Login berhasil!'),

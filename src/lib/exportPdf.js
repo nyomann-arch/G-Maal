@@ -73,8 +73,8 @@ export function exportPdfLaporan(data) {
 
   const totalArus = (paket.kpi?.totalPemasukan ?? 0) + (paket.kpi?.totalPengeluaran ?? 0);
   if (totalArus > 0) {
-    const pMasuk = ((paket.kpi.totalPemasukan / totalArus) * 100).toFixed(1).replace('.', ',');
-    const pKeluar = ((paket.kpi.totalPengeluaran / totalArus) * 100).toFixed(1).replace('.', ',');
+    const pMasuk = (((paket.kpi?.totalPemasukan ?? 0) / totalArus) * 100).toFixed(1).replace('.', ',');
+    const pKeluar = (((paket.kpi?.totalPengeluaran ?? 0) / totalArus) * 100).toFixed(1).replace('.', ',');
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(...ABU);

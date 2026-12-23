@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useData } from '../context/DataContext';
 import { buatPaketPublik } from '../lib/financeEngine';
 import { encodePaketParam } from '../lib/publicLink';
-import { publikasikanLaporan, supabaseTerkonfigurasi } from '../lib/supabase';
+import { publikasikanLaporan, pesanErrorSupabase, supabaseTerkonfigurasi } from '../lib/supabase';
 import { showToast } from './Toast';
 
 // LinkPublikModal — publikasi laporan ke halaman Kesimpulan.
@@ -15,6 +15,7 @@ export default function LinkPublikModal({ open, onClose }) {
   const [tersalin, setTersalin] = useState(false);
   const [arsipTersalin, setArsipTersalin] = useState(false);
   const [publishState, setPublishState] = useState('idle'); // idle | loading | ok | error
+  const [publishError, setPublishError] = useState('');
   const supabaseSiap = supabaseTerkonfigurasi();
 
   // Lock body scroll saat modal terbuka
@@ -38,6 +39,7 @@ export default function LinkPublikModal({ open, onClose }) {
     function onKeyDown(e) {
       if (e.key === 'Escape') {
         setPublishState('idle');
+        setPublishError('');
         setTersalin(false);
         setArsipTersalin(false);
         onClose();
@@ -50,6 +52,7 @@ export default function LinkPublikModal({ open, onClose }) {
   // Reset status publish & salin setiap modal ditutup
   function handleTutup() {
     setPublishState('idle');
+    setPublishError('');
     setTersalin(false);
     setArsipTersalin(false);
     onClose();
@@ -72,17 +75,16 @@ export default function LinkPublikModal({ open, onClose }) {
 
   async function handlePublikasikan() {
     setPublishState('loading');
+    setPublishError('');
     const hasil = await publikasikanLaporan(buatPaketPublik(data));
     if (hasil.ok) {
       setPublishState('ok');
       showToast.success('Laporan berhasil dipublikasikan');
     } else {
       setPublishState('error');
-      showToast.error(
-        hasil.error === 'passcode_salah'
-          ? 'Passcode admin tidak cocok dengan server'
-          : 'Gagal mempublikasikan laporan',
-      );
+      const pesan = pesanErrorSupabase(hasil.error);
+      setPublishError(pesan);
+      showToast.error(pesan);
     }
   }
 
@@ -160,7 +162,7 @@ export default function LinkPublikModal({ open, onClose }) {
           >
             <span
               key={publishState}
-              className="material-symbols-outlined animate-pop text-[18px]"
+              className={`material-symbols-outlined text-[18px] ${publishState === 'loading' ? 'animate-spin' : 'animate-pop'}`}
               aria-hidden="true"
             >
               {publishState === 'loading'
@@ -183,7 +185,7 @@ export default function LinkPublikModal({ open, onClose }) {
           )}
           {publishState === 'error' && (
             <p className="animate-fade-in text-label-sm text-error">
-              Publikasi gagal. Periksa koneksi atau konfigurasi server.
+              {publishError || 'Publikasi gagal. Periksa koneksi atau konfigurasi server.'}
             </p>
           )}
         </div>

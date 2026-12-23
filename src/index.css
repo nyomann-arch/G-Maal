@@ -105,6 +105,15 @@ img[src*="g-maal-icon"] {
   }
 }
 
+@keyframes gmaal-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
 @layer utilities {
   .animate-fade-up {
     animation: gmaal-fade-up 0.55s cubic-bezier(0.2, 0, 0, 1) both;
@@ -122,6 +131,19 @@ img[src*="g-maal-icon"] {
   .animate-bar {
     animation: gmaal-grow-x 0.9s cubic-bezier(0.2, 0, 0, 1) both;
     transform-origin: left center;
+  }
+
+  /* Skeleton loading — kilau gradient yang bergerak */
+  .skeleton {
+    @apply rounded bg-surface-container;
+    background-image: linear-gradient(
+      90deg,
+      var(--tw-color-surface-container, #EBEFE7) 25%,
+      var(--tw-color-surface-container-high, #E5E9E2) 50%,
+      var(--tw-color-surface-container, #EBEFE7) 75%
+    );
+    background-size: 200% 100%;
+    animation: gmaal-shimmer 1.4s ease-in-out infinite;
   }
 }
 

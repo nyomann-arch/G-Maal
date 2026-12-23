@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   cariKategori,
   daftarKategori,
@@ -38,17 +38,15 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
   const meta = kategori ? cariKategori(tipe, kategori) : null;
   const modeCepat = tipe === 'masuk' && kategori === 'infaq_umum';
 
-  const grupTerisi = GRUP_ORDER.filter((g) =>
-    daftarKategori(tipe).some((k) => k.grup === g),
-  );
-
-  // Prepare options for CustomSelect
-  const selectOptions = grupTerisi.map((grup) => ({
-    label: GRUP_LABEL[grup],
-    items: daftarKategori(tipe)
-      .filter((k) => k.grup === grup)
-      .map((k) => ({ value: k.kode, label: k.nama })),
-  }));
+  const selectOptions = useMemo(() => {
+    const semuaKategori = daftarKategori(tipe);
+    return GRUP_ORDER.filter((g) => semuaKategori.some((k) => k.grup === g)).map((g) => ({
+      label: GRUP_LABEL[g],
+      items: semuaKategori
+        .filter((k) => k.grup === g)
+        .map((k) => ({ value: k.kode, label: k.nama })),
+    }));
+  }, [tipe]);
 
   function gantiTipe(nilai) {
     setTipe(nilai);
@@ -278,7 +276,7 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
         )}
 
         {error && (
-          <p className="flex items-center gap-1.5 text-label-lg text-error" role="alert">
+          <p className="animate-fade-in flex items-center gap-1.5 text-label-lg text-error" role="alert">
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               error
             </span>

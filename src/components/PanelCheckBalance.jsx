@@ -1,12 +1,6 @@
 import { useState } from 'react';
-import { formatRupiah, parseRupiahInput, fromCents, toCents } from '../lib/financeEngine';
+import { formatRupiah, formatRupiahTanda, parseRupiahInput, fromCents, toCents } from '../lib/financeEngine';
 import { showToast } from './Toast';
-
-// formatRupiahTanda — nominal dengan tanda +/- eksplisit untuk selisih.
-function formatRupiahTanda(cents) {
-  if (cents > 0) return `+${formatRupiah(cents)}`;
-  return formatRupiah(cents);
-}
 
 const inputClass =
   'w-full rounded border border-outline-variant bg-surface-container-lowest py-2 pl-10 pr-4 text-right font-mono text-mono-md tabular-nums text-on-surface outline-none transition-colors duration-100 focus:border-primary focus:ring-1 focus:ring-primary';
@@ -27,9 +21,14 @@ function InputRupiah({ label, value, onCommit, placeholder = '0' }) {
 
   function commit() {
     const cents = parseRupiahInput(teks);
+    const lama = toCents(value) ?? 0;
     if (cents !== null) {
-      onCommit(fromCents(cents));
-      showToast.success('Rekonsiliasi berhasil disimpan');
+      // Hanya commit + toast bila nilai benar-benar berubah — blur tanpa
+      // edit tidak boleh memunculkan "berhasil disimpan".
+      if (cents !== lama) {
+        onCommit(fromCents(cents));
+        showToast.success('Rekonsiliasi berhasil disimpan');
+      }
     } else if (teks.trim() !== '') {
       showToast.error('Nominal tidak valid — perubahan dibatalkan');
     }
@@ -67,6 +66,43 @@ function InputRupiah({ label, value, onCommit, placeholder = '0' }) {
           className={inputClass}
         />
       </div>
+    </label>
+  );
+}
+
+// CatatanMutasi — teks bebas yang di-commit ke context hanya saat blur/Enter,
+// bukan per ketikan. Mencegah recompute laporan & tulis localStorage tiap huruf.
+function CatatanMutasi({ value, onCommit }) {
+  const [teks, setTeks] = useState(value ?? '');
+  const [fokus, setFokus] = useState(false);
+
+  function commit() {
+    const baru = teks.trim();
+    if (baru !== (value ?? '')) onCommit(baru);
+    setFokus(false);
+  }
+
+  return (
+    <label className={labelClass}>
+      <span className={labelTextClass}>Catatan Mutasi</span>
+      <input
+        type="text"
+        value={fokus ? teks : (value ?? '')}
+        onFocus={() => {
+          setFokus(true);
+          setTeks(value ?? '');
+        }}
+        onChange={(e) => setTeks(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commit();
+          }
+        }}
+        placeholder="cth: 30-06-2026 15:57 · BSI 7780778088"
+        className="w-full rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-body text-body-md text-on-surface outline-none transition-colors duration-100 focus:border-primary focus:ring-1 focus:ring-primary"
+      />
     </label>
   );
 }
@@ -129,16 +165,10 @@ export default function PanelCheckBalance({
         />
       </div>
 
-      <label className={labelClass}>
-        <span className={labelTextClass}>Catatan Mutasi</span>
-        <input
-          type="text"
-          value={rekonsiliasi.catatanMutasi ?? ''}
-          onChange={(e) => onUpdate({ catatanMutasi: e.target.value })}
-          placeholder="cth: 30-06-2026 15:57 · BSI 7780778088"
-          className="w-full rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-body text-body-md text-on-surface outline-none transition-colors duration-100 focus:border-primary focus:ring-1 focus:ring-primary"
-        />
-      </label>
+      <CatatanMutasi
+        value={rekonsiliasi.catatanMutasi ?? ''}
+        onCommit={(v) => onUpdate({ catatanMutasi: v })}
+      />
 
       {/* Pemecahan porsi On/Off Balance Sheet */}
       <div>

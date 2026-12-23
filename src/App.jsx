@@ -16,6 +16,28 @@ import { ToastContainer } from './components/Toast';
 const Pencatatan = lazy(() => import('./pages/Pencatatan'));
 const Laporan = lazy(() => import('./pages/Laporan'));
 
+// Suspense fallback — skeleton shimmer alih-alih teks "Loading..." polos.
+function HalamanLoading() {
+  return (
+    <div className="mx-auto flex max-w-admin flex-col gap-8 px-4 py-8" aria-busy="true" aria-label="Memuat halaman">
+      <div className="flex flex-col gap-3">
+        <div className="skeleton h-10 w-2/3" />
+        <div className="skeleton h-4 w-1/2" />
+      </div>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="flex flex-col gap-4 lg:col-span-7">
+          <div className="skeleton h-64 rounded-md" />
+          <div className="skeleton h-48 rounded-md" />
+        </div>
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          <div className="skeleton h-40 rounded-md" />
+          <div className="skeleton h-56 rounded-md" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StatusMessage({ judul, deskripsi, loading = false }) {
   return (
     <div className="animate-fade-up mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center px-4 text-center">
@@ -203,12 +225,12 @@ export default function App() {
             >
               <Route index element={<Navigate to="/admin/pencatatan" replace />} />
               <Route path="pencatatan" element={
-                <Suspense fallback={<div className="animate-pulse text-center py-12 text-on-surface-variant">Loading...</div>}>
+                <Suspense fallback={<HalamanLoading />}>
                   <Pencatatan />
                 </Suspense>
               } />
               <Route path="laporan" element={
-                <Suspense fallback={<div className="animate-pulse text-center py-12 text-on-surface-variant">Loading...</div>}>
+                <Suspense fallback={<HalamanLoading />}>
                   <Laporan />
                 </Suspense>
               } />

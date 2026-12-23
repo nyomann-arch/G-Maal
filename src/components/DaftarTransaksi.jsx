@@ -1,13 +1,27 @@
-import { useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { cariKategori, formatRupiah, toCents } from '../lib/financeEngine';
 import ConfirmDialog from './ConfirmDialog';
 
 // DaftarTransaksi — ledger "Daftar Transaksi Terbaru" sesuai desain HTML:
 // tabel editorial dengan badge Aliran (Masuk/Keluar) dan aksi hapus.
-export default function DaftarTransaksi({ transaksi, onHapus }) {
-  const urut = [...transaksi].reverse();
+export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [txToDelete, setTxToDelete] = useState(null);
+
+  // Susun baris sekali per perubahan `transaksi` — bukan per render — dan
+  // resolusi metadata kategori di sini agar map di JSX tetap ringan.
+  const baris = useMemo(() => {
+    return [...transaksi].reverse().map((tx) => {
+      const meta = cariKategori(tx.tipe, tx.kategori);
+      const catatan = [
+        tx.keterangan,
+        tx.nama ? `Petugas: ${tx.nama}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return { tx, meta, masuk: tx.tipe === 'masuk', catatan };
+    });
+  }, [transaksi]);
 
   function handleHapusClick(tx) {
     setTxToDelete(tx);
@@ -42,7 +56,7 @@ export default function DaftarTransaksi({ transaksi, onHapus }) {
           role="status"
           className="inline-flex items-center justify-center rounded-full bg-surface-container-high px-4 py-1 font-mono tabular-nums"
         >
-          <span className="text-label-sm">{urut.length} entri</span>
+          <span className="text-label-sm">{baris.length} entri</span>
         </span>
       </div>
 
@@ -73,20 +87,13 @@ export default function DaftarTransaksi({ transaksi, onHapus }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-outline-variant">
-            {urut.map((tx, i) => {
-              const meta = cariKategori(tx.tipe, tx.kategori);
-              const masuk = tx.tipe === 'masuk';
+            {baris.map(({ tx, meta, masuk, catatan }, i) => {
               const namaKategori = meta?.nama ?? tx.kategori;
-              const catatan = [
-                tx.keterangan,
-                tx.nama ? `Petugas: ${tx.nama}` : '',
-              ]
-                .filter(Boolean)
-                .join(' · ');
               return (
                 <tr
                   key={tx.id}
                   className={`transition-colors duration-100 hover:bg-surface-container-low ${i < 30 ? 'animate-fade-in' : ''}`}
+                  style={i < 10 ? { animationDelay: `${i * 40}ms` } : undefined}
                 >
                   <td className="px-4 py-2">
                     <span className="block font-label text-label-lg text-on-surface">
@@ -133,7 +140,7 @@ export default function DaftarTransaksi({ transaksi, onHapus }) {
                 </tr>
               );
             })}
-            {urut.length === 0 && (
+            {baris.length === 0 && (
               <tr>
                 <td
                   colSpan={4}
@@ -159,4 +166,4 @@ export default function DaftarTransaksi({ transaksi, onHapus }) {
       />
     </section>
   );
-}
+});

@@ -17,9 +17,8 @@ export const transaksiSchema = z.object({
   nama: z.string().optional(),
 });
 
-// Schema untuk pasword admin
+// Schema untuk pasword admin — hanya pastikan tidak kosong; kebenaran nilai
+// diverifikasi terhadap VITE_ADMIN_PASSCODE (passcode bisa lebih pendek dari 6).
 export const passcodeSchema = z.object({
-  passcode: z.string()
-    .min(1, 'Passcode wajib diisi')
-    .min(6, 'Passcode minimal 6 karakter'),
+  passcode: z.string().min(1, 'Passcode wajib diisi'),
 });

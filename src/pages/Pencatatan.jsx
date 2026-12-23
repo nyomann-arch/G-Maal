@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useData } from '../context/DataContext';
 import {
   toCents,
@@ -61,20 +61,16 @@ export default function Pencatatan() {
   const { data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode } = useData();
   const [pasteOpen, setPasteOpen] = useState(false);
 
-  const handleHapusTransaksi = (id) => {
+  const handleHapusTransaksi = useCallback((id) => {
     hapusTransaksi(id);
     showToast.transaksiDihapus();
-  };
+  }, [hapusTransaksi]);
 
-  const handlePasteMassal = (transaksiList) => {
-    try {
-      addTransaksiMassal(transaksiList);
-      showToast.pasteMassalBerhasil(transaksiList.length);
-      setPasteOpen(false);
-    } catch (err) {
-      showToast.pasteMassalGagal(err.message);
-    }
-  };
+  const handlePasteMassal = useCallback((transaksiList) => {
+    addTransaksiMassal(transaksiList);
+    showToast.pasteMassalBerhasil(transaksiList.length);
+    setPasteOpen(false);
+  }, [addTransaksiMassal]);
 
   const transaksi = data.transaksi;
   const periodeLabel = data.labelPeriode || 'periode berjalan';

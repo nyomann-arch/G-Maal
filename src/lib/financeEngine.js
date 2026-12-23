@@ -84,6 +84,13 @@ export function formatRupiah(cents) {
   return `${neg ? '-' : ''}Rp${ribuan}${senStr}`;
 }
 
+// formatRupiahTanda — formatRupiah dengan tanda + eksplisit untuk nilai > 0
+// (dipakai baris mutasi/selisih di Laporan & PanelCheckBalance).
+export function formatRupiahTanda(cents) {
+  if (cents > 0) return `+${formatRupiah(cents)}`;
+  return formatRupiah(cents);
+}
+
 // Parser input manual format Indonesia: "Rp1.234.567,89", "1.500", "5000".
 // Mengembalikan integer sen, atau null bila kosong/tidak valid/negatif.
 export function parseRupiahInput(input) {
