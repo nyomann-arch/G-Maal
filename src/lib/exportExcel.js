@@ -18,8 +18,8 @@ const formatRupiah = (cents) => {
 };
 
 // Styling constants
-const WARNA_HIJAU_TUA = '0B241C';
-const WARNA_HIJAU = '0E7A52';
+const WARNA_HITAM_TUA = '0F0F0F';
+const WARNA_HITAM = '1A1A1A';
 const WARNA_ABU = '666666';
 const WARNA_GARIS = 'E5E7EB';
 
@@ -32,8 +32,8 @@ async function buatSheetRingkasan(wb, l) {
   // Title
   sheet.mergeCells('A1:B1');
   const titleCell = sheet.getCell('A1');
-  titleCell.value = 'G-Maal — Laporan Keuangan';
-  titleCell.font = { name: 'Calibri', size: 16, bold: true, color: { argb: `FF${WARNA_HIJAU_TUA}` } };
+  titleCell.value = 'Al-Ghifari — Laporan Keuangan';
+  titleCell.font = { name: 'Calibri', size: 16, bold: true, color: { argb: `FF${WARNA_HITAM_TUA}` } };
   titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
   sheet.getRow(1).height = 30;
 
@@ -48,8 +48,8 @@ async function buatSheetRingkasan(wb, l) {
   // Section helper
   function tambahSection(judul, data) {
     sheet.getCell(`A${currentRow}`).value = judul;
-    sheet.getCell(`A${currentRow}`).font = { name: 'Calibri', size: 12, bold: true, color: { argb: `FF${WARNA_HIJAU}` } };
-    sheet.getCell(`A${currentRow}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8F5E9' } };
+    sheet.getCell(`A${currentRow}`).font = { name: 'Calibri', size: 12, bold: true, color: { argb: `FF${WARNA_HITAM}` } };
+    sheet.getCell(`A${currentRow}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5F5F5' } };
     sheet.mergeCells(`A${currentRow}:B${currentRow}`);
     currentRow++;
 
@@ -57,7 +57,7 @@ async function buatSheetRingkasan(wb, l) {
       sheet.getCell(`A${currentRow}`).value = label;
       sheet.getCell(`A${currentRow}`).font = { name: 'Calibri', size: 11 };
       sheet.getCell(`B${currentRow}`).value = typeof value === 'number' ? formatRupiah(value) : value;
-      sheet.getCell(`B${currentRow}`).font = { name: 'Calibri', size: 11, color: { argb: `FF${WARNA_HIJAU_TUA}` } };
+      sheet.getCell(`B${currentRow}`).font = { name: 'Calibri', size: 11, color: { argb: `FF${WARNA_HITAM_TUA}` } };
       sheet.getCell(`B${currentRow}`).alignment = { horizontal: 'right' };
       currentRow++;
     });
@@ -134,7 +134,7 @@ async function buatSheetRincian(wb, judul, items) {
   const headerRow = sheet.getRow(1);
   headerRow.values = headers;
   headerRow.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-  headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${WARNA_HIJAU}` } };
+  headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${WARNA_HITAM}` } };
   headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
   headerRow.height = 20;
 
@@ -156,14 +156,14 @@ async function buatSheetRincian(wb, judul, items) {
     
     // Right align nominal
     row.getCell(4).alignment = { horizontal: 'right' };
-    row.getCell(4).font = { name: 'Calibri', size: 11, color: { argb: `FF${WARNA_HIJAU_TUA}` } };
+    row.getCell(4).font = { name: 'Calibri', size: 11, color: { argb: `FF${WARNA_HITAM_TUA}` } };
   });
 
   // Total row
   const totalRow = sheet.getRow(sortedItems.length + 2);
   const total = sortedItems.reduce((sum, i) => sum + i.nominal, 0);
   totalRow.values = ['TOTAL', '', '', formatRupiah(total)];
-  totalRow.font = { name: 'Calibri', size: 11, bold: true, color: { argb: `FF${WARNA_HIJAU_TUA}` } };
+  totalRow.font = { name: 'Calibri', size: 11, bold: true, color: { argb: `FF${WARNA_HITAM_TUA}` } };
   totalRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5F7F5' } };
   totalRow.getCell(4).alignment = { horizontal: 'right' };
 
@@ -194,7 +194,7 @@ async function buatSheetTransaksi(wb, transaksi) {
   const headerRow = sheet.getRow(1);
   headerRow.values = headers;
   headerRow.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-  headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${WARNA_HIJAU}` } };
+  headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${WARNA_HITAM}` } };
   headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
   headerRow.height = 20;
 
@@ -215,7 +215,7 @@ async function buatSheetTransaksi(wb, transaksi) {
     
     // Right align nominal (kolom ke-4)
     row.getCell(4).alignment = { horizontal: 'right' };
-    row.getCell(4).font = { name: 'Calibri', size: 11, color: { argb: `FF${WARNA_HIJAU_TUA}` } };
+    row.getCell(4).font = { name: 'Calibri', size: 11, color: { argb: `FF${WARNA_HITAM_TUA}` } };
   });
 
   // Column widths

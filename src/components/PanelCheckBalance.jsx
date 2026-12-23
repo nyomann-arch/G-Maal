@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { formatRupiah, formatRupiahTanda, parseRupiahInput, fromCents, toCents } from '../lib/financeEngine';
-import { showToast } from './Toast';
+import { showToast } from '../lib/toast';
 
 const inputClass =
   'w-full rounded border border-outline-variant bg-surface-container-lowest py-2 pl-10 pr-4 text-right font-mono text-mono-md tabular-nums text-on-surface outline-none transition-colors duration-100 focus:border-primary focus:ring-1 focus:ring-primary';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { showToast } from '../components/Toast';
+import { useAuth } from '../context/useAuth';
+import { showToast } from '../lib/toast';
 import { passcodeSchema } from '../lib/validation';
 import { passcodeAdmin } from '../lib/passcode';
 import { pesanErrorSupabase } from '../lib/supabase';
@@ -82,19 +82,11 @@ export default function LoginAdmin() {
     <div className="flex min-h-svh flex-col bg-surface lg:flex-row">
       {/* Panel editorial — selaras dengan hero halaman Kesimpulan publik */}
       <section className="flex flex-col justify-center gap-6 bg-publik-dark px-6 py-10 text-white lg:w-5/12 lg:px-14">
-        <div className="animate-fade-up flex items-center gap-3" style={{ animationDelay: '0ms' }}>
-          <picture>
-            <source srcSet="/g-maal-icon.webp" type="image/webp" />
-            <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-11 w-11 rounded-xl" loading="eager" />
-          </picture>
-          <p className="font-display text-title-md font-semibold text-white">G-Maal</p>
-        </div>
-
         <h1
           className="animate-fade-up font-display text-display-md-mobile text-balance text-white lg:text-display-md"
           style={{ animationDelay: '80ms' }}
         >
-          Laporan keuangan Masjid Ghifari.
+          Laporan keuangan transparan &amp; amanah.
         </h1>
       </section>
 

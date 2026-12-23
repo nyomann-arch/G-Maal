@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/useData';
 import {
   AMANAH_KATEGORI,
   buatPaketPublik,
@@ -15,7 +15,7 @@ import { labelDariPeriode, periodeBerikutnya } from '../lib/periode';
 import PanelCheckBalance from '../components/PanelCheckBalance';
 import LinkPublikModal from '../components/LinkPublikModal';
 import ConfirmDialog from '../components/ConfirmDialog';
-import { showToast } from '../components/Toast';
+import { showToast } from '../lib/toast';
 
 const AMANAH_ROWS = [
   { key: 'zakatFisik', label: 'Zakat Maal — Kas Fisik' },

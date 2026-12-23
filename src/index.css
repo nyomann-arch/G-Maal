@@ -4,7 +4,7 @@
 
 /* Prevent flash of unstyled content */
 html {
-  background: #0B241C;
+  background: #0F0F0F;
   color: #fff;
 }
 
@@ -12,8 +12,8 @@ html {
   min-height: 100vh;
 }
 
-/* Icon optimization - ensure fast loading */
-img[src*="g-maal-icon"] {
+/* Logo optimization */
+img[src*="logo-"] {
   image-rendering: auto;
 }
 

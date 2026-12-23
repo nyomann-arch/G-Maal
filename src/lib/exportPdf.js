@@ -5,9 +5,9 @@ import jsPDF from 'jspdf';
 import 'jspdf-autotable'; // side effect: menambahkan doc.autoTable() ke prototype jsPDF
 import { buatPaketPublik, formatRupiah } from './financeEngine.js';
 
-const HIJAU_TUA = [11, 36, 28];
-const HIJAU = [14, 122, 82];
-const HIJAU_MUDA = [232, 245, 233];
+const HITAM_TUA = [15, 15, 15];
+const HITAM_AKSI = [26, 26, 26];
+const ABU_MUDA_BG = [245, 245, 245];
 const ABU = [102, 102, 102];
 const ABU_MUDA = [107, 114, 128];
 const GARIS = [229, 231, 235];
@@ -16,12 +16,12 @@ const HITAM = [17, 24, 39];
 
 function tambahSectionHeader(doc, startY, judul, subjudul) {
   // Background hijau muda untuk section
-  doc.setFillColor(...HIJAU_MUDA);
+  doc.setFillColor(...ABU_MUDA_BG);
   doc.rect(14, startY - 2, doc.internal.pageSize.getWidth() - 28, 18, 'F');
   
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
-  doc.setTextColor(...HIJAU_TUA);
+  doc.setTextColor(...HITAM_TUA);
   doc.text(judul, 18, startY + 4);
   
   if (subjudul) {
@@ -34,7 +34,7 @@ function tambahSectionHeader(doc, startY, judul, subjudul) {
   return startY + 22;
 }
 
-function tambahInfoCard(doc, x, y, width, height, label, value, warnaValue = HIJAU_TUA) {
+function tambahInfoCard(doc, x, y, width, height, label, value, warnaValue = HITAM_TUA) {
   // Card background
   doc.setFillColor(249, 250, 251);
   doc.roundedRect(x, y, width, height, 2, 2, 'F');
@@ -84,14 +84,14 @@ function tabelRincian(doc, startY, judul, subjudul, items, total, labelTotal) {
       lineWidth: 0.1,
     },
     headStyles: {
-      fillColor: HIJAU,
+      fillColor: HITAM_AKSI,
       textColor: PUTIH,
       fontStyle: 'bold',
       fontSize: 10,
     },
     footStyles: {
-      fillColor: HIJAU_MUDA,
-      textColor: HIJAU_TUA,
+      fillColor: ABU_MUDA_BG,
+      textColor: HITAM_TUA,
       fontStyle: 'bold',
       fontSize: 11,
     },
@@ -149,8 +149,8 @@ function tabelAmanah(doc, startY, amanah) {
     styles: {
       fontSize: 11,
       cellPadding: 4,
-      textColor: HIJAU_TUA,
-      lineColor: HIJAU,
+      textColor: HITAM_TUA,
+      lineColor: HITAM_AKSI,
       lineWidth: 0.5,
     },
     columnStyles: {
@@ -159,7 +159,7 @@ function tabelAmanah(doc, startY, amanah) {
     },
     didParseCell: function(data) {
       data.cell.styles.fontStyle = 'bold';
-      data.cell.styles.fillColor = HIJAU_MUDA;
+      data.cell.styles.fillColor = ABU_MUDA_BG;
     },
     margin: { left: 14, right: 14 },
   });
@@ -181,7 +181,7 @@ function tambahFooter(doc) {
   doc.setFontSize(8);
   doc.setTextColor(...ABU);
   
-  const footerText = 'Disusun dari pembukuan resmi bendahara dan telah melalui verifikasi kas fisik serta mutasi rekening lembaga. Diterbitkan melalui G-Maal.';
+  const footerText = 'Disusun dari pembukuan resmi bendahara dan telah melalui verifikasi kas fisik serta mutasi rekening lembaga. Diterbitkan melalui G-Maal — Masjid Abu Dzar Al-Ghifari Malang.';
   const lines = doc.splitTextToSize(footerText, pageW - 28);
   doc.text(lines, 14, pageH - 20);
   
@@ -203,25 +203,25 @@ export function exportPdfLaporan(data) {
   const pageW = doc.internal.pageSize.getWidth();
 
   // ===== HEADER UTAMA =====
-  // Background hijau tua
-  doc.setFillColor(...HIJAU_TUA);
+  // Background hitam
+  doc.setFillColor(...HITAM_TUA);
   doc.rect(0, 0, pageW, 50, 'F');
 
   // Logo/Title area
   doc.setTextColor(...PUTIH);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(22);
-  doc.text('Laporan Keuangan Ghifari', 14, 20);
+  doc.text('Laporan Keuangan Al-Ghifari', 14, 20);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
-  doc.setTextColor(190, 215, 205);
-  doc.text('Transparansi Publik Jamaah & Donatur', 14, 28);
+  doc.setTextColor(200, 200, 200);
+  doc.text('Masjid Abu Dzar Al-Ghifari Malang • Transparansi Publik', 14, 28);
 
   // Badge periode
   doc.setFillColor(255, 255, 255);
   doc.roundedRect(14, 33, 60, 10, 2, 2, 'F');
-  doc.setTextColor(...HIJAU_TUA);
+  doc.setTextColor(...HITAM_TUA);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
   doc.text(`Periode: ${paket.labelPeriode || 'Periode berjalan'}`, 19, 40);
@@ -268,7 +268,7 @@ export function exportPdfLaporan(data) {
     doc.roundedRect(barX, barY, barWidth, 4, 1, 1, 'F');
     
     // Pemasukan bar
-    doc.setFillColor(...HIJAU);
+    doc.setFillColor(...HITAM_AKSI);
     doc.roundedRect(barX, barY, (pMasuk / 100) * barWidth, 4, 1, 1, 'F');
     
     // Label

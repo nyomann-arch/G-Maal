@@ -114,9 +114,15 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
           {/* Header */}
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
             <div className="flex items-center gap-4">
+              <img
+                src="/logo-g-maal-utama-white.svg"
+                alt="Logo Al-Ghifari"
+                className="h-16 w-auto object-contain"
+                loading="eager"
+              />
               <div className="hidden sm:block">
                 <span className="block font-display text-title-md font-semibold text-white">
-                  Laporan Keuangan Ghifari
+                  Laporan Keuangan Al-Ghifari
                 </span>
                 <span className="block font-body text-body-md text-publik-mist">
                   Transparansi Publik Jamaah &amp; Donatur
@@ -190,7 +196,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                   role="img"
                   aria-label={`Rasio Pemasukan ${fmtPct(porsiMasuk)} dan Pengeluaran ${fmtPct(porsiKeluar)}`}
                 >
-                  <rect x="0" y="0" width={porsiMasuk * 4} height="10" fill="#6FD09C" />
+                  <rect x="0" y="0" width={porsiMasuk * 4} height="10" fill="#8A8A8A" />
                   <rect
                     x={porsiMasuk * 4 + 4}
                     y="0"

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useSinkron } from '../context/DataContext';
-import { showToast } from './Toast';
+import { useAuth } from '../context/useAuth';
+import { useSinkron } from '../context/useData';
+import { showToast } from '../lib/toast';
 
 const navItems = [
   { to: '/admin/pencatatan', label: 'Pencatatan Harian', icon: 'edit_calendar' },
@@ -33,18 +33,26 @@ export default function AdminLayout() {
   return (
     <div className="min-h-svh bg-surface flex">
       <aside className={`${isCollapsed ? 'w-20' : 'w-64'} border-r border-outline-variant bg-surface-container-lowest print:hidden flex flex-col transition-all duration-300 sticky top-0 h-screen`}>
-        <div className={`flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-6'} py-6 border-b border-outline-variant`}>
-          <picture>
-            <source srcSet="/g-maal-icon.webp" type="image/webp" />
-            <img src="/g-maal-icon.png" alt="G-Maal Icon" className="h-10 w-10 rounded-xl flex-shrink-0" loading="eager" />
-          </picture>
-          {!isCollapsed && (
-            <div>
-              <p className="font-display text-title-md leading-tight">G-Maal</p>
-              <p className="text-label-sm uppercase tracking-widest text-on-surface-variant">
+        <div className={`flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-6'} py-8 border-b border-outline-variant`}>
+          {isCollapsed ? (
+            <img
+              src="/logo-g-sidebar.png"
+              alt="Logo Al-Ghifari"
+              className="h-12 w-12 object-contain flex-shrink-0"
+              loading="eager"
+            />
+          ) : (
+            <>
+              <img
+                src="/logo-g-maal-utama.svg"
+                alt="Logo Al-Ghifari"
+                className="h-14 w-auto object-contain flex-shrink-0"
+                loading="eager"
+              />
+              <div className="text-label-md font-semibold uppercase tracking-widest text-on-surface-variant">
                 Area Admin
-              </p>
-            </div>
+              </div>
+            </>
           )}
         </div>
 

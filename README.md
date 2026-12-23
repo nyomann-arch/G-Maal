@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="public/g-maal-logo.svg" width="360" alt="G-Maal">
+  <img src="public/logo-g-maal-utama.svg" width="360" alt="G-Maal">
 </p>
 
-**Aplikasi pencatatan dan pelaporan keuangan masjid/lembaga yang mengutamakan amanah, ketenangan, dan kejelasan.**
+**Aplikasi pencatatan dan pelaporan keuangan Masjid Abu Dzar Al-Ghifari — mengutamakan amanah, ketenangan, dan kejelasan.**
 
-G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (React + Vite + Tailwind CSS), dengan opsi backend Supabase untuk publikasi laporan, arsip periode, dan sinkronisasi data admin. Aplikasi ini mengimplementasikan prinsip **Pencatatan 1 Pintu** untuk pencatatan keuangan yang transparan dan akurat.
+G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (React + Vite + Tailwind CSS), dengan backend Supabase opsional untuk publikasi laporan, arsip periode, login admin (Supabase Auth), dan sinkronisasi data kerja admin antar perangkat. Aplikasi ini mengimplementasikan prinsip **Pencatatan 1 Pintu** untuk pencatatan keuangan yang transparan dan akurat.
 
 ## Fitur Utama
 
@@ -69,13 +69,18 @@ VITE_SUPABASE_ANON_KEY=your-anon-public-key
 ```
 g-maal/
 ├── src/
-│   ├── components/          # Komponen UI reusable
+│   ├── components/          # Komponen UI reusable (AdminLayout, Toast,
+│   │                        # TransaksiForm, PanelCheckBalance, dll.)
 │   ├── pages/               # LoginAdmin, Pencatatan, Laporan, Kesimpulan
-│   ├── context/             # AuthContext & DataContext
-│   ├── lib/                 # financeEngine, storage, periode, publicLink, validation,
-│   │                        # exportExcel, exportPdf, supabase, supabaseAuth, passcode
+│   ├── context/             # AuthContext & DataContext (provider);
+│   │                        # hooks dipisah: useAuth.js, useData.js
+│   ├── lib/                 # financeEngine, storage, periode, publicLink,
+│   │                        # validation, exportExcel, exportPdf, toast,
+│   │                        # supabase, supabaseAuth, passcode
 │   └── main.jsx
-├── public/                  # Static assets (icons, og-image, robots.txt, sitemap.xml)
+├── public/                  # Logo resmi (logo-g-maal-utama*, logo-g-sidebar),
+│   │                        # favicon & PWA icons (icons/), og-image,
+│   │                        # robots.txt, sitemap.xml
 ├── supabase/                # Migrasi SQL Supabase (Fase 1: laporan_terbit + RPC
 │                            # publish_laporan; Fase 2: riwayat_laporan + RPC
 │                            # arsipkan_periode; Fase 3: hardening — validasi

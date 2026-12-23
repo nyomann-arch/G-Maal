@@ -1,11 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createInitialData, terapkanTutupBuku, cariKategori } from '../lib/financeEngine';
 import { labelDariPeriode } from '../lib/periode';
 import { muatData, simpanData } from '../lib/storage';
-import { useAuth } from './AuthContext';
+import { useAuth } from './useAuth';
 import { supabaseTerkonfigurasi, tarikDataAdmin, simpanDataAdmin } from '../lib/supabase';
 import ConfirmDialog from '../components/ConfirmDialog';
-import { showToast } from '../components/Toast';
+import { showToast } from '../lib/toast';
 
 // DataContext — satu-satunya sumber data kerja admin (Pencatatan 1 Pintu).
 // Auto-save ke localStorage 'gmaal:data:v1' setiap perubahan.
@@ -413,16 +413,4 @@ export function DataProvider({ children }) {
   );
 }
 
-export function useData() {
-  const ctx = useContext(DataContext);
-  if (!ctx) throw new Error('useData harus dipakai di dalam DataProvider');
-  return ctx;
-}
-
-// useSinkron — hanya status sinkronisasi + retry; tidak memicu re-render
-// saat `data` berubah (lihat SinkronContext di atas).
-export function useSinkron() {
-  const ctx = useContext(SinkronContext);
-  if (!ctx) throw new Error('useSinkron harus dipakai di dalam DataProvider');
-  return ctx;
-}
+export { DataContext, SinkronContext };

@@ -1,7 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AuthProvider } from './context/AuthContext';
-import { DataProvider, useData } from './context/DataContext';
+import { DataProvider } from './context/DataContext';
+import { useData } from './context/useData';
 import { buatPaketPublik } from './lib/financeEngine';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
@@ -41,15 +42,12 @@ function HalamanLoading() {
 function StatusMessage({ judul, deskripsi, loading = false }) {
   return (
     <div className="animate-fade-up mx-auto flex min-h-[60svh] max-w-publik flex-col items-center justify-center px-4 text-center">
-      <picture>
-        <source srcSet="/g-maal-icon.webp" type="image/webp" />
-        <img
-          src="/g-maal-icon.png"
-          alt="G-Maal Icon"
-          className={`h-16 w-16 rounded-xl ${loading ? 'animate-pulse opacity-70' : 'opacity-50'}`}
-          loading="lazy"
-        />
-      </picture>
+      <img
+        src="/logo-g-maal-utama.svg"
+        alt="Logo Al-Ghifari"
+        className={`h-16 w-auto ${loading ? 'animate-pulse opacity-70' : 'opacity-50'}`}
+        loading="lazy"
+      />
       <h1 className="mt-4 font-display text-headline-lg">{judul}</h1>
       <p className="mt-2 max-w-md text-body-md text-on-surface-variant">{deskripsi}</p>
     </div>
