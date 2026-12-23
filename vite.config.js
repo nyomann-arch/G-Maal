@@ -70,7 +70,8 @@ export default defineConfig({
             // Fase 1–2 Supabase: laporan terbit & arsip periode bersifat
             // kuasi-statis — StaleWhileRevalidate membuat kunjungan ulang
             // instan sambil tetap memperbarui cache di background.
-            // Hanya GET; RPC POST (publish/arsip) tidak ikut ter-cache.
+            // Hanya GET; SEMUA RPC POST (publish/arsip/admin_* Fase 4)
+            // dan endpoint auth /auth/v1 tidak ikut ter-cache.
             urlPattern: /^https:\/\/[a-z0-9-]+\.supabase\.co\/rest\/v1\/(laporan_terbit|riwayat_laporan)/i,
             method: 'GET',
             handler: 'StaleWhileRevalidate',

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useData } from '../context/DataContext';
 import { showToast } from './Toast';
 
 const navItems = [
@@ -11,6 +12,7 @@ const navItems = [
 // AdminLayout — kerangka navigasi area admin (docs/03-design-systems.md).
 export default function AdminLayout() {
   const { logout } = useAuth();
+  const { sinkron, retrySinkron } = useData();
   const location = useLocation();
   const navigate = useNavigate();
   // Di layar kecil sidebar mulai dalam keadaan collapsed (80px) agar area
@@ -69,6 +71,52 @@ export default function AdminLayout() {
         </nav>
 
         <div className={`${isCollapsed ? 'px-2' : 'px-3'} py-4 border-t border-outline-variant space-y-2`}>
+          {/* Indikator sinkronisasi cloud (Fase 4) — hanya saat mode Supabase aktif */}
+          {sinkron.status !== 'idle' && (
+            <button
+              type="button"
+              onClick={sinkron.status === 'error' ? retrySinkron : undefined}
+              title={
+                sinkron.status === 'syncing'
+                  ? 'Menyinkronkan ke server…'
+                  : sinkron.status === 'synced'
+                    ? `Tersinkron ${sinkron.lastSyncAt ? new Date(sinkron.lastSyncAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}`
+                    : sinkron.status === 'offline'
+                      ? 'Offline — perubahan tersimpan lokal, akan tersinkron saat online'
+                      : 'Sinkronisasi gagal — klik untuk coba lagi'
+              }
+              className={`animate-fade-in flex w-full items-center ${isCollapsed ? 'justify-center px-2' : 'gap-2 px-3'} rounded-md py-2 text-label-sm transition duration-150 active:scale-[0.98] ${
+                sinkron.status === 'error'
+                  ? 'bg-error-container text-on-error-container hover:opacity-80'
+                  : 'bg-surface-container text-on-surface-variant'
+              }`}
+            >
+              <span
+                key={sinkron.status}
+                className={`material-symbols-outlined text-[16px] ${
+                  sinkron.status === 'syncing' ? 'animate-spin' : 'animate-pop'
+                }`}
+                aria-hidden="true"
+              >
+                {sinkron.status === 'syncing'
+                  ? 'progress_activity'
+                  : sinkron.status === 'synced'
+                    ? 'cloud_done'
+                    : 'cloud_off'}
+              </span>
+              {!isCollapsed && (
+                <span key={sinkron.status} className="animate-fade-in truncate">
+                  {sinkron.status === 'syncing'
+                    ? 'Menyinkronkan…'
+                    : sinkron.status === 'synced'
+                      ? 'Tersinkron'
+                      : sinkron.status === 'offline'
+                        ? 'Offline — lokal'
+                        : 'Gagal sinkron'}
+                </span>
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}

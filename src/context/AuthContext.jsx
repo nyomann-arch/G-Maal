@@ -1,11 +1,29 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { passcodeAdmin } from '../lib/passcode';
+import { supabaseTerkonfigurasi } from '../lib/supabase';
+import {
+  authSignIn,
+  authSignOut,
+  bacaSesiAuth,
+  getAccessToken,
+  sesiAuthAda,
+  statusRefreshTerakhir,
+} from '../lib/supabaseAuth';
 
-// AuthContext — gerbang autentikasi sederhana sisi klien (docs/01-agent-rules.md §4).
-// Sesi disimpan di sessionStorage key 'gmaal:auth:v1' dan hilang saat tab ditutup.
+// AuthContext — gerbang autentikasi (docs/01-agent-rules.md §4,
+// docs/04-roadmap-supabase.md §Fase 4.5).
+//
+// Dua mode, dipilih otomatis oleh konfigurasi env:
+//  - Mode Supabase Auth (VITE_SUPABASE_* terisi): login email/password via
+//    GoTrue; sesi JWT di localStorage 'gmaal:sb-auth:v1'.
+//  - Mode passcode (env kosong): passcode client-side vs VITE_ADMIN_PASSCODE;
+//    sesi di sessionStorage 'gmaal:auth:v1' (perilaku lama, fallback penuh).
 
 const AuthContext = createContext(null);
 const SESSION_KEY = 'gmaal:auth:v1';
+
+// Mode Auth dievaluasi sekali — env Vite di-bake saat build.
+const MODE_AUTH = supabaseTerkonfigurasi();
 
 function bacaSesi() {
   try {
@@ -35,24 +53,63 @@ function hapusSesi() {
 }
 
 export function AuthProvider({ children }) {
-  const [sesi, setSesi] = useState(bacaSesi);
+  const [sesiPasscode, setSesiPasscode] = useState(bacaSesi);
+  const [sesiJwt, setSesiJwt] = useState(() => (MODE_AUTH ? bacaSesiAuth() : null));
 
-  const login = useCallback((passcode) => {
-    if (passcode !== passcodeAdmin()) return false;
-    const baru = { v: 1, loginAt: new Date().toISOString() };
-    tulisSesi(baru);
-    setSesi(baru);
-    return true;
-  }, []);
+  // Mode Auth: validasi sesi JWT sekali saat mount — refresh token yang sudah
+  // dicabut membuat getAccessToken() null → paksa logout. KECUALI bila gagal
+  // karena jaringan sesaat (statusRefreshTerakhir 'jaringan') — sesi valid
+  // dipertahankan agar tidak logout sia-sia saat koneksi putus.
+  useEffect(() => {
+    if (!MODE_AUTH || !sesiJwt) return;
+    let batal = false;
+    getAccessToken().then((token) => {
+      if (batal || token) return;
+      const sesiHilang = !sesiAuthAda();
+      const ditolak = statusRefreshTerakhir() === 'ditolak';
+      if (sesiHilang || ditolak) setSesiJwt(null);
+    });
+    return () => {
+      batal = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sesiJwt]);
+
+  // login(kredensial, password) — mode Auth: kredensial=email;
+  // mode passcode: kredensial=passcode (password diabaikan).
+  // Mengembalikan Promise<boolean> + errorCode opsional via objek.
+  const login = useCallback(
+    async (kredensial, password) => {
+      if (MODE_AUTH) {
+        const hasil = await authSignIn(kredensial, password);
+        if (!hasil.ok) return { ok: false, error: hasil.error };
+        setSesiJwt(bacaSesiAuth());
+        return { ok: true };
+      }
+      if (kredensial !== passcodeAdmin()) return { ok: false, error: 'passcode_salah' };
+      const baru = { v: 1, loginAt: new Date().toISOString() };
+      tulisSesi(baru);
+      setSesiPasscode(baru);
+      return { ok: true };
+    },
+    [],
+  );
 
   const logout = useCallback(() => {
-    hapusSesi();
-    setSesi(null);
+    if (MODE_AUTH) {
+      authSignOut();
+      setSesiJwt(null);
+    } else {
+      hapusSesi();
+      setSesiPasscode(null);
+    }
   }, []);
 
+  const isAdmin = MODE_AUTH ? sesiJwt !== null : sesiPasscode !== null;
+
   const value = useMemo(
-    () => ({ isAdmin: sesi !== null, login, logout }),
-    [sesi, login, logout],
+    () => ({ isAdmin, login, logout, modeAuth: MODE_AUTH }),
+    [isAdmin, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
