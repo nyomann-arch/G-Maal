@@ -91,7 +91,7 @@ g-maal/
 - **UI:** Radix UI (Select & Popover), Material Symbols Outlined
 - **State & Validasi:** React Context API, Zod
 - **UX:** react-hot-toast, react-error-boundary
-- **Lainnya:** vite-plugin-pwa, lz-string (kompresi link publik), xlsx & jspdf (ekspor, lazy-load)
+- **Lainnya:** vite-plugin-pwa, lz-string (kompresi link publik), exceljs & jspdf (ekspor, lazy-load)
 - **Opsional:** Supabase (PostgREST via fetch — tanpa SDK) untuk publikasi laporan ke homepage dan arsip periode `/p/<periode>`
 
 ## Scripts

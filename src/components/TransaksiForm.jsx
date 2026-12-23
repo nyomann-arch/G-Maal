@@ -170,7 +170,7 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
 
       {/* Panel Input Cepat Infaq Umum — hanya saat Pemasukan */}
       {tipe === 'masuk' && (
-        <div className="flex flex-col gap-2 rounded-lg border border-dashed border-ghifari-green bg-primary-soft p-4">
+        <div className="animate-pop flex flex-col gap-2 rounded-lg border border-dashed border-ghifari-green bg-primary-soft p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               <span className="material-symbols-outlined text-body-lg text-ghifari-green" aria-hidden="true">
@@ -263,7 +263,7 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
         </label>
 
         {meta?.butuhNama && (
-          <label className={labelClass}>
+          <label className={`${labelClass} animate-fade-in`}>
             <span className={labelTextClass}>Nama Petugas Kafalah (Khusus Admin)</span>
             <input
               type="text"

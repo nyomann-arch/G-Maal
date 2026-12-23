@@ -70,7 +70,8 @@
     </noscript>
   </head>
   <body>
-    <div id="root">
+    <div id="root"></div>
+    <noscript>
       <!-- Konten statis fallback untuk SEO & noscript. React akan menggantinya saat aplikasi dimuat. -->
       <main style="max-width: 48rem; margin: 0 auto; padding: 4rem 1.5rem; font-family: system-ui, sans-serif; background: #F8F9F7; color: #111C17;">
         <img src="/g-maal-icon.webp" alt="Logo G-Maal" width="64" height="64" style="border-radius: 12px;" />
@@ -89,7 +90,7 @@
         </ul>
         <p><a href="/">Buka G-Maal</a></p>
       </main>
-    </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

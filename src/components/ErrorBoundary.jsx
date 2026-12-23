@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
     <div className="flex min-h-svh items-center justify-center bg-publik-dark p-4">
-      <div className="max-w-md rounded-lg border border-white/10 bg-surface-container-lowest p-6 text-center shadow-lg">
+      <div className="animate-pop max-w-md rounded-lg border border-white/10 bg-surface-container-lowest p-6 text-center shadow-lg">
         <div className="mb-4 flex justify-center">
           <span className="material-symbols-outlined text-[56px] text-error" aria-hidden="true">
             error

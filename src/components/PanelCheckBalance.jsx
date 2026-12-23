@@ -189,10 +189,11 @@ export default function PanelCheckBalance({
         </span>
       </div>
 
-      {/* Banner status KLIR / PERLU CEK + selisih */}
+      {/* Banner status KLIR / PERLU CEK + selisih — pop halus saat status berubah */}
       <div
+        key={status}
         role="status"
-        className={`flex w-full flex-wrap items-center justify-between gap-2 rounded-md border px-6 py-4 ${
+        className={`animate-pop flex w-full flex-wrap items-center justify-between gap-2 rounded-md border px-6 py-4 ${
           klir
             ? 'border-ghifari-green/40 bg-primary-soft text-on-primary-soft'
             : 'border-error/40 bg-error-container text-on-error-container'

@@ -208,10 +208,11 @@ export default function Laporan() {
     setExporting(true);
     try {
       const { exportLaporanExcel } = await import('../lib/exportExcel');
-      exportLaporanExcel(data);
+      await exportLaporanExcel(data);
       showToast.success('Laporan Excel berhasil diunduh');
-    } catch {
-      showToast.error('Gagal membuat file Excel');
+    } catch (err) {
+      console.error('Excel export error:', err);
+      showToast.error('Gagal membuat file Excel: ' + (err?.message || err));
     } finally {
       setExporting(false);
     }
@@ -223,8 +224,9 @@ export default function Laporan() {
       const { exportPdfLaporan } = await import('../lib/exportPdf');
       exportPdfLaporan(data);
       showToast.success('Laporan PDF berhasil diunduh');
-    } catch {
-      showToast.error('Gagal membuat file PDF');
+    } catch (err) {
+      console.error('PDF export error:', err);
+      showToast.error('Gagal membuat file PDF: ' + (err?.message || err));
     } finally {
       setExportingPdf(false);
     }
@@ -320,7 +322,10 @@ export default function Laporan() {
               disabled={exporting}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+              <span
+                className={`material-symbols-outlined text-headline-md ${exporting ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              >
                 {exporting ? 'progress_activity' : 'download'}
               </span>
               {exporting ? 'Menyiapkan…' : 'Ekspor Excel'}
@@ -331,7 +336,10 @@ export default function Laporan() {
               disabled={exportingPdf}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+              <span
+                className={`material-symbols-outlined text-headline-md ${exportingPdf ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              >
                 {exportingPdf ? 'progress_activity' : 'picture_as_pdf'}
               </span>
               {exportingPdf ? 'Menyiapkan…' : 'Ekspor PDF'}
