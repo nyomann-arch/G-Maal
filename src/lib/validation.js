@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseRupiahInput } from './financeEngine';
 
 // Schema validation untuk transaksi
 export const transaksiSchema = z.object({
@@ -8,8 +9,8 @@ export const transaksiSchema = z.object({
     .min(1, 'Nominal wajib diisi')
     .refine(
       (val) => {
-        const num = parseInt(val.replace(/[^0-9]/g, ''), 10);
-        return !isNaN(num) && num > 0;
+        const cents = parseRupiahInput(val);
+        return cents !== null && cents > 0;
       },
       { message: 'Nominal harus berupa angka positif' }
     ),

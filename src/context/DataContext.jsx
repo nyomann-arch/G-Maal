@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createInitialData, terapkanTutupBuku, cariKategori } from '../lib/financeEngine';
 import { labelDariPeriode } from '../lib/periode';
 import { muatData, muatSnapshotPeriode, simpanData, simpanSnapshotPeriode } from '../lib/storage';
@@ -11,6 +11,7 @@ import {
 } from '../lib/supabase';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { showToast } from '../lib/toast';
+import { DataContext, SinkronContext } from './contexts';
 
 // DataContext — satu-satunya sumber data kerja admin (Pencatatan 1 Pintu).
 // Auto-save ke localStorage 'gmaal:data:v1' setiap perubahan.
@@ -24,14 +25,13 @@ import { showToast } from '../lib/toast';
 //  - Konflik revision → server menang (last-write-wins), versi lokal ditimpa.
 // Tanpa Supabase/env kosong → perilaku identik mode lokal.
 
-const DataContext = createContext(null);
 // SinkronContext terpisah agar komponen yang hanya butuh indikator sinkron
 // (mis. AdminLayout) TIDAK ikut re-render setiap mutasi `data` — sebelumnya
 // useData() di layout membuat seluruh halaman admin ikut render ulang tiap
 // transaksi berubah.
-const SinkronContext = createContext(null);
 const MODE_SYNC = supabaseTerkonfigurasi();
 const DEBOUNCE_MS = 1500;
+const SINKRON_IDLE = { status: 'idle', lastSyncAt: null };
 
 const SALDO_AWAL_KEYS = [
   'operasional', 'talanganRenovasi', 'zakatFisik', 'zakatRekening', 'itikaf', 'kajianSpesial',
@@ -127,8 +127,9 @@ function dataBernilai(data) {
 export function DataProvider({ children }) {
   const { isAdmin, logout } = useAuth();
   const [data, setData] = useState(() => normalisasiData(muatData()));
-  const [sinkron, setSinkron] = useState({ status: 'idle', lastSyncAt: null });
+  const [sinkron, setSinkron] = useState(SINKRON_IDLE);
   const [pendingSeed, setPendingSeed] = useState(false);
+  const sinkronTampil = MODE_SYNC && isAdmin ? sinkron : SINKRON_IDLE;
 
   // Refs untuk sinkronisasi — dihindari stale closure pada timer/debounce.
   const dataRef = useRef(data);
@@ -191,13 +192,13 @@ export function DataProvider({ children }) {
     }
   }, [terapkanDataRemote]);
 
-  const doSync = useCallback(async () => {
+  const doSync = useCallback(async function syncData() {
     if (!MODE_SYNC || !isAdminRef.current) return;
     if (!siapRef.current) {
       // Tarik awal belum selesai — jadwalkan ulang agar dirty tidak macet.
       // (Hanya saat masih login; saat logout effect reset membersihkan timer.)
       clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => doSyncRef.current(), DEBOUNCE_MS);
+      timerRef.current = setTimeout(syncData, DEBOUNCE_MS);
       return;
     }
     if (inFlightRef.current) {
@@ -221,7 +222,7 @@ export function DataProvider({ children }) {
       if (dirtyRef.current) {
         // Ada edit baru selama request — kirim lagi setelah debounce.
         clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => doSyncRef.current(), DEBOUNCE_MS);
+        timerRef.current = setTimeout(syncData, DEBOUNCE_MS);
       }
       setSinkron({ status: 'synced', lastSyncAt: Date.now() });
       return;
@@ -242,11 +243,6 @@ export function DataProvider({ children }) {
     // dirtyRef tetap true → retry otomatis saat 'online' / retry() / edit baru.
   }, [selesaikanKonflik, logout]);
 
-  const doSyncRef = useRef(doSync);
-  useEffect(() => {
-    doSyncRef.current = doSync;
-  }, [doSync]);
-
   // Tarik data dari cloud saat admin login (mode Auth/Supabase saja).
   useEffect(() => {
     if (!MODE_SYNC || !isAdmin) {
@@ -254,7 +250,8 @@ export function DataProvider({ children }) {
       revisionRef.current = 0;
       dirtyRef.current = false;
       clearTimeout(timerRef.current);
-      setSinkron({ status: 'idle', lastSyncAt: null });
+      // This prompt is scoped to the authenticated session, so clear it on logout.
+      // eslint-disable-next-line react/set-state-in-effect
       setPendingSeed(false);
       return;
     }
@@ -266,6 +263,7 @@ export function DataProvider({ children }) {
       siapRef.current = true;
 
       if (hasil.ok && hasil.ada) {
+        setPendingSeed(false);
         terapkanDataRemote(hasil.data, hasil.revision);
         showToast.success('Data terbaru dimuat dari server');
       } else if (hasil.ok && !hasil.ada) {
@@ -273,28 +271,30 @@ export function DataProvider({ children }) {
         if (dataBernilai(dataRef.current)) {
           setPendingSeed(true);
         } else {
+          setPendingSeed(false);
           setSinkron({ status: 'synced', lastSyncAt: Date.now() });
         }
       } else {
+        setPendingSeed(false);
         // Gagal tarik (offline/timeout) — tetap aktifkan sync agar edit
         // berikutnya mencoba simpan; status mencerminkan koneksi.
         const offline = hasil.error === 'jaringan' || hasil.error === 'timeout';
         setSinkron({ status: offline ? 'offline' : 'error', lastSyncAt: null });
         dirtyRef.current = true;
-        timerRef.current = setTimeout(() => doSyncRef.current(), DEBOUNCE_MS);
+        timerRef.current = setTimeout(doSync, DEBOUNCE_MS);
       }
     });
     return () => {
       batal = true;
     };
-  }, [isAdmin, terapkanDataRemote]);
+  }, [doSync, isAdmin, terapkanDataRemote]);
 
   // Seed cloud dari data lokal (admin menyetujui dialog).
   const setujuiSeed = useCallback(async () => {
     setPendingSeed(false);
     dirtyRef.current = true;
-    await doSyncRef.current();
-  }, []);
+    await doSync();
+  }, [doSync]);
 
   const tolakSeed = useCallback(() => {
     setPendingSeed(false);
@@ -321,19 +321,19 @@ export function DataProvider({ children }) {
     if (!syncEnabledRef.current) return;
     dirtyRef.current = true;
     clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => doSyncRef.current(), DEBOUNCE_MS);
+    timerRef.current = setTimeout(doSync, DEBOUNCE_MS);
     return () => clearTimeout(timerRef.current);
-  }, [data]);
+  }, [data, doSync]);
 
   // Flush saat tab disembunyikan (best-effort) & retry saat koneksi kembali.
   useEffect(() => {
     function onHidden() {
       if (document.visibilityState === 'hidden' && dirtyRef.current) {
-        doSyncRef.current();
+        doSync();
       }
     }
     function onOnline() {
-      if (dirtyRef.current) doSyncRef.current();
+      if (dirtyRef.current) doSync();
     }
     document.addEventListener('visibilitychange', onHidden);
     window.addEventListener('online', onOnline);
@@ -341,7 +341,7 @@ export function DataProvider({ children }) {
       document.removeEventListener('visibilitychange', onHidden);
       window.removeEventListener('online', onOnline);
     };
-  }, []);
+  }, [doSync]);
 
   const retrySinkron = useCallback(() => {
     dirtyRef.current = true;
@@ -411,7 +411,7 @@ export function DataProvider({ children }) {
           if (dataBernilai(dataRef.current)) {
             dirtyRef.current = true;
             clearTimeout(timerRef.current);
-            timerRef.current = setTimeout(() => doSyncRef.current(), DEBOUNCE_MS);
+            timerRef.current = setTimeout(doSync, DEBOUNCE_MS);
           } else {
             setSinkron({ status: 'synced', lastSyncAt: Date.now() });
           }
@@ -426,7 +426,7 @@ export function DataProvider({ children }) {
         }
       });
     }
-  }, [terapkanDataRemote, logout]);
+  }, [doSync, terapkanDataRemote, logout]);
 
   const updateRekonsiliasi = useCallback((patch) => {
     setData((prev) => ({
@@ -453,8 +453,8 @@ export function DataProvider({ children }) {
   }, []);
 
   const sinkronValue = useMemo(
-    () => ({ sinkron, retrySinkron }),
-    [sinkron, retrySinkron],
+    () => ({ sinkron: sinkronTampil, retrySinkron }),
+    [sinkronTampil, retrySinkron],
   );
 
   const value = useMemo(
@@ -467,10 +467,10 @@ export function DataProvider({ children }) {
       updateSaldoAwal,
       updateRekonsiliasi,
       tutupBuku,
-      sinkron,
+      sinkron: sinkronTampil,
       retrySinkron,
     }),
-    [data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode, updateSaldoAwal, updateRekonsiliasi, tutupBuku, sinkron, retrySinkron],
+    [data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode, updateSaldoAwal, updateRekonsiliasi, tutupBuku, sinkronTampil, retrySinkron],
   );
 
   return (
@@ -478,7 +478,7 @@ export function DataProvider({ children }) {
       <SinkronContext.Provider value={sinkronValue}>
         {children}
         <ConfirmDialog
-          open={pendingSeed}
+          open={pendingSeed && isAdmin}
           title="Data lokal ditemukan"
           message="Perangkat ini punya data kerja yang belum ada di cloud. Unggah ke server agar bisa dipakai di perangkat lain?"
           confirmText="Unggah ke cloud"
@@ -491,5 +491,3 @@ export function DataProvider({ children }) {
     </DataContext.Provider>
   );
 }
-
-export { DataContext, SinkronContext };

@@ -132,6 +132,7 @@ function createEmptyPaket() {
   return {
     kpi: {
       saldoOperasional: 0,
+      saldoAwalOperasional: 0,
       totalPemasukan: 0,
       totalPengeluaran: 0,
     },
@@ -196,7 +197,11 @@ function PaketPeriode() {
 function KesimpulanPreview() {
   const { data } = useData();
   const paket = useMemo(
-    () => (data.transaksi.length > 0 ? buatPaketPublik(data) : createEmptyPaket()),
+    () => (
+      data.transaksi.length > 0 || Number(data.saldoAwal?.operasional ?? 0) !== 0
+        ? buatPaketPublik(data)
+        : createEmptyPaket()
+    ),
     [data],
   );
   return <Kesimpulan paket={paket} previewAdmin />;

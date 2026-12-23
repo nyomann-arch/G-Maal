@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { DataContext, SinkronContext } from './DataContext';
+import { DataContext, SinkronContext } from './contexts';
 
 export function useData() {
   const ctx = useContext(DataContext);

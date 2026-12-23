@@ -40,7 +40,28 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
+        globIgnores: [
+          '**/exportExcel-*.js',
+          '**/exportPdf-*.js',
+          '**/html2canvas-*.js',
+        ],
         runtimeCaching: [
+          {
+            // Ekspor bersifat on-demand; simpan chunk besar setelah dipakai,
+            // bukan mengunduhnya saat instalasi PWA.
+            urlPattern: /\/assets\/(?:exportExcel|exportPdf|html2canvas)-[^/]+\.js$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'gmaal-export-code-cache',
+              expiration: {
+                maxEntries: 6,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: {
+                statuses: [200],
+              },
+            },
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',

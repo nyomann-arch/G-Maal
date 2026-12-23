@@ -242,9 +242,9 @@ export function exportPdfLaporan(data) {
 
   // Cashflow ratio
   const totalArus = (paket.kpi?.totalPemasukan ?? 0) + (paket.kpi?.totalPengeluaran ?? 0);
-  if (totalArus > 0) {
-    const pMasuk = ((paket.kpi?.totalPemasukan ?? 0) / totalArus) * 100;
-    const pKeluar = ((paket.kpi?.totalPengeluaran ?? 0) / totalArus) * 100;
+  if (totalArus > 0 || (paket.kpi?.saldoAwalOperasional ?? 0) !== 0) {
+    const pMasuk = totalArus > 0 ? ((paket.kpi?.totalPemasukan ?? 0) / totalArus) * 100 : 0;
+    const pKeluar = totalArus > 0 ? ((paket.kpi?.totalPengeluaran ?? 0) / totalArus) * 100 : 0;
     
     // Background card
     doc.setFillColor(249, 250, 251);
@@ -257,6 +257,10 @@ export function exportPdfLaporan(data) {
     doc.setFontSize(10);
     doc.setTextColor(...HITAM);
     doc.text('Arus Kas Bulan Berjalan', 18, y + 8);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...ABU);
+    doc.text(`Saldo Awal: ${formatRupiah(paket.kpi?.saldoAwalOperasional ?? 0)}`, pageW - 18, y + 8, { align: 'right' });
     
     // Progress bar
     const barWidth = pageW - 60;
@@ -275,8 +279,8 @@ export function exportPdfLaporan(data) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(...ABU);
-    doc.text(`${pMasuk.toFixed(1).replace('.', ',')}% Masuk`, barX, barY + 8);
-    doc.text(`${pKeluar.toFixed(1).replace('.', ',')}% Keluar`, barX + barWidth - 20, barY + 8, { align: 'right' });
+    doc.text(`${pMasuk.toFixed(1).replace('.', ',')}% Pemasukan (${formatRupiah(paket.kpi?.totalPemasukan ?? 0)})`, barX, barY + 8);
+    doc.text(`${pKeluar.toFixed(1).replace('.', ',')}% Pengeluaran (${formatRupiah(paket.kpi?.totalPengeluaran ?? 0)})`, barX + barWidth, barY + 8, { align: 'right' });
     
     y += 35;
   }

@@ -17,9 +17,12 @@ assert.equal(formatRupiah(50), 'Rp0,50');
 assert.equal(parseRupiahInput('Rp1.234.567,89'), 123456789);
 assert.equal(parseRupiahInput('1.500'), 150000);
 assert.equal(parseRupiahInput('5000'), 500000);
+assert.equal(parseRupiahInput('1e3'), null);
+assert.equal(parseRupiahInput('90071992547410'), null);
 assert.equal(parseRupiahInput(''), null);
 assert.equal(parseRupiahInput('-100'), null);
 assert.equal(parseRupiahInput('abc'), null);
+assert.equal(toCents(Number.MAX_VALUE), null);
 
 // --- Kategori: 12 masuk + 12 keluar ---
 assert.equal(Object.keys(KATEGORI.masuk).length, 12);
@@ -61,7 +64,8 @@ const l = computeLaporan(data);
 const R = (rupiah) => Math.round(rupiah * 100);
 
 // On Balance Sheet
-assert.equal(l.onBalanceSheet.totalPemasukan, R(1150000));
+assert.equal(l.onBalanceSheet.saldoAwalOperasional, R(1000000));
+assert.equal(l.onBalanceSheet.totalPemasukan, R(150000));
 assert.equal(l.onBalanceSheet.bebanRenovasiBersih, R(50000)); // 80rb - 30rb
 assert.equal(l.onBalanceSheet.totalPengeluaran, R(60000));   // 10rb + 50rb
 assert.equal(l.onBalanceSheet.saldoOperasional, R(1090000));
@@ -116,6 +120,8 @@ for (const forbidden of ['transaksi', 'kasKecilFisik', 'saldoRekeningBSI', 'cata
 }
 assert.ok(!json.includes('Budi'), 'kebocoran nama penerima');
 assert.equal(p.kpi.saldoOperasional, R(1090000));
+assert.equal(p.kpi.saldoAwalOperasional, R(1000000));
+assert.equal(p.kpi.totalPemasukan, R(150000));
 assert.equal(p.danaAmanah.total, R(13000));
 assert.equal(p.kebutuhanTalanganRenovasi, R(-50000));
 assert.ok(Array.isArray(p.rincian.pemasukan) && p.rincian.pemasukan.length === 3); // jumat, umum, donatur
@@ -141,6 +147,8 @@ assert.equal(sesudah.saldoAwal.kajianSpesial, 0);
 // Saldo akhir bulan baru = saldo awal yang dipindah
 const lBaru = computeLaporan(sesudah);
 assert.equal(lBaru.onBalanceSheet.saldoOperasional, R(1090000));
+assert.equal(lBaru.onBalanceSheet.saldoAwalOperasional, R(1090000));
+assert.equal(lBaru.onBalanceSheet.totalPemasukan, 0);
 assert.equal(lBaru.offBalanceSheet.total, R(13000));
 // Periode Desember menggulir ke Januari tahun depan
 const lDes = terapkanTutupBuku({ ...data, periode: '2026-12' });

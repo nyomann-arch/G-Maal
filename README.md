@@ -15,17 +15,17 @@ G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (
 - **Arsip Periode (Supabase, opsional)** — Tutup Buku mengarsip snapshot ke `riwayat_laporan` via RPC `arsipkan_periode`; tiap periode punya link publik stabil `/p/<periode>` (mis. `/p/2026-06`)
 - **Hardening Supabase (Fase 3)** — validasi payload di server, rate limit per-actor, dedup publish per periode, audit log (`publish_log`/`arsip_log`/`admin_sync_log`)
 - **Data Admin di Cloud + Supabase Auth (Fase 4–5)** — login admin via Supabase Auth (email/password), seluruh data kerja tersinkron remote-first per periode (`admin_data_periode` & pointer `admin_data`) dengan optimistic concurrency + cache offline `localStorage` (`gmaal:periodes:v1`); indikator status sinkronisasi di sidebar (desktop) / navbar hamburger (mobile)
-- **Paste Massal & Atur Saldo Awal** — input ratusan nominal sekaligus dalam satu kali tempel, serta modal Atur Saldo Awal untuk mengisi saldo bawaan bulan sebelumnya tanpa input transaksi satu per satu
+- **Paste Massal & Atur Saldo Awal** — input ratusan nominal sekaligus dalam satu kali tempel; Saldo Awal ditampilkan terpisah dan tidak dihitung sebagai Pemasukan
 - **Tutup Buku** — arsipkan periode dan mulai periode baru
 - **Ekspor Laporan** — unduh Excel (.xlsx, data admin lengkap) dan PDF (versi publik) dari halaman Laporan
 - **Auth Gate** — Supabase Auth (email/password) bila env Supabase terisi; fallback passcode `VITE_ADMIN_PASSCODE` (tanpa fallback, fail-closed) untuk mode lokal; sesi JWT `localStorage` / sesi passcode `sessionStorage`, route terproteksi
-- **PWA & SEO-ready** — installable dengan prompt "Versi baru tersedia" (tanpa auto-reload paksa), offline support, meta tags lengkap, static HTML fallback untuk crawler, dan SEO dinamis via Vercel Edge Middleware (`middleware.js`): `sitemap.xml` digenerate dari Supabase, meta Open Graph per halaman `/p/<periode>` dan `/?p=...`
+- **PWA & SEO-ready** — installable dengan prompt "Versi baru tersedia" (tanpa auto-reload paksa), offline support; chunk ekspor Excel/PDF berat baru di-cache setelah pertama kali dipakai, bukan saat instalasi. Metadata crawler dilayani melalui static HTML dan Vercel Edge Middleware.
 
 ## Quick Start
 
 ### Prasyarat
 
-- Node.js 18+
+- Node.js 20.19+ atau 22.12+ (sesuai kebutuhan Vite 8)
 - npm
 
 ### Instalasi
@@ -55,14 +55,14 @@ Buat file `.env` di root project:
 # login memakai Supabase Auth dan passcode tidak dipakai sama sekali.
 VITE_ADMIN_PASSCODE=your-secure-passcode-here
 
-# Opsional — Supabase Fase 1–4 (publikasi laporan, arsip periode,
+# Opsional — Supabase Fase 1–5 (publikasi laporan, arsip periode,
 # login admin via Supabase Auth, sinkronisasi data admin ke cloud).
 # Kosongkan untuk menonaktifkan; semua fitur fallback ke mode lokal.
 VITE_SUPABASE_URL=https://<project>.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-public-key
 ```
 
-`VITE_ADMIN_PASSCODE` **wajib diisi hanya untuk mode fallback** — tidak ada fallback (Fase 3 hardening); bila kosong DAN Supabase tidak terkonfigurasi, login mustahil. Setup Supabase lengkap (4 file migrasi SQL + pembuatan user auth + hash passcode untuk mode fallback) ada di `docs/04-roadmap-supabase.md`.
+`VITE_ADMIN_PASSCODE` **wajib diisi hanya untuk mode fallback** — tidak ada passcode default; bila kosong DAN Supabase tidak terkonfigurasi, login mustahil. Setup Supabase (6 migrasi SQL berurutan + pembuatan user Auth) ada di `docs/04-roadmap-supabase.md`.
 
 ## Struktur Proyek
 
@@ -72,8 +72,7 @@ g-maal/
 │   ├── components/          # Komponen UI reusable (AdminLayout, Toast,
 │   │                        # TransaksiForm, PanelCheckBalance, dll.)
 │   ├── pages/               # LoginAdmin, Pencatatan, Laporan, Kesimpulan
-│   ├── context/             # AuthContext & DataContext (provider);
-│   │                        # hooks dipisah: useAuth.js, useData.js
+│   ├── context/             # Provider, contexts.js, useAuth.js, useData.js
 │   ├── lib/                 # financeEngine, storage, periode, publicLink,
 │   │                        # validation, exportExcel, exportPdf, toast,
 │   │                        # supabase, supabaseAuth, passcode
@@ -86,7 +85,8 @@ g-maal/
 │                            # arsipkan_periode; Fase 3: hardening — validasi
 │                            # server, rate limit, audit log; Fase 4: admin_data
 │                            # + Supabase Auth untuk RPC; Fase 5:
-│                            # admin_data_periode per periode lintas perangkat)
+│                            # admin_data_periode per periode lintas perangkat;
+│                            # patch validator paket publik saldo awal)
 ├── docs/                    # Source of Truth internal (lokal — di-gitignore)
 ├── index.html
 ├── middleware.js             # Vercel Edge Middleware — sitemap dinamis &

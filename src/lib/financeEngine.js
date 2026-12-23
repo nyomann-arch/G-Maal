@@ -65,7 +65,8 @@ export function daftarKategori(tipe) {
 export function toCents(value) {
   const num = typeof value === 'string' ? Number(value.replace(',', '.')) : Number(value);
   if (!Number.isFinite(num)) return null;
-  return Math.round(num * 100);
+  const cents = Math.round(num * 100);
+  return Number.isSafeInteger(cents) ? cents : null;
 }
 
 export function fromCents(cents) {
@@ -104,9 +105,11 @@ export function parseRupiahInput(input) {
   } else {
     str = str.replace(/\./g, '');
   }
+  if (!/^\d+(?:\.\d{1,2})?$/.test(str)) return null;
   const num = Number(str);
   if (!Number.isFinite(num) || num < 0) return null;
-  return Math.round(num * 100);
+  const cents = Math.round(num * 100);
+  return Number.isSafeInteger(cents) ? cents : null;
 }
 
 // --- Data ------------------------------------------------------------------
@@ -219,14 +222,14 @@ export function computeLaporan(data) {
     }
   }
 
-  // 1. Total Pemasukan = Saldo Awal Operasional + Σ Pemasukan Rutin
-  const totalPemasukan = awalOperasional + sumMasukOperasional;
+  // 1. Total Pemasukan = Σ Pemasukan Rutin; Saldo Awal tetap terpisah.
+  const totalPemasukan = sumMasukOperasional;
   // 2. Beban Renovasi Bersih = Pengeluaran Pembangunan − Pemasukan Donatur Renovasi
   const bebanRenovasiBersih = sumKeluarRenovasi - sumMasukRenovasi;
   // 3. Total Pengeluaran = Σ Pengeluaran Rutin + Beban Renovasi Bersih
   const totalPengeluaran = sumKeluarOperasional + bebanRenovasiBersih;
   // 4. Saldo Operasional Akhir (On Balance Sheet)
-  const saldoOperasional = totalPemasukan - totalPengeluaran;
+  const saldoOperasional = awalOperasional + totalPemasukan - totalPengeluaran;
 
   // 5. Dana Amanah (Off Balance Sheet)
   const amanah = {};
@@ -327,6 +330,7 @@ export function buatPaketPublik(data) {
     labelPeriode: l.labelPeriode,
     kpi: {
       saldoOperasional: l.onBalanceSheet.saldoOperasional,
+      saldoAwalOperasional: l.onBalanceSheet.saldoAwalOperasional,
       totalPemasukan: l.onBalanceSheet.totalPemasukan,
       totalPengeluaran: l.onBalanceSheet.totalPengeluaran,
     },

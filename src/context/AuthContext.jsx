@@ -1,6 +1,7 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { passcodeAdmin } from '../lib/passcode';
 import { supabaseTerkonfigurasi } from '../lib/supabase';
+import { AuthContext } from './contexts';
 import {
   authSignIn,
   authSignOut,
@@ -19,7 +20,6 @@ import {
 //  - Mode passcode (env kosong): passcode client-side vs VITE_ADMIN_PASSCODE;
 //    sesi di sessionStorage 'gmaal:auth:v1' (perilaku lama, fallback penuh).
 
-const AuthContext = createContext(null);
 const SESSION_KEY = 'gmaal:auth:v1';
 
 // Mode Auth dievaluasi sekali — env Vite di-bake saat build.
@@ -130,5 +130,3 @@ export function AuthProvider({ children }) {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-
-export { AuthContext };

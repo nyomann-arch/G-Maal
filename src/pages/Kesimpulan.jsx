@@ -82,9 +82,21 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
     kebutuhanTalanganRenovasi = 0,
     labelPeriode = '',
   } = paket ?? {};
+  const rincianMasuk = rincian.pemasukan ?? [];
+  const rincianKeluar = rincian.pengeluaran ?? [];
+  const pemasukanOperasionalLama = rincianMasuk
+    .filter((item) => item.grup === 'operasional')
+    .reduce((total, item) => total + item.nominal, 0);
+  const paketLama = kpi.saldoAwalOperasional === undefined;
+  const saldoAwalOperasional =
+    kpi.saldoAwalOperasional ??
+    (kpi.totalPemasukan ?? 0) - pemasukanOperasionalLama;
   const kpiN = {
     saldoOperasional: kpi.saldoOperasional ?? 0,
-    totalPemasukan: kpi.totalPemasukan ?? 0,
+    saldoAwalOperasional,
+    totalPemasukan: paketLama
+      ? pemasukanOperasionalLama
+      : kpi.totalPemasukan ?? 0,
     totalPengeluaran: kpi.totalPengeluaran ?? 0,
   };
   const amanah = {
@@ -93,9 +105,6 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
     kajianSpesial: danaAmanah.kajianSpesial ?? 0,
     total: danaAmanah.total ?? 0,
   };
-  const rincianMasuk = rincian.pemasukan ?? [];
-  const rincianKeluar = rincian.pengeluaran ?? [];
-
   const totalArus = kpiN.totalPemasukan + kpiN.totalPengeluaran;
   const porsiMasuk = totalArus > 0 ? (kpiN.totalPemasukan / totalArus) * 100 : 0;
   const porsiKeluar = totalArus > 0 ? (kpiN.totalPengeluaran / totalArus) * 100 : 0;
@@ -179,34 +188,50 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
             </div>
 
             {/* Cashflow ratio bar */}
-            {totalArus > 0 && (
+            {(totalArus > 0 || kpiN.saldoAwalOperasional !== 0) && (
               <div className="flex flex-col gap-4 border-publik-mist/15 pt-6 lg:col-span-5 lg:border-l lg:pl-8 lg:pt-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
                     Arus Kas Bulan Berjalan
                   </span>
-                  <span className="font-mono text-mono-sm tabular-nums text-publik-mist-bright">
-                    {fmtPct(porsiMasuk)} / {fmtPct(porsiKeluar)}
-                  </span>
+                  {totalArus > 0 && (
+                    <span className="font-mono text-mono-sm tabular-nums text-publik-mist-bright">
+                      {fmtPct(porsiMasuk)} / {fmtPct(porsiKeluar)}
+                    </span>
+                  )}
                 </div>
 
-                <svg
-                  viewBox="0 0 400 10"
-                  className="h-2.5 w-full overflow-hidden rounded-full"
-                  role="img"
-                  aria-label={`Rasio Pemasukan ${fmtPct(porsiMasuk)} dan Pengeluaran ${fmtPct(porsiKeluar)}`}
-                >
-                  <rect x="0" y="0" width={porsiMasuk * 4} height="10" fill="#8A8A8A" />
-                  <rect
-                    x={porsiMasuk * 4 + 4}
-                    y="0"
-                    width={Math.max(0, 400 - porsiMasuk * 4 - 4)}
-                    height="10"
-                    fill="rgba(255, 255, 255, 0.25)"
-                  />
-                </svg>
+                {totalArus > 0 && (
+                  <svg
+                    viewBox="0 0 400 10"
+                    className="h-2.5 w-full overflow-hidden rounded-full"
+                    role="img"
+                    aria-label={`Rasio Pemasukan ${fmtPct(porsiMasuk)} dan Pengeluaran ${fmtPct(porsiKeluar)}`}
+                  >
+                    <rect x="0" y="0" width={porsiMasuk * 4} height="10" fill="#8A8A8A" />
+                    <rect
+                      x={porsiMasuk * 4 + 4}
+                      y="0"
+                      width={Math.max(0, 400 - porsiMasuk * 4 - 4)}
+                      height="10"
+                      fill="rgba(255, 255, 255, 0.25)"
+                    />
+                  </svg>
+                )}
 
                 <div className="flex flex-col gap-2 pt-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-publik-mist/60" />
+                      <span className="font-body text-body-md text-publik-fog">
+                        Saldo Awal
+                      </span>
+                    </div>
+                    <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
+                      {formatRupiah(kpiN.saldoAwalOperasional)}
+                    </span>
+                  </div>
+
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-publik-mint" />

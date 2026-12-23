@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { parseRupiahInput, fromCents, buatTransaksi } from '../lib/financeEngine';
+import { showToast } from '../lib/toast';
 
 // PasteMassalModal — drawer untuk menempelkan banyak nominal Infaq Umum sekaligus.
 // Membersihkan 'Rp', titik ribuan, dan baris kosong; baris tak valid dilewati.
@@ -54,22 +55,17 @@ export default function PasteMassalModal({ open, onClose, onAddMassal }) {
   if (!open) return null;
 
   function handleTambah() {
-    const items = [];
-    for (const cents of baris.valid) {
-      try {
-        items.push(
-          buatTransaksi({
-            tipe: 'masuk',
-            kategori: 'infaq_umum',
-            nominal: fromCents(cents),
-          }),
-        );
-      } catch {
-        // seharusnya tidak terjadi — parse sudah tervalidasi
-      }
+    try {
+      const items = baris.valid.map((cents) => buatTransaksi({
+        tipe: 'masuk',
+        kategori: 'infaq_umum',
+        nominal: fromCents(cents),
+      }));
+      onAddMassal(items);
+      setTeks('');
+    } catch (error) {
+      showToast.error(`Gagal memproses nominal: ${error.message}`);
     }
-    onAddMassal(items);
-    setTeks('');
   }
 
   return createPortal(
