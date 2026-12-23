@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useData } from '../context/DataContext';
+import { useSinkron } from '../context/DataContext';
 import { showToast } from './Toast';
 
 const navItems = [
@@ -12,7 +12,7 @@ const navItems = [
 // AdminLayout — kerangka navigasi area admin (docs/03-design-systems.md).
 export default function AdminLayout() {
   const { logout } = useAuth();
-  const { sinkron, retrySinkron } = useData();
+  const { sinkron, retrySinkron } = useSinkron();
   const location = useLocation();
   const navigate = useNavigate();
   // Di layar kecil sidebar mulai dalam keadaan collapsed (80px) agar area
@@ -24,7 +24,10 @@ export default function AdminLayout() {
   function handleLogout() {
     logout();
     showToast.logoutBerhasil();
-    navigate('/', { replace: true });
+    // Sedikit delay agar React router unggul render state auth yang baru
+    // sebelum navigasi — mencegah mendarat di /login karena sesi belum
+    // terupdate di saat render.
+    setTimeout(() => navigate('/', { replace: true }), 50);
   }
 
   return (
@@ -45,34 +48,10 @@ export default function AdminLayout() {
           )}
         </div>
 
-        <nav className={`flex-1 ${isCollapsed ? 'px-2' : 'px-3'} py-4`} aria-label="Navigasi admin">
-          <ul className="space-y-1">
-            {navItems.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  title={item.label}
-                  className={({ isActive }) =>
-                    `flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'} rounded-md py-3 text-label-lg transition duration-150 active:scale-95 ${
-                      isActive
-                        ? 'bg-primary-soft text-on-primary-soft'
-                        : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-                    }`
-                  }
-                >
-                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  {!isCollapsed && <span>{item.label}</span>}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className={`${isCollapsed ? 'px-2' : 'px-3'} py-4 border-t border-outline-variant space-y-2`}>
-          {/* Indikator sinkronisasi cloud (Fase 4) — hanya saat mode Supabase aktif */}
-          {sinkron.status !== 'idle' && (
+        {/* Indikator sinkronisasi cloud (Fase 4) — blok tersendiri di bawah
+            header, terpisah dari nav & tombol Ciutkan/Keluar. */}
+        {sinkron.status !== 'idle' && (
+          <div className={`${isCollapsed ? 'px-2' : 'px-3'} pt-3`}>
             <button
               type="button"
               onClick={sinkron.status === 'error' ? retrySinkron : undefined}
@@ -116,7 +95,35 @@ export default function AdminLayout() {
                 </span>
               )}
             </button>
-          )}
+          </div>
+        )}
+
+        <nav className={`flex-1 ${isCollapsed ? 'px-2' : 'px-3'} py-4`} aria-label="Navigasi admin">
+          <ul className="space-y-1">
+            {navItems.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  title={item.label}
+                  className={({ isActive }) =>
+                    `flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'} rounded-md py-3 text-label-lg transition duration-150 active:scale-95 ${
+                      isActive
+                        ? 'bg-primary-soft text-on-primary-soft'
+                        : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                    }`
+                  }
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {!isCollapsed && <span>{item.label}</span>}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className={`${isCollapsed ? 'px-2' : 'px-3'} py-4 border-t border-outline-variant space-y-2`}>
           <button
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { createInitialData, terapkanTutupBuku } from '../lib/financeEngine';
+import { createInitialData, terapkanTutupBuku, cariKategori } from '../lib/financeEngine';
 import { labelDariPeriode } from '../lib/periode';
 import { muatData, simpanData } from '../lib/storage';
 import { useAuth } from './AuthContext';
@@ -20,20 +20,93 @@ import { showToast } from '../components/Toast';
 // Tanpa Supabase/env kosong → perilaku identik mode lokal.
 
 const DataContext = createContext(null);
+// SinkronContext terpisah agar komponen yang hanya butuh indikator sinkron
+// (mis. AdminLayout) TIDAK ikut re-render setiap mutasi `data` — sebelumnya
+// useData() di layout membuat seluruh halaman admin ikut render ulang tiap
+// transaksi berubah.
+const SinkronContext = createContext(null);
 const MODE_SYNC = supabaseTerkonfigurasi();
 const DEBOUNCE_MS = 1500;
 
-// Normalisasi data tersimpan: data lama/rusak di localStorage digabung dengan
-// struktur awal agar field wajib (transaksi, saldoAwal, rekonsiliasi) selalu ada.
+const SALDO_AWAL_KEYS = [
+  'operasional', 'talanganRenovasi', 'zakatFisik', 'zakatRekening', 'itikaf', 'kajianSpesial',
+];
+const TIPE_VALID = new Set(['masuk', 'keluar']);
+const GRUP_VALID = new Set(['operasional', 'renovasi', 'amanah']);
+
+function numAtau(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+// Periode mengikuti aturan server (private.validasi_data_admin): '' atau
+// YYYY-MM mulai 2020-01 s.d. bulan depan. Periode di luar aturan membuat
+// SEMUA sinkronisasi ditolak server (periode_tidak_valid) — dinormalisasi
+// ke '' agar sync bisa pulih, bukan macet selamanya.
+function periodeDiizinkanServer(p) {
+  if (p === '') return true;
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(p) || p < '2020-01') return false;
+  const depan = new Date();
+  depan.setMonth(depan.getMonth() + 1, 1); // tanggal 1 bulan depan
+  const maks = `${depan.getFullYear()}-${String(depan.getMonth() + 1).padStart(2, '0')}`;
+  return p <= maks;
+}
+
+// Normalisasi data tersimpan: data lama/rusak di localStorage dibangun ulang
+// HANYA dari key yang dikenal — key asing tidak diteruskan. Ini penting
+// karena payload sync divalidasi whitelist di server (validasi_data_admin):
+// satu key basi atau satu transaksi malformed akan membuat SEMUA simpan
+// ditolak (payload_key_terlarang / payload_tidak_valid) tanpa jalan pulih.
 function normalisasiData(tersimpan) {
   const awal = createInitialData();
-  if (!tersimpan || typeof tersimpan !== 'object') return awal;
+  const t = tersimpan && typeof tersimpan === 'object' ? tersimpan : {};
+
+  const periodeMentah = typeof t.periode === 'string' ? t.periode : '';
+  const periode = periodeDiizinkanServer(periodeMentah) ? periodeMentah : '';
+
+  const saldoMentah = t.saldoAwal && typeof t.saldoAwal === 'object' ? t.saldoAwal : {};
+  const saldoAwal = {};
+  for (const k of SALDO_AWAL_KEYS) saldoAwal[k] = numAtau(saldoMentah[k]);
+
+  const rekMentah = t.rekonsiliasi && typeof t.rekonsiliasi === 'object' ? t.rekonsiliasi : {};
+  const rekonsiliasi = {
+    kasKecilFisik: numAtau(rekMentah.kasKecilFisik),
+    saldoRekeningBSI: numAtau(rekMentah.saldoRekeningBSI),
+    catatanMutasi: typeof rekMentah.catatanMutasi === 'string' ? rekMentah.catatanMutasi : '',
+  };
+
+  const transaksi = (Array.isArray(t.transaksi) ? t.transaksi : [])
+    .map((tx, i) => {
+      if (!tx || typeof tx !== 'object') return null;
+      const tipe = TIPE_VALID.has(tx.tipe) ? tx.tipe : null;
+      if (!tipe || typeof tx.kategori !== 'string' || !tx.kategori) return null;
+      const item = {
+        id:
+          typeof tx.id === 'string' && tx.id
+            ? tx.id
+            : `tx_${Date.now().toString(36)}_${i}`,
+        tipe,
+        // grup hanya metadata (perhitungan selalu derive dari kategori) —
+        // fallback 'operasional' bila data lama tidak menyimpannya.
+        grup: GRUP_VALID.has(tx.grup)
+          ? tx.grup
+          : (cariKategori(tipe, tx.kategori)?.grup ?? 'operasional'),
+        kategori: tx.kategori,
+        nominal: Math.max(0, numAtau(tx.nominal)),
+      };
+      if (typeof tx.keterangan === 'string') item.keterangan = tx.keterangan;
+      if (typeof tx.nama === 'string') item.nama = tx.nama;
+      return item;
+    })
+    .filter(Boolean);
+
   return {
-    ...awal,
-    ...tersimpan,
-    saldoAwal: { ...awal.saldoAwal, ...(tersimpan.saldoAwal ?? {}) },
-    transaksi: Array.isArray(tersimpan.transaksi) ? tersimpan.transaksi : [],
-    rekonsiliasi: { ...awal.rekonsiliasi, ...(tersimpan.rekonsiliasi ?? {}) },
+    version: typeof t.version === 'string' && t.version ? t.version : awal.version,
+    periode,
+    labelPeriode: labelDariPeriode(periode),
+    saldoAwal,
+    transaksi,
+    rekonsiliasi,
   };
 }
 
@@ -124,7 +197,8 @@ export function DataProvider({ children }) {
     if (!dirtyRef.current) return;
 
     inFlightRef.current = true;
-    setSinkron((s) => ({ ...s, status: 'syncing' }));
+    // Lewati update state bila sudah 'syncing' — hindari render sia-sia.
+    setSinkron((s) => (s.status === 'syncing' ? s : { ...s, status: 'syncing' }));
     // Snapshot objek yang dikirim — data immutable, referensi berubah tiap
     // mutasi. Bila berubah saat request berjalan, dirty TIDAK boleh dibersihkan.
     const terkirim = dataRef.current;
@@ -300,6 +374,11 @@ export function DataProvider({ children }) {
     setData((prev) => terapkanTutupBuku(prev));
   }, []);
 
+  const sinkronValue = useMemo(
+    () => ({ sinkron, retrySinkron }),
+    [sinkron, retrySinkron],
+  );
+
   const value = useMemo(
     () => ({
       data,
@@ -317,17 +396,19 @@ export function DataProvider({ children }) {
 
   return (
     <DataContext.Provider value={value}>
-      {children}
-      <ConfirmDialog
-        open={pendingSeed}
-        title="Data lokal ditemukan"
-        message="Perangkat ini punya data kerja yang belum ada di cloud. Unggah ke server agar bisa dipakai di perangkat lain?"
-        confirmText="Unggah ke cloud"
-        cancelText="Biarkan"
-        variant="info"
-        onConfirm={setujuiSeed}
-        onCancel={tolakSeed}
-      />
+      <SinkronContext.Provider value={sinkronValue}>
+        {children}
+        <ConfirmDialog
+          open={pendingSeed}
+          title="Data lokal ditemukan"
+          message="Perangkat ini punya data kerja yang belum ada di cloud. Unggah ke server agar bisa dipakai di perangkat lain?"
+          confirmText="Unggah ke cloud"
+          cancelText="Biarkan"
+          variant="info"
+          onConfirm={setujuiSeed}
+          onCancel={tolakSeed}
+        />
+      </SinkronContext.Provider>
     </DataContext.Provider>
   );
 }
@@ -335,5 +416,13 @@ export function DataProvider({ children }) {
 export function useData() {
   const ctx = useContext(DataContext);
   if (!ctx) throw new Error('useData harus dipakai di dalam DataProvider');
+  return ctx;
+}
+
+// useSinkron — hanya status sinkronisasi + retry; tidak memicu re-render
+// saat `data` berubah (lihat SinkronContext di atas).
+export function useSinkron() {
+  const ctx = useContext(SinkronContext);
+  if (!ctx) throw new Error('useSinkron harus dipakai di dalam DataProvider');
   return ctx;
 }

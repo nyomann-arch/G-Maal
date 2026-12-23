@@ -23,18 +23,39 @@ export function authTerkonfigurasi() {
   return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 }
 
-function bacaSesi() {
+// Cache sesi di memori — bacaSesi() dipanggil pada SETIAP request API
+// (getAccessToken → headers di supabase.js); localStorage.getItem +
+// JSON.parse per request tidak perlu. localStorage tetap source of truth
+// lintas reload halaman; event 'storage' menyegarkan cache bila sesi
+// diubah dari tab lain.
+let sesiCache = null;
+let cacheValid = false;
+
+function muatSesiKeCache() {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
+    if (!raw) {
+      sesiCache = null;
+      return;
+    }
     const parsed = JSON.parse(raw);
-    return parsed && parsed.access_token && parsed.refresh_token ? parsed : null;
+    sesiCache = parsed && parsed.access_token && parsed.refresh_token ? parsed : null;
   } catch {
-    return null;
+    sesiCache = null;
   }
 }
 
+function bacaSesi() {
+  if (!cacheValid) {
+    cacheValid = true;
+    muatSesiKeCache();
+  }
+  return sesiCache;
+}
+
 function simpanSesi(sesi) {
+  sesiCache = sesi;
+  cacheValid = true;
   try {
     localStorage.setItem(SESSION_KEY, JSON.stringify(sesi));
   } catch {
@@ -43,11 +64,24 @@ function simpanSesi(sesi) {
 }
 
 function hapusSesi() {
+  sesiCache = null;
+  cacheValid = true;
   try {
     localStorage.removeItem(SESSION_KEY);
   } catch {
     // abaikan
   }
+}
+
+// Tab lain mengubah/menghapus sesi → buang cache agar request berikutnya
+// membaca ulang dari localStorage (storage event tidak terpicu di tab
+// yang menulis, jadi aman dari loop).
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === SESSION_KEY || e.key === null) {
+      cacheValid = false;
+    }
+  });
 }
 
 function keSesi(data) {

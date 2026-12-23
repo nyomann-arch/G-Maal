@@ -75,6 +75,22 @@ export function AuthProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sesiJwt]);
 
+  // Mode Auth: sesi JWT disimpan di localStorage — perubahan dari tab lain
+  // (login/logout di tab berbeda) memicu event 'storage'. Tanpa ini, tab ini
+  // tetap menganggap admin login setelah logout di tab lain. Listener di
+  // supabaseAuth.js sudah menginvalidasi cache lebih dulu (terdaftar saat
+  // modul diimpor), jadi bacaSesiAuth() di sini membaca nilai terbaru.
+  useEffect(() => {
+    if (!MODE_AUTH) return;
+    function onStorage(e) {
+      if (e.key === 'gmaal:sb-auth:v1' || e.key === null) {
+        setSesiJwt(bacaSesiAuth());
+      }
+    }
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   // login(kredensial, password) — mode Auth: kredensial=email;
   // mode passcode: kredensial=passcode (password diabaikan).
   // Mengembalikan Promise<boolean> + errorCode opsional via objek.
