@@ -90,7 +90,7 @@ export default function Pencatatan() {
   return (
     <div>
       {/* Hero editorial: judul 7 kolom, periode 5 kolom */}
-      <section className="animate-fade-up mb-12 grid grid-cols-1 items-end gap-8 border-b border-outline-variant pb-8 lg:grid-cols-12">
+      <section className="animate-fade-up mb-8 grid grid-cols-1 items-end gap-5 border-b border-outline-variant pb-6 lg:mb-12 lg:grid-cols-12 lg:gap-8 lg:pb-8">
         <div className="flex flex-col gap-2 lg:col-span-7">
           <h1 className="font-display text-display-lg-mobile text-on-surface text-balance lg:text-display-lg">
             Pencatatan Harian
@@ -101,7 +101,11 @@ export default function Pencatatan() {
           </p>
         </div>
         <div className="flex lg:col-span-5 lg:justify-end">
-          <CustomMonthPicker value={data.periode} onChange={setPeriode} />
+          <CustomMonthPicker
+            value={data.periode}
+            onChange={setPeriode}
+            className="w-full justify-between sm:w-auto sm:justify-start"
+          />
         </div>
       </section>
 

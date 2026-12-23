@@ -1,9 +1,14 @@
 import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createInitialData, terapkanTutupBuku, cariKategori } from '../lib/financeEngine';
 import { labelDariPeriode } from '../lib/periode';
-import { muatData, simpanData } from '../lib/storage';
+import { muatData, muatSnapshotPeriode, simpanData, simpanSnapshotPeriode } from '../lib/storage';
 import { useAuth } from './useAuth';
-import { supabaseTerkonfigurasi, tarikDataAdmin, simpanDataAdmin } from '../lib/supabase';
+import {
+  supabaseTerkonfigurasi,
+  tarikDataAdmin,
+  tarikDataPeriode,
+  simpanDataPeriode,
+} from '../lib/supabase';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { showToast } from '../lib/toast';
 
@@ -134,6 +139,7 @@ export function DataProvider({ children }) {
   const inFlightRef = useRef(false);  // satu simpan berjalan pada satu waktu
   const skipSyncRef = useRef(false);  // data baru berasal dari server → jangan sync balik
   const timerRef = useRef(null);
+  const periodeReqIdRef = useRef(0); // hindari race condition saat ganti periode cepat
 
   // Sinkronisasi dianggap aktif selama admin login & mode Sync — TERMASUK
   // status 'syncing'. Mengecualikan 'syncing' membuat edit yang terjadi
@@ -167,7 +173,11 @@ export function DataProvider({ children }) {
   // selesaikanKonflik — server revision lebih baru: tarik ulang & pakai versi
   // server (last-write-wins per dokumen; single-user, konflik langka).
   const selesaikanKonflik = useCallback(async () => {
-    const hasil = await tarikDataAdmin();
+    const periodeAktif = dataRef.current?.periode ?? '';
+    let hasil = await tarikDataPeriode(periodeAktif);
+    if (!hasil.ok && hasil.error === 'migrasi_belum_ada') {
+      hasil = await tarikDataAdmin();
+    }
     if (hasil.ok && hasil.ada) {
       terapkanDataRemote(hasil.data, hasil.revision);
       showToast.error('Data di server lebih baru — versi server dipakai.');
@@ -202,7 +212,7 @@ export function DataProvider({ children }) {
     // Snapshot objek yang dikirim — data immutable, referensi berubah tiap
     // mutasi. Bila berubah saat request berjalan, dirty TIDAK boleh dibersihkan.
     const terkirim = dataRef.current;
-    const hasil = await simpanDataAdmin(terkirim, revisionRef.current);
+    const hasil = await simpanDataPeriode(terkirim, revisionRef.current);
     inFlightRef.current = false;
 
     if (hasil.ok) {
@@ -291,9 +301,10 @@ export function DataProvider({ children }) {
     setSinkron({ status: 'synced', lastSyncAt: Date.now() });
   }, []);
 
-  // Setiap perubahan data → localStorage instan + jadwalkan sync debounce.
+  // Setiap perubahan data → localStorage instan + snapshot per periode.
   useEffect(() => {
     simpanData(data);
+    simpanSnapshotPeriode(data);
   }, [data]);
 
   // Hanya bereaksi pada perubahan `data` — transisi status sinkronisasi
@@ -352,13 +363,70 @@ export function DataProvider({ children }) {
     }));
   }, []);
 
-  const setPeriode = useCallback((periode) => {
-    setData((prev) => ({
-      ...prev,
-      periode,
-      labelPeriode: labelDariPeriode(periode),
-    }));
-  }, []);
+  const setPeriode = useCallback((periodeBaru) => {
+    const target = typeof periodeBaru === 'string' ? periodeBaru : '';
+    if (target && !periodeDiizinkanServer(target)) {
+      showToast.error('Periode maksimal hanya sampai bulan depan.');
+      return;
+    }
+    const current = dataRef.current;
+    if ((current.periode ?? '') === target) return;
+
+    // Jika ada perubahan belum tersinkron di periode lama, flush ke cloud
+    // sebelum berpindah agar data periode lama tidak hilang.
+    clearTimeout(timerRef.current);
+    if (MODE_SYNC && isAdminRef.current && siapRef.current && dirtyRef.current) {
+      void simpanDataPeriode(current, revisionRef.current);
+    }
+
+    simpanSnapshotPeriode(current);
+    const tersimpan = muatSnapshotPeriode(target);
+    const base = createInitialData();
+    const nextData = normalisasiData({
+      version: current.version || base.version,
+      periode: target,
+      saldoAwal: tersimpan?.saldoAwal ?? base.saldoAwal,
+      transaksi: tersimpan?.transaksi ?? base.transaksi,
+      rekonsiliasi: tersimpan?.rekonsiliasi ?? base.rekonsiliasi,
+    });
+
+    skipSyncRef.current = true;
+    dirtyRef.current = false;
+    setData({
+      ...nextData,
+      periode: target,
+      labelPeriode: labelDariPeriode(target),
+    });
+
+    if (MODE_SYNC && isAdminRef.current) {
+      const reqId = ++periodeReqIdRef.current;
+      setSinkron((s) => (s.status === 'syncing' ? s : { ...s, status: 'syncing' }));
+      tarikDataPeriode(target).then((hasil) => {
+        if (reqId !== periodeReqIdRef.current || !isAdminRef.current) return;
+
+        if (hasil.ok && hasil.ada) {
+          terapkanDataRemote(hasil.data, hasil.revision);
+        } else if (hasil.ok && !hasil.ada) {
+          revisionRef.current = 0;
+          if (dataBernilai(dataRef.current)) {
+            dirtyRef.current = true;
+            clearTimeout(timerRef.current);
+            timerRef.current = setTimeout(() => doSyncRef.current(), DEBOUNCE_MS);
+          } else {
+            setSinkron({ status: 'synced', lastSyncAt: Date.now() });
+          }
+        } else if (hasil.error === 'migrasi_belum_ada') {
+          setSinkron({ status: 'synced', lastSyncAt: Date.now() });
+        } else if (hasil.error === 'auth_ditolak' || hasil.error === 'sesi_kedaluwarsa') {
+          setSinkron({ status: 'idle', lastSyncAt: null });
+          logout();
+        } else {
+          const offline = hasil.error === 'jaringan' || hasil.error === 'timeout';
+          setSinkron({ status: offline ? 'offline' : 'error', lastSyncAt: null });
+        }
+      });
+    }
+  }, [terapkanDataRemote, logout]);
 
   const updateRekonsiliasi = useCallback((patch) => {
     setData((prev) => ({
@@ -371,7 +439,10 @@ export function DataProvider({ children }) {
   // bulan berikutnya, daftar transaksi dikosongkan (docs/02-prd-gmaal.md §6 #6).
   // Perubahan ikut tersinkron ke cloud lewat efek debounce di atas.
   const tutupBuku = useCallback(() => {
-    setData((prev) => terapkanTutupBuku(prev));
+    setData((prev) => {
+      simpanSnapshotPeriode(prev);
+      return terapkanTutupBuku(prev);
+    });
   }, []);
 
   const sinkronValue = useMemo(

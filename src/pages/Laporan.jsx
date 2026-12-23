@@ -15,6 +15,7 @@ import { labelDariPeriode, periodeBerikutnya } from '../lib/periode';
 import PanelCheckBalance from '../components/PanelCheckBalance';
 import LinkPublikModal from '../components/LinkPublikModal';
 import ConfirmDialog from '../components/ConfirmDialog';
+import CustomMonthPicker from '../components/CustomMonthPicker';
 import { showToast } from '../lib/toast';
 
 const AMANAH_ROWS = [
@@ -196,7 +197,7 @@ function KartuAmanah({ amanah, saldoAwal, mutasi, saldoTotalLaporan, labelPeriod
 }
 
 export default function Laporan() {
-  const { data, updateRekonsiliasi, tutupBuku } = useData();
+  const { data, setPeriode, updateRekonsiliasi, tutupBuku } = useData();
   const navigate = useNavigate();
   const [linkOpen, setLinkOpen] = useState(false);
   const [tutupBukuOpen, setTutupBukuOpen] = useState(false);
@@ -294,24 +295,33 @@ export default function Laporan() {
 
   return (
     <div>
-      {/* Hero editorial 8:4 — judul kiri, aksi Link Publik kanan */}
-      <section className="animate-fade-up mb-12 grid grid-cols-1 items-end gap-8 border-b border-outline-variant pb-8 lg:grid-cols-12">
-        <div className="flex flex-col gap-1 lg:col-span-8">
-          <h1 className="font-display text-display-lg-mobile text-on-surface text-balance lg:text-display-lg">
-            Laporan &amp; Rekonsiliasi
-          </h1>
-          <p className="max-w-prose font-body text-body-lg text-on-surface-variant text-pretty">
-            Neraca operasional, dana amanah, dan rekonsiliasi kas.
-          </p>
+      {/* Hero editorial 7:5 — judul & periode kiri, aksi Link Publik & ekspor kanan */}
+      <section className="animate-fade-up mb-8 grid grid-cols-1 items-end gap-6 border-b border-outline-variant pb-6 lg:mb-12 lg:grid-cols-12 lg:gap-8 lg:pb-8">
+        <div className="flex flex-col gap-3 lg:col-span-7">
+          <div className="flex flex-col gap-1">
+            <h1 className="font-display text-display-lg-mobile text-on-surface text-balance lg:text-display-lg">
+              Laporan &amp; Rekonsiliasi
+            </h1>
+            <p className="max-w-prose font-body text-body-lg text-on-surface-variant text-pretty">
+              Neraca operasional, dana amanah, dan rekonsiliasi kas.
+            </p>
+          </div>
+          <div className="flex">
+            <CustomMonthPicker
+              value={data.periode}
+              onChange={setPeriode}
+              className="w-full justify-between sm:w-auto sm:justify-start"
+            />
+          </div>
         </div>
-        <div className="flex flex-col gap-2 lg:col-span-4 lg:items-end">
-          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+        <div className="flex flex-col gap-2 lg:col-span-5 lg:items-end">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:justify-end">
             <button
               type="button"
               onClick={() => setLinkOpen(true)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded bg-ghifari-green px-4 py-2 font-label text-label-lg text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98]"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded bg-ghifari-green px-3.5 py-2 font-label text-label-md text-on-ghifari-green transition duration-150 hover:bg-primary active:scale-[0.98] sm:px-4 sm:text-label-lg"
             >
-              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+              <span className="material-symbols-outlined text-[18px] sm:text-headline-md" aria-hidden="true">
                 cloud_upload
               </span>
               Publikasikan
@@ -320,10 +330,10 @@ export default function Laporan() {
               type="button"
               onClick={handleEksporExcel}
               disabled={exporting}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label text-label-md text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:text-label-lg"
             >
               <span
-                className={`material-symbols-outlined text-headline-md ${exporting ? 'animate-spin' : ''}`}
+                className={`material-symbols-outlined text-[18px] sm:text-headline-md ${exporting ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               >
                 {exporting ? 'progress_activity' : 'download'}
@@ -334,10 +344,10 @@ export default function Laporan() {
               type="button"
               onClick={handleEksporPdf}
               disabled={exportingPdf}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label text-label-md text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:text-label-lg"
             >
               <span
-                className={`material-symbols-outlined text-headline-md ${exportingPdf ? 'animate-spin' : ''}`}
+                className={`material-symbols-outlined text-[18px] sm:text-headline-md ${exportingPdf ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               >
                 {exportingPdf ? 'progress_activity' : 'picture_as_pdf'}
@@ -347,15 +357,15 @@ export default function Laporan() {
             <button
               type="button"
               onClick={() => navigate('/admin/kesimpulan')}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98]"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label text-label-md text-on-surface transition duration-150 hover:bg-surface-container active:scale-[0.98] sm:px-4 sm:text-label-lg"
             >
-              <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+              <span className="material-symbols-outlined text-[18px] sm:text-headline-md" aria-hidden="true">
                 visibility
               </span>
               Pratinjau Publik
             </button>
           </div>
-          <span className="font-body text-body-md text-on-surface-variant">
+          <span className="font-body text-body-md text-on-surface-variant lg:text-right">
             Otomatis menyaring data sensitif internal
           </span>
         </div>

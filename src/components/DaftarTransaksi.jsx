@@ -64,22 +64,22 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-outline-variant bg-surface-container-low">
-              <th scope="col" className="px-4 py-2">
+              <th scope="col" className="px-3 py-2 sm:px-4">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Kategori &amp; Catatan
                 </span>
               </th>
-              <th scope="col" className="px-4 py-2">
+              <th scope="col" className="hidden px-4 py-2 sm:table-cell">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Aliran
                 </span>
               </th>
-              <th scope="col" className="px-4 py-2 text-right">
+              <th scope="col" className="px-3 py-2 text-right sm:px-4">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Nominal
                 </span>
               </th>
-              <th scope="col" className="px-4 py-2 text-right">
+              <th scope="col" className="px-2 py-2 text-right sm:px-4">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Aksi
                 </span>
@@ -95,17 +95,28 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
                   className={`transition-colors duration-100 hover:bg-surface-container-low ${i < 30 ? 'animate-fade-in' : ''}`}
                   style={i < 10 ? { animationDelay: `${i * 40}ms` } : undefined}
                 >
-                  <td className="px-4 py-2">
-                    <span className="block font-label text-label-lg text-on-surface">
-                      {namaKategori}
-                    </span>
+                  <td className="px-3 py-2.5 sm:px-4 sm:py-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-label text-label-lg text-on-surface">
+                        {namaKategori}
+                      </span>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 font-label text-label-sm sm:hidden ${
+                          masuk
+                            ? 'bg-primary-soft text-on-primary-soft'
+                            : 'bg-error-container text-on-error-container'
+                        }`}
+                      >
+                        {masuk ? 'Masuk' : 'Keluar'}
+                      </span>
+                    </div>
                     {catatan && (
-                      <span className="block font-body text-body-md text-on-surface-variant">
+                      <span className="mt-0.5 block font-body text-body-md text-on-surface-variant">
                         {catatan}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-2">
+                  <td className="hidden px-4 py-2 sm:table-cell">
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-0.5 font-label text-label-sm ${
                         masuk
@@ -116,7 +127,7 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
                       {masuk ? 'Masuk' : 'Keluar'}
                     </span>
                   </td>
-                  <td className="px-4 py-2 text-right">
+                  <td className="px-3 py-2.5 text-right sm:px-4 sm:py-2">
                     <span
                       className={`font-mono text-mono-md tabular-nums ${
                         masuk ? 'text-ghifari-green' : 'text-secondary'
@@ -125,7 +136,7 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
                       {formatRupiah(toCents(tx.nominal) ?? 0)}
                     </span>
                   </td>
-                  <td className="px-4 py-2 text-right">
+                  <td className="px-2 py-2.5 text-right sm:px-4 sm:py-2">
                     <button
                       type="button"
                       onClick={() => handleHapusClick(tx)}

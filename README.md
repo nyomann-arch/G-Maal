@@ -14,7 +14,7 @@ G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (
 - **Publikasi Laporan (Supabase, opsional)** — tombol "Publikasikan" mengirim paket publik tersanitasi ke RPC `publish_laporan`; nonaktif otomatis bila env Supabase kosong
 - **Arsip Periode (Supabase, opsional)** — Tutup Buku mengarsip snapshot ke `riwayat_laporan` via RPC `arsipkan_periode`; tiap periode punya link publik stabil `/p/<periode>` (mis. `/p/2026-06`)
 - **Hardening Supabase (Fase 3)** — validasi payload di server, rate limit per-actor, dedup publish per periode, audit log (`publish_log`/`arsip_log`/`admin_sync_log`)
-- **Data Admin di Cloud + Supabase Auth (Fase 4)** — login admin via Supabase Auth (email/password), seluruh data kerja tersinkron remote-first ke `admin_data` dengan optimistic concurrency + cache offline `localStorage`; indikator status sinkronisasi di sidebar
+- **Data Admin di Cloud + Supabase Auth (Fase 4–5)** — login admin via Supabase Auth (email/password), seluruh data kerja tersinkron remote-first per periode (`admin_data_periode` & pointer `admin_data`) dengan optimistic concurrency + cache offline `localStorage` (`gmaal:periodes:v1`); indikator status sinkronisasi di navbar admin
 - **Input Cepat & Paste Massal** — pencatatan cepat Infaq Umum dan input ratusan nominal sekaligus
 - **Tutup Buku** — arsipkan periode dan mulai periode baru
 - **Ekspor Laporan** — unduh Excel (.xlsx, data admin lengkap) dan PDF (versi publik) dari halaman Laporan
@@ -85,7 +85,8 @@ g-maal/
 │                            # publish_laporan; Fase 2: riwayat_laporan + RPC
 │                            # arsipkan_periode; Fase 3: hardening — validasi
 │                            # server, rate limit, audit log; Fase 4: admin_data
-│                            # + Supabase Auth untuk RPC)
+│                            # + Supabase Auth untuk RPC; Fase 5:
+│                            # admin_data_periode per periode lintas perangkat)
 ├── docs/                    # Source of Truth internal (lokal — di-gitignore)
 ├── index.html
 ├── middleware.js             # Vercel Edge Middleware — sitemap dinamis &
@@ -103,7 +104,7 @@ g-maal/
 - **UI:** Radix UI (Select & Popover), Material Symbols Outlined
 - **State & Validasi:** React Context API, Zod
 - **UX:** react-hot-toast, react-error-boundary
-- **Lainnya:** vite-plugin-pwa (prompt update), lz-string (kompresi link publik), exceljs & jspdf (ekspor, lazy-load), Vercel Edge Middleware (SEO dinamis)
+- **Lainnya:** vite-plugin-pwa (prompt update), lz-string (kompresi link publik), exceljs & jspdf (ekspor, lazy-load), Vercel Edge Middleware + `@vercel/functions` (SEO dinamis)
 - **Opsional:** Supabase (PostgREST + GoTrue via fetch — tanpa SDK) untuk publikasi laporan ke homepage, arsip periode `/p/<periode>`, login admin (Supabase Auth), dan sinkronisasi data kerja admin ke cloud
 
 ## Scripts

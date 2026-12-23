@@ -196,3 +196,31 @@ export async function simpanDataAdmin(data, baseRevision) {
   if (!supabaseTerkonfigurasi()) return { ok: false, error: 'belum_dikonfigurasi' };
   return panggilRpc('admin_simpan_data', { payload: data, base_revision: baseRevision });
 }
+
+// --- Fase 5: data kerja admin per periode di cloud (lintas perangkat) --------
+
+// tarikDataPeriode(periode) — ambil state kerja admin untuk satu periode
+// ('YYYY-MM' atau '') dari RPC admin_ambil_periode.
+export async function tarikDataPeriode(periode) {
+  if (!supabaseTerkonfigurasi()) return { ok: false, error: 'belum_dikonfigurasi' };
+  const hasil = await panggilRpc('admin_ambil_periode', { p_periode: periode ?? '' });
+  if (!hasil.ok && hasil.error === 'http_404') {
+    return { ok: false, error: 'migrasi_belum_ada' };
+  }
+  return hasil;
+}
+
+// simpanDataPeriode(data, baseRevision) — simpan state kerja admin per periode
+// via RPC admin_simpan_periode. Fallback ke admin_simpan_data bila migrasi Fase 5
+// belum dijalankan di server.
+export async function simpanDataPeriode(data, baseRevision) {
+  if (!supabaseTerkonfigurasi()) return { ok: false, error: 'belum_dikonfigurasi' };
+  const hasil = await panggilRpc('admin_simpan_periode', {
+    payload: data,
+    base_revision: baseRevision,
+  });
+  if (!hasil.ok && hasil.error === 'http_404') {
+    return simpanDataAdmin(data, baseRevision);
+  }
+  return hasil;
+}

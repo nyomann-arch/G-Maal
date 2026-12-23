@@ -1,25 +1,59 @@
-import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { useSinkron } from '../context/useData';
 import { showToast } from '../lib/toast';
 
 const navItems = [
-  { to: '/admin/pencatatan', label: 'Pencatatan Harian', icon: 'edit_calendar' },
-  { to: '/admin/laporan', label: 'Laporan & Rekonsiliasi', icon: 'assessment' },
+  { to: '/admin/pencatatan', label: 'Pencatatan Harian', shortLabel: 'Pencatatan', icon: 'edit_calendar' },
+  { to: '/admin/laporan', label: 'Laporan & Rekonsiliasi', shortLabel: 'Laporan', icon: 'assessment' },
 ];
 
-// AdminLayout — kerangka navigasi area admin (docs/03-design-systems.md).
+function statusSinkronMeta(sinkron) {
+  switch (sinkron.status) {
+    case 'syncing':
+      return {
+        icon: 'progress_activity',
+        label: 'Menyinkronkan…',
+        title: 'Menyinkronkan ke server…',
+        spin: true,
+      };
+    case 'synced':
+      return {
+        icon: 'cloud_done',
+        label: 'Tersinkron',
+        title: `Tersinkron ${
+          sinkron.lastSyncAt
+            ? new Date(sinkron.lastSyncAt).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            : ''
+        }`.trim(),
+        spin: false,
+      };
+    case 'offline':
+      return {
+        icon: 'cloud_off',
+        label: 'Offline',
+        title: 'Offline — perubahan tersimpan lokal, akan tersinkron saat online',
+        spin: false,
+      };
+    default:
+      return {
+        icon: 'cloud_off',
+        label: 'Gagal sinkron',
+        title: 'Sinkronisasi gagal — klik untuk coba lagi',
+        spin: false,
+      };
+  }
+}
+
+// AdminLayout — kerangka navigasi top navbar responsif untuk area admin.
 export default function AdminLayout() {
   const { logout } = useAuth();
   const { sinkron, retrySinkron } = useSinkron();
   const location = useLocation();
   const navigate = useNavigate();
-  // Di layar kecil sidebar mulai dalam keadaan collapsed (80px) agar area
-  // konten utama tidak terjepit; pengguna tetap bisa expand manual.
-  const [isCollapsed, setIsCollapsed] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth < 1024,
-  );
 
   function handleLogout() {
     logout();
@@ -30,137 +64,128 @@ export default function AdminLayout() {
     setTimeout(() => navigate('/', { replace: true }), 50);
   }
 
+  const syncMeta = sinkron.status !== 'idle' ? statusSinkronMeta(sinkron) : null;
+
   return (
-    <div className="min-h-svh bg-surface flex">
-      <aside className={`${isCollapsed ? 'w-20' : 'w-64'} border-r border-outline-variant bg-surface-container-lowest print:hidden flex flex-col transition-all duration-300 sticky top-0 h-screen`}>
-        <div className={`flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-6'} py-8 border-b border-outline-variant`}>
-          {isCollapsed ? (
+    <div className="min-h-svh bg-surface flex flex-col">
+      <header className="sticky top-0 z-40 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur-sm print:hidden">
+        <div className="mx-auto flex h-16 max-w-admin items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          {/* Brand */}
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <img
               src="/logo-g-sidebar.png"
               alt="Logo Al-Ghifari"
-              className="h-12 w-12 object-contain flex-shrink-0"
+              className="h-9 w-9 shrink-0 object-contain sm:hidden"
               loading="eager"
             />
-          ) : (
-            <>
-              <img
-                src="/logo-g-maal-utama.svg"
-                alt="Logo Al-Ghifari"
-                className="h-14 w-auto object-contain flex-shrink-0"
-                loading="eager"
-              />
-              <div className="text-label-md font-semibold uppercase tracking-widest text-on-surface-variant">
-                Area Admin
-              </div>
-            </>
-          )}
-        </div>
+            <img
+              src="/logo-g-maal-utama.svg"
+              alt="Logo Al-Ghifari"
+              className="hidden h-10 w-auto shrink-0 object-contain sm:block"
+              loading="eager"
+            />
+            <span className="inline-flex shrink-0 items-center rounded-full bg-surface-container px-2.5 py-0.5 font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
+              Area Admin
+            </span>
+          </div>
 
-        {/* Indikator sinkronisasi cloud (Fase 4) — blok tersendiri di bawah
-            header, terpisah dari nav & tombol Ciutkan/Keluar. */}
-        {sinkron.status !== 'idle' && (
-          <div className={`${isCollapsed ? 'px-2' : 'px-3'} pt-3`}>
+          {/* Desktop & tablet nav */}
+          <nav className="hidden md:flex md:items-center md:gap-1" aria-label="Navigasi admin">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-label-lg transition duration-150 active:scale-95 ${
+                    isActive
+                      ? 'bg-primary-soft text-on-primary-soft'
+                      : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                  }`
+                }
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Status sync & keluar */}
+          <div className="flex shrink-0 items-center gap-2">
+            {syncMeta && (
+              <button
+                type="button"
+                onClick={sinkron.status === 'error' ? retrySinkron : undefined}
+                title={syncMeta.title}
+                aria-label={syncMeta.title}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-label-sm transition duration-150 active:scale-[0.98] sm:px-3 ${
+                  sinkron.status === 'error'
+                    ? 'cursor-pointer bg-error-container text-on-error-container hover:opacity-80'
+                    : 'bg-surface-container text-on-surface-variant'
+                }`}
+              >
+                <span
+                  key={`icon-${sinkron.status}`}
+                  className={`material-symbols-outlined text-[16px] ${
+                    syncMeta.spin ? 'animate-spin' : 'animate-pop'
+                  }`}
+                  aria-hidden="true"
+                >
+                  {syncMeta.icon}
+                </span>
+                <span
+                  key={`label-${sinkron.status}`}
+                  className="hidden animate-fade-in sm:inline"
+                >
+                  {syncMeta.label}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={sinkron.status === 'error' ? retrySinkron : undefined}
-              title={
-                sinkron.status === 'syncing'
-                  ? 'Menyinkronkan ke server…'
-                  : sinkron.status === 'synced'
-                    ? `Tersinkron ${sinkron.lastSyncAt ? new Date(sinkron.lastSyncAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}`
-                    : sinkron.status === 'offline'
-                      ? 'Offline — perubahan tersimpan lokal, akan tersinkron saat online'
-                      : 'Sinkronisasi gagal — klik untuk coba lagi'
-              }
-              className={`animate-fade-in flex w-full items-center ${isCollapsed ? 'justify-center px-2' : 'gap-2 px-3'} rounded-md py-2 text-label-sm transition duration-150 active:scale-[0.98] ${
-                sinkron.status === 'error'
-                  ? 'bg-error-container text-on-error-container hover:opacity-80'
-                  : 'bg-surface-container text-on-surface-variant'
-              }`}
+              onClick={handleLogout}
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-outline-variant px-2.5 py-1.5 text-label-lg text-on-surface-variant transition duration-150 hover:bg-surface-container hover:text-on-surface active:scale-95 sm:px-3.5"
+              title="Keluar"
+              aria-label="Keluar"
             >
-              <span
-                key={sinkron.status}
-                className={`material-symbols-outlined text-[16px] ${
-                  sinkron.status === 'syncing' ? 'animate-spin' : 'animate-pop'
-                }`}
-                aria-hidden="true"
-              >
-                {sinkron.status === 'syncing'
-                  ? 'progress_activity'
-                  : sinkron.status === 'synced'
-                    ? 'cloud_done'
-                    : 'cloud_off'}
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                logout
               </span>
-              {!isCollapsed && (
-                <span key={sinkron.status} className="animate-fade-in truncate">
-                  {sinkron.status === 'syncing'
-                    ? 'Menyinkronkan…'
-                    : sinkron.status === 'synced'
-                      ? 'Tersinkron'
-                      : sinkron.status === 'offline'
-                        ? 'Offline — lokal'
-                        : 'Gagal sinkron'}
-                </span>
-              )}
+              <span className="hidden sm:inline">Keluar</span>
             </button>
           </div>
-        )}
-
-        <nav className={`flex-1 ${isCollapsed ? 'px-2' : 'px-3'} py-4`} aria-label="Navigasi admin">
-          <ul className="space-y-1">
-            {navItems.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  title={item.label}
-                  className={({ isActive }) =>
-                    `flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'} rounded-md py-3 text-label-lg transition duration-150 active:scale-95 ${
-                      isActive
-                        ? 'bg-primary-soft text-on-primary-soft'
-                        : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-                    }`
-                  }
-                >
-                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  {!isCollapsed && <span>{item.label}</span>}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className={`${isCollapsed ? 'px-2' : 'px-3'} py-4 border-t border-outline-variant space-y-2`}>
-          <button
-            type="button"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-outline-variant px-3 py-3 text-on-surface-variant transition duration-150 hover:bg-surface-container hover:text-on-surface active:scale-95"
-            title={isCollapsed ? 'Perluas' : 'Ciutkan'}
-          >
-            <span
-              className={`material-symbols-outlined text-[20px] transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`}
-              aria-hidden="true"
-            >
-              {isCollapsed ? 'menu_open' : 'menu'}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-outline-variant px-3 py-3 text-label-lg text-on-surface-variant transition duration-150 hover:bg-surface-container hover:text-on-surface active:scale-95"
-            title="Keluar"
-          >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              logout
-            </span>
-            {!isCollapsed && <span>Keluar</span>}
-          </button>
         </div>
-      </aside>
 
-      <main className="flex-1 px-4 py-8 sm:px-8">
-        <div key={location.pathname} className="animate-fade-up max-w-admin mx-auto">
+        {/* Mobile quick-switch tabs (< md) */}
+        <nav
+          className="grid grid-cols-2 gap-1.5 border-t border-outline-variant/70 px-4 py-2 md:hidden"
+          aria-label="Navigasi admin seluler"
+        >
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-label-md transition duration-150 active:scale-95 ${
+                  isActive
+                    ? 'bg-primary-soft text-on-primary-soft'
+                    : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                }`
+              }
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span className="truncate">{item.shortLabel}</span>
+            </NavLink>
+          ))}
+        </nav>
+      </header>
+
+      <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div key={location.pathname} className="animate-fade-up mx-auto max-w-admin">
           <Outlet />
         </div>
       </main>
