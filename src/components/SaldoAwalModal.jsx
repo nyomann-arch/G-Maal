@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { formatRupiah, fromCents, toCents } from '../lib/financeEngine';
 import { showToast } from '../lib/toast';
 
@@ -84,7 +85,7 @@ export default function SaldoAwalModal({ onClose, saldoAwal, labelPeriode, onSav
     onClose();
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
       role="dialog"
@@ -168,6 +169,7 @@ export default function SaldoAwalModal({ onClose, saldoAwal, labelPeriode, onSav
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
