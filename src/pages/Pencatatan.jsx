@@ -9,6 +9,7 @@ import {
 import TransaksiForm from '../components/TransaksiForm';
 import DaftarTransaksi from '../components/DaftarTransaksi';
 import PasteMassalModal from '../components/PasteMassalModal';
+import SaldoAwalModal from '../components/SaldoAwalModal';
 import CustomMonthPicker from '../components/CustomMonthPicker';
 import { showToast } from '../lib/toast';
 
@@ -58,13 +59,18 @@ function RingkasKolom({ tipe, judul, totals, accent }) {
 }
 
 export default function Pencatatan() {
-  const { data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode } = useData();
+  const { data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode, updateSaldoAwal } = useData();
   const [pasteOpen, setPasteOpen] = useState(false);
+  const [saldoAwalOpen, setSaldoAwalOpen] = useState(false);
 
   const handleHapusTransaksi = useCallback((id) => {
     hapusTransaksi(id);
     showToast.transaksiDihapus();
   }, [hapusTransaksi]);
+
+  const handleOpenPaste = useCallback(() => {
+    setPasteOpen(true);
+  }, []);
 
   const handlePasteMassal = useCallback((transaksiList) => {
     addTransaksiMassal(transaksiList);
@@ -97,10 +103,19 @@ export default function Pencatatan() {
           </h1>
           <p className="max-w-prose font-body text-body-lg text-on-surface-variant text-pretty">
             Catat pemasukan dan pengeluaran rutin maupun renovasi untuk {periodeLabel}.
-            Gunakan jalur Input Cepat untuk nominal kecil Infaq Umum.
           </p>
         </div>
-        <div className="flex lg:col-span-5 lg:justify-end">
+        <div className="flex flex-wrap items-center gap-2 lg:col-span-5 lg:justify-end">
+          <button
+            type="button"
+            onClick={() => setSaldoAwalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-1.5 font-label text-label-lg text-on-surface transition duration-150 hover:bg-surface-container active:scale-95"
+          >
+            <span className="material-symbols-outlined text-[18px] text-ghifari-green" aria-hidden="true">
+              account_balance_wallet
+            </span>
+            <span>Atur Saldo Awal</span>
+          </button>
           <CustomMonthPicker
             value={data.periode}
             onChange={setPeriode}
@@ -112,7 +127,7 @@ export default function Pencatatan() {
       {/* Workspace asimetris 5:7 — rail input kiri, ledger kanan */}
       <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="animate-fade-up lg:col-span-5" style={{ animationDelay: '80ms' }}>
-          <TransaksiForm onAdd={addTransaksi} onPasteMassal={() => setPasteOpen(true)} />
+          <TransaksiForm onAdd={addTransaksi} onPasteMassal={handleOpenPaste} />
         </div>
         <div
           className="animate-fade-up flex flex-col gap-8 lg:col-span-7"
@@ -143,6 +158,14 @@ export default function Pencatatan() {
         onClose={() => setPasteOpen(false)}
         onAddMassal={handlePasteMassal}
       />
+      {saldoAwalOpen && (
+        <SaldoAwalModal
+          onClose={() => setSaldoAwalOpen(false)}
+          saldoAwal={data.saldoAwal}
+          labelPeriode={periodeLabel}
+          onSave={updateSaldoAwal}
+        />
+      )}
     </div>
   );
 }

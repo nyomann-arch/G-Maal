@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import {
   cariKategori,
   daftarKategori,
@@ -25,12 +25,10 @@ const labelClass = 'flex flex-col gap-1';
 const labelTextClass = 'font-label text-label-lg text-on-surface';
 
 // TransaksiForm — satu-satunya pintu pencatatan (Pencatatan 1 Pintu).
-// Panel Input Cepat (khusus Pemasukan) menambah nominal Infaq Umum langsung.
-export default function TransaksiForm({ onAdd, onPasteMassal }) {
+export default memo(function TransaksiForm({ onAdd, onPasteMassal }) {
   const [tipe, setTipe] = useState('masuk');
   const [kategori, setKategori] = useState('');
   const [nominal, setNominal] = useState('');
-  const [quickNominal, setQuickNominal] = useState('');
   const [keterangan, setKeterangan] = useState('');
   const [nama, setNama] = useState('');
   const [error, setError] = useState('');
@@ -61,30 +59,6 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
     setKeterangan('');
     setNama('');
     setError('');
-  }
-
-  function tambahCepat(e) {
-    e?.preventDefault();
-    const cents = parseRupiahInput(quickNominal);
-    if (cents === null || cents <= 0) {
-      setError('Nominal tidak valid. Contoh: 5000 atau Rp5.000');
-      return;
-    }
-    try {
-      onAdd(
-        buatTransaksi({
-          tipe: 'masuk',
-          kategori: 'infaq_umum',
-          nominal: cents / 100,
-        }),
-      );
-      setQuickNominal('');
-      setError('');
-      showToast.transaksiDitambahkan();
-    } catch (err) {
-      setError(err.message);
-      showToast.error(err.message);
-    }
   }
 
   function submit(e) {
@@ -168,19 +142,12 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
         ))}
       </div>
 
-      {/* Panel Input Cepat Infaq Umum — hanya saat Pemasukan */}
-      {tipe === 'masuk' && (
-        <div className="animate-pop flex flex-col gap-2 rounded-lg border border-dashed border-ghifari-green bg-primary-soft p-4">
+      {/* Form transaksi standar */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
-              <span className="material-symbols-outlined text-body-lg text-ghifari-green" aria-hidden="true">
-                bolt
-              </span>
-              <span className="font-label text-label-lg text-on-primary-soft">
-                Input Cepat Infaq Umum
-              </span>
-            </div>
-            {onPasteMassal && (
+            <span className={labelTextClass}>Kategori Pos</span>
+            {tipe === 'masuk' && onPasteMassal && (
               <button
                 type="button"
                 onClick={onPasteMassal}
@@ -190,43 +157,13 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
               </button>
             )}
           </div>
-
-          <label htmlFor="quick-infaq-input" className={labelClass}>
-            <span className="font-body text-body-md text-on-primary-soft">
-              Ketik nominal lalu tekan Enter untuk langsung menambah baris.
-            </span>
-            <div className="relative flex items-center">
-              <span aria-hidden="true" className="absolute left-4 font-mono text-mono-md text-on-surface-variant">
-                Rp
-              </span>
-              <input
-                id="quick-infaq-input"
-                type="text"
-                inputMode="numeric"
-                value={quickNominal}
-                onChange={(e) => setQuickNominal(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') tambahCepat(e);
-                }}
-                placeholder="5.000"
-                className={`${inputClass} py-2 pl-10 pr-4 font-mono text-mono-md tabular-nums`}
-              />
-            </div>
-          </label>
-        </div>
-      )}
-
-      {/* Form transaksi standar */}
-      <div className="flex flex-col gap-4">
-        <label className={labelClass}>
-          <span className={labelTextClass}>Kategori Pos</span>
           <CustomSelect
             value={kategori}
             onChange={gantiKategori}
             options={selectOptions}
             placeholder="— Pilih kategori —"
           />
-        </label>
+        </div>
 
         <label className={labelClass}>
           <span className={labelTextClass}>Nominal (Rupiah)</span>
@@ -297,4 +234,4 @@ export default function TransaksiForm({ onAdd, onPasteMassal }) {
       </div>
     </form>
   );
-}
+});

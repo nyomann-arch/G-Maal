@@ -435,6 +435,13 @@ export function DataProvider({ children }) {
     }));
   }, []);
 
+  const updateSaldoAwal = useCallback((patch) => {
+    setData((prev) => ({
+      ...prev,
+      saldoAwal: { ...(prev.saldoAwal ?? {}), ...patch },
+    }));
+  }, []);
+
   // Tutup Buku: seluruh saldo akhir (On & Off Balance Sheet) menjadi saldoAwal
   // bulan berikutnya, daftar transaksi dikosongkan (docs/02-prd-gmaal.md §6 #6).
   // Perubahan ikut tersinkron ke cloud lewat efek debounce di atas.
@@ -457,12 +464,13 @@ export function DataProvider({ children }) {
       addTransaksiMassal,
       hapusTransaksi,
       setPeriode,
+      updateSaldoAwal,
       updateRekonsiliasi,
       tutupBuku,
       sinkron,
       retrySinkron,
     }),
-    [data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode, updateRekonsiliasi, tutupBuku, sinkron, retrySinkron],
+    [data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode, updateSaldoAwal, updateRekonsiliasi, tutupBuku, sinkron, retrySinkron],
   );
 
   return (

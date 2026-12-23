@@ -14,8 +14,8 @@ G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (
 - **Publikasi Laporan (Supabase, opsional)** — tombol "Publikasikan" mengirim paket publik tersanitasi ke RPC `publish_laporan`; nonaktif otomatis bila env Supabase kosong
 - **Arsip Periode (Supabase, opsional)** — Tutup Buku mengarsip snapshot ke `riwayat_laporan` via RPC `arsipkan_periode`; tiap periode punya link publik stabil `/p/<periode>` (mis. `/p/2026-06`)
 - **Hardening Supabase (Fase 3)** — validasi payload di server, rate limit per-actor, dedup publish per periode, audit log (`publish_log`/`arsip_log`/`admin_sync_log`)
-- **Data Admin di Cloud + Supabase Auth (Fase 4–5)** — login admin via Supabase Auth (email/password), seluruh data kerja tersinkron remote-first per periode (`admin_data_periode` & pointer `admin_data`) dengan optimistic concurrency + cache offline `localStorage` (`gmaal:periodes:v1`); indikator status sinkronisasi di navbar admin
-- **Input Cepat & Paste Massal** — pencatatan cepat Infaq Umum dan input ratusan nominal sekaligus
+- **Data Admin di Cloud + Supabase Auth (Fase 4–5)** — login admin via Supabase Auth (email/password), seluruh data kerja tersinkron remote-first per periode (`admin_data_periode` & pointer `admin_data`) dengan optimistic concurrency + cache offline `localStorage` (`gmaal:periodes:v1`); indikator status sinkronisasi di sidebar (desktop) / navbar hamburger (mobile)
+- **Paste Massal & Atur Saldo Awal** — input ratusan nominal sekaligus dalam satu kali tempel, serta modal Atur Saldo Awal untuk mengisi saldo bawaan bulan sebelumnya tanpa input transaksi satu per satu
 - **Tutup Buku** — arsipkan periode dan mulai periode baru
 - **Ekspor Laporan** — unduh Excel (.xlsx, data admin lengkap) dan PDF (versi publik) dari halaman Laporan
 - **Auth Gate** — Supabase Auth (email/password) bila env Supabase terisi; fallback passcode `VITE_ADMIN_PASSCODE` (tanpa fallback, fail-closed) untuk mode lokal; sesi JWT `localStorage` / sesi passcode `sessionStorage`, route terproteksi
