@@ -10,18 +10,38 @@ import App from './App.jsx'
 const updateSW = registerSW({
   immediate: true,
   onNeedRefresh() {
-    toast('Versi baru tersedia', {
-      duration: Infinity,
-      icon: (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ghifari-green text-white">
-          <span className="material-symbols-outlined text-[16px]">system_update</span>
+    toast(
+      (t) => (
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ghifari-green text-white">
+            <span className="material-symbols-outlined text-[16px]">system_update</span>
+          </div>
+          <span className="text-sm font-medium text-[#181D18]">Versi baru tersedia</span>
+          <button
+            type="button"
+            onClick={() => {
+              toast.dismiss(t.id)
+              updateSW?.(true)
+            }}
+            className="ml-1 shrink-0 rounded-lg bg-ghifari-green px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+          >
+            Muat Ulang
+          </button>
+          <button
+            type="button"
+            aria-label="Tutup"
+            onClick={() => toast.dismiss(t.id)}
+            className="shrink-0 text-xs text-neutral-500 hover:text-neutral-800"
+          >
+            ✕
+          </button>
         </div>
       ),
-      action: {
-        label: 'Muat Ulang',
-        onClick: () => updateSW?.(true),
+      {
+        id: 'pwa-update',
+        duration: Infinity,
       },
-    })
+    )
   },
   onOfflineReady() {
     toast.success('Aplikasi siap digunakan offline!')
