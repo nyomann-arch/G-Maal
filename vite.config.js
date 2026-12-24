@@ -51,6 +51,7 @@ export default defineConfig({
           '**/CustomMonthPicker-*.js',
           '**/validation-*.js',
           '**/radix-ui-*.js',
+          '**/qris-ghifari.png',
         ],
         runtimeCaching: [
           {
@@ -78,6 +79,22 @@ export default defineConfig({
               cacheName: 'gmaal-admin-code-cache',
               expiration: {
                 maxEntries: 16,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: {
+                statuses: [200],
+              },
+            },
+          },
+          {
+            // PNG asli tetap dipakai untuk buka/unduh, tetapi tidak membebani
+            // precache instalasi; cache setelah pengunjung meminta file.
+            urlPattern: /\/qris-ghifari\.png$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'gmaal-qris-download-cache',
+              expiration: {
+                maxEntries: 1,
                 maxAgeSeconds: 60 * 60 * 24 * 30,
               },
               cacheableResponse: {

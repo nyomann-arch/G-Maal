@@ -10,7 +10,7 @@ G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (
 
 - **Pencatatan Harian** — satu pintu untuk semua transaksi (Operasional & Dana Amanah)
 - **Laporan & Rekonsiliasi** — perhitungan otomatis neraca, dana amanah, dan Check & Balance
-- **Kesimpulan Publik** — halaman read-only untuk jamaah/donatur; memakai logo resmi Ghifari, menampilkan saldo operasional dan penjelasannya di kiri hero, serta Arus Kas dan QRIS di kanan pada desktop (tersusun responsif di ponsel); QRIS dapat diunduh untuk pemindaian dari galeri; homepage menampilkan laporan terbit terbaru (Supabase) atau Link Publik terkompresi (`?p=...`) sebagai fallback
+- **Kesimpulan Publik** — halaman read-only untuk jamaah/donatur; hero lebar dengan saldo operasional monumental di kiri dan Arus Kas serta kartu QRIS ringkas di kanan pada desktop (tersusun responsif di ponsel); QRIS WebP lossless untuk tampilan dan PNG asli untuk dibuka/diunduh; homepage menampilkan laporan terbit terbaru (Supabase) atau Link Publik terkompresi (`?p=...`) sebagai fallback
 - **Publikasi Laporan (Supabase, opsional)** — tombol "Publikasikan" mengirim paket publik tersanitasi ke RPC `publish_laporan`; nonaktif otomatis bila env Supabase kosong
 - **Arsip Periode (Supabase, opsional)** — Tutup Buku mengarsip snapshot ke `riwayat_laporan` via RPC `arsipkan_periode`; tiap periode punya link publik stabil `/p/<periode>` (mis. `/p/2026-06`)
 - **Hardening Supabase (Fase 3)** — validasi payload di server, rate limit per-actor, dedup publish per periode, audit log (`publish_log`/`arsip_log`/`admin_sync_log`)
@@ -19,7 +19,7 @@ G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (
 - **Tutup Buku** — arsipkan periode dan mulai periode baru
 - **Ekspor Laporan** — unduh Excel (.xlsx, data admin lengkap) dan PDF (versi publik) dari halaman Laporan
 - **Auth Gate** — Supabase Auth (email/password) bila env Supabase terisi; fallback passcode `VITE_ADMIN_PASSCODE` (tanpa fallback, fail-closed) untuk mode lokal; sesi JWT `localStorage` / sesi passcode `sessionStorage`, route terproteksi
-- **PWA & SEO-ready** — installable dengan prompt "Versi baru tersedia" (tanpa auto-reload paksa), offline support; chunk halaman Admin dan ekspor Excel/PDF baru di-cache setelah pertama kali dipakai, bukan saat instalasi. Metadata crawler dilayani melalui static HTML dan Vercel Edge Middleware.
+- **PWA & SEO-ready** — installable dengan prompt "Versi baru tersedia" (tanpa auto-reload paksa), offline support; chunk halaman Admin, PNG unduhan QRIS, dan ekspor Excel/PDF baru di-cache setelah pertama kali dipakai, bukan saat instalasi. Metadata crawler dilayani melalui static HTML dan Vercel Edge Middleware.
 - **Pemuatan sesuai rute** — Login Admin, shell Admin, Pencatatan, dan Laporan dimuat saat rute terkait dibuka; pengunjung publik tidak perlu mengunduh halaman Admin.
 
 ## Quick Start

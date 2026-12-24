@@ -119,7 +119,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
     <div className="flex min-h-svh flex-col bg-publik-bg font-body text-publik-ink antialiased">
       {/* Deep Forest Dark Hero */}
       <section className="animate-fade-up w-full bg-publik-dark text-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-12 pt-6 lg:px-8 lg:pb-[4.5rem] lg:pt-6">
+        <div className="mx-auto flex max-w-screen-2xl flex-col gap-8 px-4 pb-12 pt-6 lg:px-8 lg:pb-[4.5rem] lg:pt-6">
           {/* Header */}
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
             <div className="flex items-center gap-4">
@@ -166,8 +166,8 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
           </header>
 
           {/* Hero content */}
-          <div className="grid grid-cols-1 items-end gap-8 pt-2 lg:grid-cols-12 lg:items-stretch">
-            <div className="flex flex-col items-start gap-5 lg:col-span-7 lg:h-full">
+          <div className="grid grid-cols-1 items-end gap-8 pt-2 lg:grid-cols-12 lg:items-center">
+            <div className="flex flex-col items-start gap-5 lg:col-span-7 lg:justify-center">
               <div className="flex flex-col items-start gap-5">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-publik-mint/30 bg-publik-mint/10 px-4 py-1 font-label text-label-sm text-publik-mint-soft">
                   <span className="material-symbols-outlined text-body-md" aria-hidden="true">
@@ -180,7 +180,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                   <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
                     Saldo Operasional Akhir
                   </span>
-                  <h1 className="whitespace-nowrap font-display text-[clamp(1.75rem,10.5vw,2.75rem)] leading-[1.15] tabular-nums tracking-tight text-white sm:text-[clamp(2.75rem,6.4vw,4.25rem)] lg:text-[clamp(4rem,6.5vw,4.5rem)] lg:leading-[1.125]">
+                  <h1 className="whitespace-nowrap font-display text-[clamp(1.75rem,10.5vw,2.75rem)] leading-[1.15] tabular-nums tracking-tight text-white sm:text-[clamp(2.75rem,6.4vw,4.25rem)] lg:text-[clamp(4rem,6vw,5.75rem)] lg:leading-[1.125]">
                     {formatRupiah(kpiN.saldoOperasional)}
                   </h1>
                 </div>
@@ -269,7 +269,7 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                 className="rounded-md border border-white/15 bg-white/5 p-3 sm:p-4"
                 aria-labelledby="qris-heading"
               >
-                <div className="flex items-center gap-3 sm:gap-4">
+                <div className="flex items-center gap-3 sm:gap-5">
                   <a
                     href="/qris-ghifari.png"
                     target="_blank"
@@ -278,24 +278,21 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                     className="shrink-0 rounded-sm bg-white p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     <img
-                      src="/qris-ghifari.png"
+                      src="/qris-ghifari.webp"
                       alt="Kode QRIS Masjid Abu Dzar Al-Ghifari untuk menyalurkan infaq"
                       width="720"
                       height="744"
-                      className="h-auto w-28 sm:w-32"
+                      className="h-auto w-32 sm:w-44 lg:w-32 xl:w-44"
                       loading="lazy"
                       decoding="async"
                     />
                   </a>
-                  <div className="flex min-w-0 flex-col items-start gap-2">
-                    <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
-                      Partisipasi Jamaah
-                    </span>
+                  <div className="flex min-w-0 flex-col items-start gap-3">
                     <h2 id="qris-heading" className="font-headline text-title-md text-white">
                       Infaq via QRIS
                     </h2>
                     <p className="font-body text-body-md text-publik-fog">
-                      Penerima: LDPS Abu Dzar Al-Ghifari
+                      LDPS Abu Dzar Al-Ghifari
                     </p>
                     <a
                       href="/qris-ghifari.png"
@@ -309,9 +306,6 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                     </a>
                   </div>
                 </div>
-                <p className="mt-3 font-body text-label-sm text-publik-fog">
-                  Jika membuka laporan di ponsel yang sama, unduh gambar lalu pindai dari galeri.
-                </p>
               </section>
             </div>
           </div>
