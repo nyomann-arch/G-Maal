@@ -124,10 +124,13 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
             <div className="flex items-center gap-4">
               <img
-                src="/logo-g-maal-utama-white.svg"
-                alt="Logo Al-Ghifari"
-                className="h-16 w-auto object-contain"
+                src="/logo-ghifari-resmi.png"
+                alt="Logo resmi Masjid Abu Dzar Al-Ghifari"
+                width="658"
+                height="256"
+                className="h-auto w-28 shrink-0 object-contain sm:w-36"
                 loading="eager"
+                decoding="async"
               />
               <div className="hidden sm:block">
                 <span className="block font-display text-title-md font-semibold text-white">
@@ -163,22 +166,24 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
           </header>
 
           {/* Hero content */}
-          <div className="grid grid-cols-1 items-end gap-8 pt-2 lg:grid-cols-12">
-            <div className="flex flex-col items-start gap-4 lg:col-span-7">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-publik-mint/30 bg-publik-mint/10 px-4 py-1 font-label text-label-sm text-publik-mint-soft">
-                <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                  verified
+          <div className="grid grid-cols-1 items-end gap-8 pt-2 lg:grid-cols-12 lg:items-stretch">
+            <div className="flex flex-col items-start gap-5 lg:col-span-7 lg:h-full">
+              <div className="flex flex-col items-start gap-5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-publik-mint/30 bg-publik-mint/10 px-4 py-1 font-label text-label-sm text-publik-mint-soft">
+                  <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                    verified
+                  </span>
+                  <span>Terverifikasi Kas Fisik &amp; Mutasi Bank</span>
                 </span>
-                <span>Terverifikasi Kas Fisik &amp; Mutasi Bank</span>
-              </span>
 
-              <div className="flex flex-col gap-1">
-                <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
-                  Saldo Operasional Akhir
-                </span>
-                <h1 className="font-display text-display-lg-mobile tabular-nums tracking-tight text-white lg:text-display-lg">
-                  {formatRupiah(kpiN.saldoOperasional)}
-                </h1>
+                <div className="flex flex-col gap-2">
+                  <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
+                    Saldo Operasional Akhir
+                  </span>
+                  <h1 className="whitespace-nowrap font-display text-[clamp(1.75rem,10.5vw,2.75rem)] leading-[1.15] tabular-nums tracking-tight text-white sm:text-[clamp(2.75rem,6.4vw,4.25rem)] lg:text-[clamp(4rem,6.5vw,4.5rem)] lg:leading-[1.125]">
+                    {formatRupiah(kpiN.saldoOperasional)}
+                  </h1>
+                </div>
               </div>
 
               <p className="max-w-[56ch] font-body text-body-lg text-pretty text-publik-fog">
@@ -187,77 +192,128 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
               </p>
             </div>
 
-            {/* Cashflow ratio bar */}
-            {(totalArus > 0 || kpiN.saldoAwalOperasional !== 0) && (
-              <div className="flex flex-col gap-4 border-publik-mist/15 pt-6 lg:col-span-5 lg:border-l lg:pl-8 lg:pt-0">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
-                    Arus Kas Bulan Berjalan
-                  </span>
+            <div className="flex flex-col gap-6 border-publik-mist/15 pt-6 lg:col-span-5 lg:border-l lg:pl-8 lg:pt-0">
+              {/* Cashflow ratio bar */}
+              {(totalArus > 0 || kpiN.saldoAwalOperasional !== 0) && (
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
+                      Arus Kas Bulan Berjalan
+                    </span>
+                    {totalArus > 0 && (
+                      <span className="font-mono text-mono-sm tabular-nums text-publik-mist-bright">
+                        {fmtPct(porsiMasuk)} / {fmtPct(porsiKeluar)}
+                      </span>
+                    )}
+                  </div>
+
                   {totalArus > 0 && (
-                    <span className="font-mono text-mono-sm tabular-nums text-publik-mist-bright">
-                      {fmtPct(porsiMasuk)} / {fmtPct(porsiKeluar)}
-                    </span>
+                    <svg
+                      viewBox="0 0 400 10"
+                      className="h-2.5 w-full overflow-hidden rounded-full"
+                      role="img"
+                      aria-label={`Rasio Pemasukan ${fmtPct(porsiMasuk)} dan Pengeluaran ${fmtPct(porsiKeluar)}`}
+                    >
+                      <rect x="0" y="0" width={porsiMasuk * 4} height="10" fill="#8A8A8A" />
+                      <rect
+                        x={porsiMasuk * 4 + 4}
+                        y="0"
+                        width={Math.max(0, 400 - porsiMasuk * 4 - 4)}
+                        height="10"
+                        fill="rgba(255, 255, 255, 0.25)"
+                      />
+                    </svg>
                   )}
-                </div>
 
-                {totalArus > 0 && (
-                  <svg
-                    viewBox="0 0 400 10"
-                    className="h-2.5 w-full overflow-hidden rounded-full"
-                    role="img"
-                    aria-label={`Rasio Pemasukan ${fmtPct(porsiMasuk)} dan Pengeluaran ${fmtPct(porsiKeluar)}`}
+                  <div className="flex flex-col gap-2 pt-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-publik-mist/60" />
+                        <span className="font-body text-body-md text-publik-fog">
+                          Saldo Awal
+                        </span>
+                      </div>
+                      <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
+                        {formatRupiah(kpiN.saldoAwalOperasional)}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-publik-mint" />
+                        <span className="font-body text-body-md text-publik-mist-bright">
+                          Pemasukan ({fmtPct(porsiMasuk)})
+                        </span>
+                      </div>
+                      <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
+                        {formatRupiah(kpiN.totalPemasukan)}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white/40" />
+                        <span className="font-body text-body-md text-publik-fog">
+                          Pengeluaran ({fmtPct(porsiKeluar)})
+                        </span>
+                      </div>
+                      <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
+                        {formatRupiah(kpiN.totalPengeluaran)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <section
+                className="rounded-md border border-white/15 bg-white/5 p-3 sm:p-4"
+                aria-labelledby="qris-heading"
+              >
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <a
+                    href="/qris-ghifari.png"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Buka gambar QRIS ukuran penuh di tab baru"
+                    className="shrink-0 rounded-sm bg-white p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
-                    <rect x="0" y="0" width={porsiMasuk * 4} height="10" fill="#8A8A8A" />
-                    <rect
-                      x={porsiMasuk * 4 + 4}
-                      y="0"
-                      width={Math.max(0, 400 - porsiMasuk * 4 - 4)}
-                      height="10"
-                      fill="rgba(255, 255, 255, 0.25)"
+                    <img
+                      src="/qris-ghifari.png"
+                      alt="Kode QRIS Masjid Abu Dzar Al-Ghifari untuk menyalurkan infaq"
+                      width="720"
+                      height="744"
+                      className="h-auto w-28 sm:w-32"
+                      loading="lazy"
+                      decoding="async"
                     />
-                  </svg>
-                )}
-
-                <div className="flex flex-col gap-2 pt-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-publik-mist/60" />
-                      <span className="font-body text-body-md text-publik-fog">
-                        Saldo Awal
-                      </span>
-                    </div>
-                    <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
-                      {formatRupiah(kpiN.saldoAwalOperasional)}
+                  </a>
+                  <div className="flex min-w-0 flex-col items-start gap-2">
+                    <span className="font-label text-label-sm uppercase tracking-wider text-publik-mist">
+                      Partisipasi Jamaah
                     </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-publik-mint" />
-                      <span className="font-body text-body-md text-publik-mist-bright">
-                        Pemasukan ({fmtPct(porsiMasuk)})
+                    <h2 id="qris-heading" className="font-headline text-title-md text-white">
+                      Infaq via QRIS
+                    </h2>
+                    <p className="font-body text-body-md text-publik-fog">
+                      Penerima: LDPS Abu Dzar Al-Ghifari
+                    </p>
+                    <a
+                      href="/qris-ghifari.png"
+                      download="qris-ghifari.png"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-2 font-label text-label-sm text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        download
                       </span>
-                    </div>
-                    <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
-                      {formatRupiah(kpiN.totalPemasukan)}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white/40" />
-                      <span className="font-body text-body-md text-publik-fog">
-                        Pengeluaran ({fmtPct(porsiKeluar)})
-                      </span>
-                    </div>
-                    <span className="font-mono text-mono-md font-semibold tabular-nums text-white">
-                      {formatRupiah(kpiN.totalPengeluaran)}
-                    </span>
+                      Unduh QRIS
+                    </a>
                   </div>
                 </div>
-              </div>
-            )}
+                <p className="mt-3 font-body text-label-sm text-publik-fog">
+                  Jika membuka laporan di ponsel yang sama, unduh gambar lalu pindai dari galeri.
+                </p>
+              </section>
+            </div>
           </div>
         </div>
       </section>

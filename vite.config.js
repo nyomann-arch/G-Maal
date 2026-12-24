@@ -44,6 +44,13 @@ export default defineConfig({
           '**/exportExcel-*.js',
           '**/exportPdf-*.js',
           '**/html2canvas-*.js',
+          '**/AdminLayout-*.js',
+          '**/LoginAdmin-*.js',
+          '**/Pencatatan-*.js',
+          '**/Laporan-*.js',
+          '**/CustomMonthPicker-*.js',
+          '**/validation-*.js',
+          '**/radix-ui-*.js',
         ],
         runtimeCaching: [
           {
@@ -55,6 +62,22 @@ export default defineConfig({
               cacheName: 'gmaal-export-code-cache',
               expiration: {
                 maxEntries: 6,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: {
+                statuses: [200],
+              },
+            },
+          },
+          {
+            // Halaman Admin hanya dipakai setelah login; cache chunk setelah
+            // pertama kali dibuka, bukan saat instalasi PWA.
+            urlPattern: /\/assets\/(?:AdminLayout|LoginAdmin|Pencatatan|Laporan|CustomMonthPicker|validation|radix-ui)-[^/]+\.js$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'gmaal-admin-code-cache',
+              expiration: {
+                maxEntries: 16,
                 maxAgeSeconds: 60 * 60 * 24 * 30,
               },
               cacheableResponse: {
@@ -149,12 +172,6 @@ export default defineConfig({
     // Pre-transform dependencies untuk mempercepat dev
     warmup: {
       clientFiles: ['./src/main.jsx', './src/App.jsx'],
-    },
-  },
-  // Optimasi preview
-  preview: {
-    headers: {
-      'Cache-Control': 'public, max-age=31536000, immutable',
     },
   },
 })

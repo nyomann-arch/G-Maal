@@ -93,11 +93,7 @@ assert.equal(l.rekonsiliasi.status, 'PERLU_CEK');
 
 // Kasus KLIR: paksa selisih <= Rp100
 const data2 = structuredClone(data);
-data2.rekonsiliasi.saldoRekeningBSI = 1290300; // TotalRiil = 713rb+1090rb? hitung: BSI baru 1.290.300rb? 
-// TotalRiil = saldoBSI + offBalFisik + kasKecil = 1290300rb? gunakan rupiah: 1.290.300 + 13.000 + 500.000 = 1.803.300rb
-// Selisih = 1.803.300rb - 1.103.000rb = 700.300rb → masih PERLU_CEK, jadi set saldoBSI agar selisih = 0:
-// butuh TotalRiil = 1.103.000rb → saldoBSI = 1.103.000 - 13.000 - 500.000 = 590.000rb
-data2.rekonsiliasi.saldoRekeningBSI = 590000;
+data2.rekonsiliasi.saldoRekeningBSI = 590000; // Total riil = Rp1.103.000, sama dengan saldo laporan.
 const l2 = computeLaporan(data2);
 assert.equal(l2.rekonsiliasi.selisih, 0);
 assert.equal(l2.rekonsiliasi.status, 'KLIR');

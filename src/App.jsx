@@ -5,15 +5,15 @@ import { DataProvider } from './context/DataContext';
 import { useData } from './context/useData';
 import { buatPaketPublik } from './lib/financeEngine';
 import ProtectedRoute from './components/ProtectedRoute';
-import AdminLayout from './components/AdminLayout';
-import LoginAdmin from './pages/LoginAdmin';
 import Kesimpulan from './pages/Kesimpulan';
 import { decodePaketParam, paketDariDataLokal } from './lib/publicLink';
 import { ambilLaporanTerbit, ambilPaketPeriode } from './lib/supabase';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ToastContainer } from './components/Toast';
 
-// Lazy load admin pages untuk code splitting
+// Lazy load halaman dan shell admin agar halaman publik tidak mengunduhnya.
+const AdminLayout = lazy(() => import('./components/AdminLayout'));
+const LoginAdmin = lazy(() => import('./pages/LoginAdmin'));
 const Pencatatan = lazy(() => import('./pages/Pencatatan'));
 const Laporan = lazy(() => import('./pages/Laporan'));
 
@@ -217,12 +217,29 @@ export default function App() {
             <Routes>
             <Route path="/" element={<Beranda />} />
             <Route path="/p/:periode" element={<PaketPeriode />} />
-            <Route path="/login" element={<LoginAdmin />} />
+            <Route
+              path="/login"
+              element={
+                <Suspense
+                  fallback={
+                    <StatusMessage
+                      judul="Memuat halaman masuk…"
+                      deskripsi="Sedang menyiapkan akses admin."
+                      loading
+                    />
+                  }
+                >
+                  <LoginAdmin />
+                </Suspense>
+              }
+            />
             <Route
               path="/admin"
               element={
                 <ProtectedRoute>
-                  <AdminLayout />
+                  <Suspense fallback={<HalamanLoading />}>
+                    <AdminLayout />
+                  </Suspense>
                 </ProtectedRoute>
               }
             >
