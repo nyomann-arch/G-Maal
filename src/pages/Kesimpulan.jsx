@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatRupiah } from '../lib/financeEngine';
 
@@ -75,6 +76,7 @@ function TabelRincian({ judul, subjudul, items, total, posLabel, warnaBar, total
 // Kesimpulan — halaman publik read-only sesuai desain g_maal_publik.html.
 // Menerima `paket` hasil buatPaketPublik() (sudah tersanitasi).
 export default function Kesimpulan({ paket, previewAdmin = false }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const {
     kpi = {},
     rincian = {},
@@ -142,7 +144,8 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Desktop / Tablet inline actions */}
+            <div className="hidden sm:flex sm:flex-wrap sm:items-center sm:gap-2">
               <span className="rounded-full border border-white/15 bg-white/10 px-4 py-1 font-mono text-mono-sm text-publik-mist-bright">
                 Periode: {labelPeriode || 'Periode berjalan'}
               </span>
@@ -162,6 +165,70 @@ export default function Kesimpulan({ paket, previewAdmin = false }) {
                   Masuk Admin
                 </Link>
               )}
+            </div>
+
+            {/* Mobile hamburger button */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/20 text-white transition duration-200 hover:bg-white/10 active:scale-90 sm:hidden print:hidden"
+            >
+              <span
+                className={`material-symbols-outlined text-[22px] transition-transform duration-200 ease-out ${
+                  menuOpen ? 'rotate-90' : 'rotate-0'
+                }`}
+                aria-hidden="true"
+              >
+                {menuOpen ? 'close' : 'menu'}
+              </span>
+            </button>
+
+            {/* Mobile dropdown menu (smooth slide-down + fade) */}
+            <div
+              className={`grid w-full transition-all duration-300 ease-out sm:hidden print:hidden ${
+                menuOpen
+                  ? 'grid-rows-[1fr] opacity-100'
+                  : 'pointer-events-none grid-rows-[0fr] opacity-0'
+              }`}
+              aria-hidden={!menuOpen}
+            >
+              <div className="overflow-hidden">
+                <div className="flex flex-col gap-2 border-t border-white/10 pt-4">
+                  <span
+                    className={`inline-flex w-fit items-center rounded-full border border-white/15 bg-white/10 px-4 py-1.5 font-mono text-mono-sm text-publik-mist-bright transition-all duration-300 ease-out ${
+                      menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+                    }`}
+                  >
+                    Periode: {labelPeriode || 'Periode berjalan'}
+                  </span>
+                  {previewAdmin && (
+                    <span
+                      className={`inline-flex w-fit items-center rounded-full border border-publik-mint/40 bg-publik-mint/15 px-4 py-1.5 font-label text-label-sm text-publik-mint-soft transition-all delay-75 duration-300 ease-out ${
+                        menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+                      }`}
+                    >
+                      Mode Pratinjau Admin
+                    </span>
+                  )}
+                  {!previewAdmin && (
+                    <Link
+                      to="/login"
+                      tabIndex={menuOpen ? 0 : -1}
+                      onClick={() => setMenuOpen(false)}
+                      className={`inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 px-4 py-1.5 font-label text-label-sm text-publik-mist-bright transition-all delay-75 duration-300 ease-out hover:bg-white/10 active:scale-95 ${
+                        menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                        admin_panel_settings
+                      </span>
+                      Masuk Admin
+                    </Link>
+                  )}
+                </div>
+              </div>
             </div>
           </header>
 

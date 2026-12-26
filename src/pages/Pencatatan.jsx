@@ -15,6 +15,7 @@ import DaftarTransaksi from '../components/DaftarTransaksi';
 import PasteMassalModal from '../components/PasteMassalModal';
 import SaldoAwalModal from '../components/SaldoAwalModal';
 import CustomMonthPicker from '../components/CustomMonthPicker';
+import CustomDatePicker from '../components/CustomDatePicker';
 import { showToast } from '../lib/toast';
 
 // RingkasKolom — rincian subtotal per kategori untuk satu arah (masuk/keluar),
@@ -182,13 +183,7 @@ export default function Pencatatan() {
                   {formatTanggalPendek(tanggalFilter) || 'Pilih tanggal'} · {saldoHarian.jumlah} transaksi
                 </p>
               </div>
-              <input
-                type="date"
-                value={tanggalFilter}
-                onChange={(e) => setTanggalFilter(e.target.value)}
-                aria-label="Pilih tanggal saldo harian"
-                className="rounded border border-outline-variant bg-surface-container-low px-3 py-1.5 font-mono text-mono-sm text-on-surface outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary"
-              />
+              <CustomDatePicker value={tanggalFilter} onChange={setTanggalFilter} />
             </div>
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
