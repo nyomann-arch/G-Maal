@@ -4,23 +4,24 @@ import {
   cariKategori,
   formatNominalInput,
   formatRupiah,
-  formatTanggalPendek,
   fromCents,
   parseRupiahInput,
+  tanggalHariIni,
   toCents,
 } from '../lib/financeEngine';
+import CustomDatePicker from './CustomDatePicker';
 
 const inputClass =
   'w-full rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-body text-body-md text-on-surface outline-none transition-colors duration-100 focus:border-primary focus:ring-1 focus:ring-primary';
 
-// EditTransaksiModal — modal edit cepat transaksi tanpa menghapus & tanpa
-// mengubah tanggal awal input. Dirender via portal agar backdrop full screen.
+// EditTransaksiModal — modal edit cepat transaksi tanpa menghapus transaksi.
 export default function EditTransaksiModal({ tx, onClose, onSave }) {
   const meta = cariKategori(tx.tipe, tx.kategori);
   const [nominal, setNominal] = useState(() => {
     const cents = toCents(tx.nominal) ?? 0;
     return cents > 0 ? formatRupiah(cents).replace(/^(-?)Rp/, '$1') : '';
   });
+  const [tanggal, setTanggal] = useState(tx.tanggal ?? tanggalHariIni());
   const [keterangan, setKeterangan] = useState(tx.keterangan ?? '');
   const [nama, setNama] = useState(tx.nama ?? '');
   const [error, setError] = useState('');
@@ -50,13 +51,13 @@ export default function EditTransaksiModal({ tx, onClose, onSave }) {
     }
     onSave(tx.id, {
       nominal: fromCents(cents),
+      tanggal,
       keterangan: keterangan.trim(),
       nama: nama.trim(),
     });
     onClose();
   }
 
-  const tanggalTampil = formatTanggalPendek(tx.tanggal);
   const masuk = tx.tipe === 'masuk';
 
   return createPortal(
@@ -68,7 +69,7 @@ export default function EditTransaksiModal({ tx, onClose, onSave }) {
       onClick={onClose}
     >
       <div
-        className="animate-pop flex w-full max-w-md flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-xl"
+        className="animate-pop flex max-h-[90svh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-outline-variant px-6 py-4">
@@ -88,14 +89,6 @@ export default function EditTransaksiModal({ tx, onClose, onSave }) {
               </span>
               <span className="font-medium text-on-surface">{meta?.nama ?? tx.kategori}</span>
             </div>
-            {tanggalTampil && (
-              <p className="mt-1 flex items-center gap-1 text-label-sm text-on-surface-variant">
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                  calendar_today
-                </span>
-                Tanggal input asli: {tanggalTampil} (tetap dipertahankan)
-              </p>
-            )}
           </div>
           <button
             type="button"
@@ -109,7 +102,17 @@ export default function EditTransaksiModal({ tx, onClose, onSave }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 px-6 py-5">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4 overflow-y-auto px-6 py-5">
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-label-lg text-on-surface">Tanggal Transaksi</span>
+            <CustomDatePicker
+              value={tanggal}
+              onChange={setTanggal}
+              ariaLabel="Pilih tanggal transaksi"
+              className="w-full justify-between"
+            />
+          </label>
+
           <label className="flex flex-col gap-1">
             <span className="font-label text-label-lg text-on-surface">Nominal (Rupiah)</span>
             <div className="relative flex items-center">

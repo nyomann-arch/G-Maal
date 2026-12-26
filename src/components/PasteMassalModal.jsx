@@ -1,12 +1,19 @@
 import { useCallback, useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { parseRupiahInput, fromCents, buatTransaksi } from '../lib/financeEngine';
+import {
+  parseRupiahInput,
+  fromCents,
+  buatTransaksi,
+  tanggalHariIni,
+} from '../lib/financeEngine';
+import CustomDatePicker from './CustomDatePicker';
 import { showToast } from '../lib/toast';
 
 // PasteMassalModal — drawer untuk menempelkan banyak nominal Infaq Umum sekaligus.
 // Membersihkan 'Rp', titik ribuan, dan baris kosong; baris tak valid dilewati.
 export default function PasteMassalModal({ open, onClose, onAddMassal }) {
   const [teks, setTeks] = useState('');
+  const [tanggal, setTanggal] = useState(() => tanggalHariIni());
 
   // Lock body scroll saat modal terbuka
   useEffect(() => {
@@ -60,6 +67,7 @@ export default function PasteMassalModal({ open, onClose, onAddMassal }) {
         tipe: 'masuk',
         kategori: 'infaq_umum',
         nominal: fromCents(cents),
+        tanggal,
       }));
       onAddMassal(items);
       setTeks('');
@@ -110,6 +118,18 @@ export default function PasteMassalModal({ open, onClose, onAddMassal }) {
         </header>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
+          <label className="mb-4 flex flex-col gap-1">
+            <span className="font-label text-label-lg text-on-surface">Tanggal Transaksi</span>
+            <CustomDatePicker
+              value={tanggal}
+              onChange={setTanggal}
+              ariaLabel="Pilih tanggal untuk semua transaksi"
+              className="w-full justify-between"
+            />
+            <span className="text-label-sm text-on-surface-variant">
+              Berlaku untuk semua nominal di bawah.
+            </span>
+          </label>
           <textarea
             value={teks}
             onChange={(e) => setTeks(e.target.value)}

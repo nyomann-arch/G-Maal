@@ -8,6 +8,9 @@ import {
   computeLaporan,
   formatRupiah,
   formatRupiahTanda,
+  formatTanggalPendek,
+  hitungSaldoHarian,
+  tanggalHariIni,
   toCents,
 } from '../lib/financeEngine';
 import { arsipkanPeriode, pesanErrorSupabase, supabaseTerkonfigurasi } from '../lib/supabase';
@@ -16,6 +19,7 @@ import PanelCheckBalance from '../components/PanelCheckBalance';
 import LinkPublikModal from '../components/LinkPublikModal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import CustomMonthPicker from '../components/CustomMonthPicker';
+import CustomDatePicker from '../components/CustomDatePicker';
 import { showToast } from '../lib/toast';
 
 const AMANAH_ROWS = [
@@ -196,6 +200,58 @@ function KartuAmanah({ amanah, saldoAwal, mutasi, saldoTotalLaporan, labelPeriod
   );
 }
 
+function RingkasanSaldoHarian({ transaksi }) {
+  const [tanggal, setTanggal] = useState(() => tanggalHariIni());
+  const ringkasan = useMemo(
+    () => hitungSaldoHarian(transaksi, tanggal),
+    [transaksi, tanggal],
+  );
+  const items = [
+    { label: 'Pemasukan', nilai: ringkasan.masuk, tone: 'text-ghifari-green' },
+    { label: 'Pengeluaran', nilai: ringkasan.keluar, tone: 'text-secondary' },
+    {
+      label: 'Selisih Harian',
+      nilai: ringkasan.selisih,
+      tone: ringkasan.selisih >= 0 ? 'text-ghifari-green' : 'text-secondary',
+      tanda: true,
+    },
+  ];
+
+  return (
+    <section
+      className="animate-fade-up mb-8 rounded-md border border-outline-variant bg-surface-container-lowest p-4 sm:p-5"
+      aria-labelledby="saldo-harian-title"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-3">
+        <div>
+          <h2 id="saldo-harian-title" className="font-headline text-title-md text-on-surface">
+            Saldo Harian
+          </h2>
+          <p className="font-body text-label-sm text-on-surface-variant">
+            {formatTanggalPendek(tanggal)} · {ringkasan.jumlah} transaksi
+          </p>
+        </div>
+        <CustomDatePicker
+          value={tanggal}
+          onChange={setTanggal}
+          ariaLabel="Pilih tanggal ringkasan saldo harian"
+        />
+      </div>
+
+      <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {items.map(({ label, nilai, tone, tanda }) => (
+          <div key={label} className="rounded bg-surface-container-low px-3.5 py-2.5">
+            <dt className="font-label text-label-sm text-on-surface-variant">{label}</dt>
+            <dd className={`mt-0.5 font-mono text-mono-md font-semibold tabular-nums ${tone}`}>
+              {tanda ? formatRupiahTanda(nilai) : formatRupiah(nilai)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export default function Laporan() {
   const { data, setPeriode, updateRekonsiliasi, tutupBuku } = useData();
   const navigate = useNavigate();
@@ -370,6 +426,8 @@ export default function Laporan() {
           </span>
         </div>
       </section>
+
+      <RingkasanSaldoHarian transaksi={data.transaksi} />
 
       {/* Workbench asimetris 7:5 */}
       <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">

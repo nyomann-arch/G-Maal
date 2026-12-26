@@ -5,8 +5,10 @@ import {
   formatNominalInput,
   parseRupiahInput,
   buatTransaksi,
+  tanggalHariIni,
 } from '../lib/financeEngine';
 import CustomSelect from './CustomSelect';
+import CustomDatePicker from './CustomDatePicker';
 import { showToast } from '../lib/toast';
 import { transaksiSchema } from '../lib/validation';
 
@@ -30,6 +32,7 @@ export default memo(function TransaksiForm({ onAdd, onPasteMassal }) {
   const [tipe, setTipe] = useState('masuk');
   const [kategori, setKategori] = useState('');
   const [nominal, setNominal] = useState('');
+  const [tanggal, setTanggal] = useState(() => tanggalHariIni());
   const [keterangan, setKeterangan] = useState('');
   const [nama, setNama] = useState('');
   const [error, setError] = useState('');
@@ -79,6 +82,7 @@ export default memo(function TransaksiForm({ onAdd, onPasteMassal }) {
         tipe,
         kategori,
         nominal: nominal.toString(),
+        tanggal,
         keterangan,
         nama,
       });
@@ -94,6 +98,7 @@ export default memo(function TransaksiForm({ onAdd, onPasteMassal }) {
         tipe,
         kategori,
         nominal: cents / 100,
+        tanggal,
         keterangan,
         nama,
       });
@@ -163,6 +168,16 @@ export default memo(function TransaksiForm({ onAdd, onPasteMassal }) {
             onChange={gantiKategori}
             options={selectOptions}
             placeholder="— Pilih kategori —"
+          />
+        </div>
+
+        <div className={labelClass}>
+          <span className={labelTextClass}>Tanggal Transaksi</span>
+          <CustomDatePicker
+            value={tanggal}
+            onChange={setTanggal}
+            ariaLabel="Pilih tanggal transaksi"
+            className="w-full justify-between"
           />
         </div>
 

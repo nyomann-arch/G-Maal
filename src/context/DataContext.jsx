@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createInitialData, terapkanTutupBuku, cariKategori } from '../lib/financeEngine';
+import {
+  createInitialData,
+  terapkanTutupBuku,
+  cariKategori,
+  tanggalValid,
+} from '../lib/financeEngine';
 import { labelDariPeriode } from '../lib/periode';
 import { muatData, muatSnapshotPeriode, simpanData, simpanSnapshotPeriode } from '../lib/storage';
 import { useAuth } from './useAuth';
@@ -101,7 +106,7 @@ function normalisasiData(tersimpan) {
       };
       if (typeof tx.keterangan === 'string') item.keterangan = tx.keterangan;
       if (typeof tx.nama === 'string') item.nama = tx.nama;
-      if (typeof tx.tanggal === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(tx.tanggal)) {
+      if (tanggalValid(tx.tanggal)) {
         item.tanggal = tx.tanggal;
       }
       return item;
@@ -366,14 +371,19 @@ export function DataProvider({ children }) {
     }));
   }, []);
 
-  // Edit transaksi di tempat: mempertahankan `id` dan `tanggal` asli input.
+  // Edit transaksi di tempat: mempertahankan `id` dan menerapkan tanggal baru.
   const editTransaksi = useCallback((id, patch) => {
+    if (patch.tanggal !== undefined && !tanggalValid(patch.tanggal)) {
+      showToast.error('Tanggal transaksi tidak valid.');
+      return;
+    }
     setData((prev) => ({
       ...prev,
       transaksi: prev.transaksi.map((t) => {
         if (t.id !== id) return t;
         const next = { ...t };
         if (patch.nominal !== undefined) next.nominal = Math.max(0, numAtau(patch.nominal, t.nominal));
+        if (patch.tanggal !== undefined) next.tanggal = patch.tanggal;
         if (typeof patch.keterangan === 'string') next.keterangan = patch.keterangan.trim();
         if (typeof patch.nama === 'string') next.nama = patch.nama.trim();
         return next;

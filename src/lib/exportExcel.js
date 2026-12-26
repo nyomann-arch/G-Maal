@@ -189,8 +189,7 @@ async function buatSheetRincian(wb, judul, items) {
 async function buatSheetTransaksi(wb, transaksi) {
   const sheet = wb.addWorksheet('Transaksi');
   
-  // Header — transaksi tidak menyimpan tanggal, jadi kolom Tanggal dihilangkan
-  const headers = ['ID', 'Tipe', 'Kategori', 'Nominal (Rp)', 'Keterangan', 'Nama'];
+  const headers = ['ID', 'Tanggal', 'Tipe', 'Kategori', 'Nominal (Rp)', 'Keterangan', 'Nama'];
   const headerRow = sheet.getRow(1);
   headerRow.values = headers;
   headerRow.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
@@ -204,6 +203,7 @@ async function buatSheetTransaksi(wb, transaksi) {
     const row = sheet.getRow(index + 2);
     row.values = [
       t.id,
+      t.tanggal ?? '-',
       t.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran',
       meta?.nama ?? t.kategori,
       formatRupiah(toCents(t.nominal) ?? 0),
@@ -213,18 +213,19 @@ async function buatSheetTransaksi(wb, transaksi) {
     row.font = { name: 'Calibri', size: 11 };
     row.alignment = { vertical: 'middle' };
     
-    // Right align nominal (kolom ke-4)
-    row.getCell(4).alignment = { horizontal: 'right' };
-    row.getCell(4).font = { name: 'Calibri', size: 11, color: { argb: `FF${WARNA_HITAM_TUA}` } };
+    // Right align nominal (kolom ke-5)
+    row.getCell(5).alignment = { horizontal: 'right' };
+    row.getCell(5).font = { name: 'Calibri', size: 11, color: { argb: `FF${WARNA_HITAM_TUA}` } };
   });
 
   // Column widths
   sheet.getColumn(1).width = 20;
-  sheet.getColumn(2).width = 12;
-  sheet.getColumn(3).width = 25;
-  sheet.getColumn(4).width = 20;
-  sheet.getColumn(5).width = 30;
-  sheet.getColumn(6).width = 20;
+  sheet.getColumn(2).width = 15;
+  sheet.getColumn(3).width = 12;
+  sheet.getColumn(4).width = 25;
+  sheet.getColumn(5).width = 20;
+  sheet.getColumn(6).width = 30;
+  sheet.getColumn(7).width = 20;
 
   // Borders
   sheet.eachRow((row) => {

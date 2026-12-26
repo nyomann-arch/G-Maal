@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   toCents, fromCents, formatRupiah, parseRupiahInput, formatNominalInput,
-  formatTanggalPendek, tanggalHariIni,
+  formatTanggalPendek, tanggalHariIni, tanggalValid, hitungSaldoHarian,
   KATEGORI, createInitialData, buatTransaksi, computeLaporan, buatPaketPublik,
   terapkanTutupBuku,
 } from './src/lib/financeEngine.js';
@@ -30,6 +30,15 @@ assert.equal(formatNominalInput('-5000000'), '5.000.000');
 assert.equal(formatNominalInput(''), '');
 assert.equal(formatTanggalPendek('2026-12-26'), '26 Des 2026');
 assert.match(tanggalHariIni(), /^\d{4}-\d{2}-\d{2}$/);
+assert.equal(tanggalValid('2024-02-29'), true);
+assert.equal(tanggalValid('2025-02-29'), false);
+assert.equal(tanggalValid('2000-02-29'), true);
+assert.equal(tanggalValid('1900-02-29'), false);
+assert.equal(tanggalValid('2026-13-01'), false);
+assert.throws(
+  () => buatTransaksi({ tipe: 'masuk', kategori: 'infaq_umum', nominal: 1000, tanggal: '2025-02-29' }),
+  /Tanggal transaksi tidak valid/,
+);
 assert.equal(toCents(Number.MAX_VALUE), null);
 
 // --- Kategori: 12 masuk + 12 keluar ---
@@ -136,6 +145,19 @@ const d4 = createInitialData();
 d4.transaksi.push(buatTransaksi({ tipe: 'masuk', kategori: 'infaq_umum', nominal: 0.1 }));
 d4.transaksi.push(buatTransaksi({ tipe: 'masuk', kategori: 'infaq_umum', nominal: 0.2 }));
 assert.equal(computeLaporan(d4).onBalanceSheet.totalPemasukan, 30); // 10 + 20 sen, bukan 0.30000000000000004
+
+// --- Ringkasan saldo harian memakai tanggal transaksi terpilih ---
+const transaksiHarian = [
+  buatTransaksi({ tipe: 'masuk', kategori: 'infaq_umum', nominal: 1000.25, tanggal: '2026-12-24' }),
+  buatTransaksi({ tipe: 'keluar', kategori: 'utilitas', nominal: 250.50, tanggal: '2026-12-24' }),
+  buatTransaksi({ tipe: 'masuk', kategori: 'infaq_umum', nominal: 500, tanggal: '2026-12-25' }),
+];
+assert.deepEqual(hitungSaldoHarian(transaksiHarian, '2026-12-24'), {
+  masuk: 100025,
+  keluar: 25050,
+  selisih: 74975,
+  jumlah: 2,
+});
 
 // --- Tutup Buku ---
 const sesudah = terapkanTutupBuku(data);

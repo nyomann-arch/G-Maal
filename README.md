@@ -8,8 +8,8 @@ G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (
 
 ## Fitur Utama
 
-- **Pencatatan Harian** — satu pintu untuk semua transaksi (Operasional & Dana Amanah), auto-format titik ribuan saat mengetik, tanggal input otomatis, kartu **Saldo Harian**, edit transaksi (ketuk 2× baris / ikon edit tanpa mengubah tanggal awal), dan internal scroll tabel (~7 baris)
-- **Laporan & Rekonsiliasi** — perhitungan otomatis neraca, dana amanah, dan Check & Balance
+- **Pencatatan Harian** — satu pintu untuk semua transaksi (Operasional & Dana Amanah), pemilih tanggal untuk input biasa dan *Paste Massal*, tanggal transaksi dapat diubah saat edit, auto-format titik ribuan, dan internal scroll tabel (~7 baris)
+- **Laporan & Rekonsiliasi** — ringkasan **Saldo Harian** dengan pemilih tanggal, perhitungan otomatis neraca, dana amanah, dan Check & Balance
 - **Kesimpulan Publik** — halaman read-only untuk jamaah/donatur; hero lebar dengan saldo operasional monumental di kiri dan Arus Kas serta kartu QRIS ringkas di kanan pada desktop (tersusun responsif di ponsel); QRIS WebP lossless untuk tampilan dan PNG asli untuk dibuka/diunduh; homepage menampilkan laporan terbit terbaru (Supabase) atau Link Publik terkompresi (`?p=...`) sebagai fallback
 - **Publikasi Laporan (Supabase, opsional)** — tombol "Publikasikan" mengirim paket publik tersanitasi ke RPC `publish_laporan`; nonaktif otomatis bila env Supabase kosong
 - **Arsip Periode (Supabase, opsional)** — Tutup Buku mengarsip snapshot ke `riwayat_laporan` via RPC `arsipkan_periode`; tiap periode punya link publik stabil `/p/<periode>` (mis. `/p/2026-06`)
@@ -17,7 +17,7 @@ G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (
 - **Data Admin di Cloud + Supabase Auth (Fase 4–5)** — login admin via Supabase Auth (email/password), seluruh data kerja tersinkron remote-first per periode (`admin_data_periode` & pointer `admin_data`) dengan optimistic concurrency + cache offline `localStorage` (`gmaal:periodes:v1`); indikator status sinkronisasi di sidebar (desktop) / navbar hamburger (mobile)
 - **Paste Massal & Atur Saldo Awal** — input ratusan nominal sekaligus dalam satu kali tempel; Saldo Awal ditampilkan terpisah dan tidak dihitung sebagai Pemasukan
 - **Tutup Buku** — arsipkan periode dan mulai periode baru
-- **Ekspor Laporan** — unduh Excel (.xlsx, data admin lengkap) dan PDF (versi publik) dari halaman Laporan
+- **Ekspor Laporan** — unduh Excel (.xlsx, data admin lengkap termasuk tanggal transaksi) dan PDF (versi publik) dari halaman Laporan
 - **Auth Gate** — Supabase Auth (email/password) bila env Supabase terisi; fallback passcode `VITE_ADMIN_PASSCODE` (tanpa fallback, fail-closed) untuk mode lokal; sesi JWT `localStorage` / sesi passcode `sessionStorage`, route terproteksi
 - **PWA & SEO-ready** — installable dengan prompt "Versi baru tersedia" (tanpa auto-reload paksa), offline support; chunk halaman Admin, PNG unduhan QRIS, dan ekspor Excel/PDF baru di-cache setelah pertama kali dipakai, bukan saat instalasi. Metadata crawler dilayani melalui static HTML dan Vercel Edge Middleware.
 - **Pemuatan sesuai rute** — Login Admin, shell Admin, Pencatatan, dan Laporan dimuat saat rute terkait dibuka; pengunjung publik tidak perlu mengunduh halaman Admin.

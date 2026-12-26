@@ -55,7 +55,7 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus, onEdit }) {
             Daftar Transaksi Terbaru
           </h2>
           <p className="font-body text-body-md text-on-surface-variant">
-            Ketuk 2× baris atau ikon edit untuk mengubah transaksi tanpa mengubah tanggal.
+            Ketuk 2× baris atau ikon edit untuk mengubah transaksi, termasuk tanggalnya.
           </p>
         </div>
         <span

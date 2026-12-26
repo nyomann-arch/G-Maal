@@ -24,7 +24,12 @@ function parseIsoDate(value) {
 
 // CustomDatePicker — pemilih tanggal harian berbasis Radix Popover,
 // selaras dengan desain CustomMonthPicker & sistem desain G-Maal.
-export default function CustomDatePicker({ value, onChange, className = '' }) {
+export default function CustomDatePicker({
+  value,
+  onChange,
+  className = '',
+  ariaLabel = 'Pilih tanggal',
+}) {
   const [open, setOpen] = useState(false);
   const parsed = parseIsoDate(value);
   const today = useMemo(() => parseIsoDate(tanggalHariIni()), []);
@@ -105,7 +110,7 @@ export default function CustomDatePicker({ value, onChange, className = '' }) {
         <button
           type="button"
           className={`group inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-low px-4 py-1.5 font-label text-label-lg text-on-surface outline-none transition duration-150 hover:bg-surface-container-high active:scale-95 ${className}`}
-          aria-label="Pilih tanggal saldo harian"
+          aria-label={ariaLabel}
         >
           <span className="material-symbols-outlined text-[18px] text-ghifari-green" aria-hidden="true">
             calendar_today

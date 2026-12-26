@@ -1,10 +1,11 @@
 import { z } from 'zod';
-import { parseRupiahInput } from './financeEngine';
+import { parseRupiahInput, tanggalValid } from './financeEngine';
 
 // Schema validation untuk transaksi
 export const transaksiSchema = z.object({
   tipe: z.enum(['masuk', 'keluar']),
   kategori: z.string().min(1, 'Kategori wajib dipilih'),
+  tanggal: z.string().refine(tanggalValid, 'Tanggal transaksi tidak valid'),
   nominal: z.string()
     .min(1, 'Nominal wajib diisi')
     .refine(

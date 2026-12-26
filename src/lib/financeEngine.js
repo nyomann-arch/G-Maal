@@ -127,6 +127,36 @@ export function tanggalHariIni() {
   return `${y}-${m}-${d}`;
 }
 
+const HARI_PER_BULAN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+export function tanggalValid(tanggal) {
+  const m = typeof tanggal === 'string'
+    ? tanggal.match(/^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)
+    : null;
+  if (!m) return false;
+  const tahun = Number(m[1]);
+  const bulan = Number(m[2]);
+  const hari = Number(m[3]);
+  const kabisat = tahun % 4 === 0 && (tahun % 100 !== 0 || tahun % 400 === 0);
+  const batasHari = bulan === 2 && kabisat ? 29 : HARI_PER_BULAN[bulan - 1];
+  return hari <= batasHari;
+}
+
+export function hitungSaldoHarian(transaksi, tanggal) {
+  let masuk = 0;
+  let keluar = 0;
+  let jumlah = 0;
+  for (const tx of Array.isArray(transaksi) ? transaksi : []) {
+    if (tx?.tanggal !== tanggal) continue;
+    const cents = toCents(tx.nominal) ?? 0;
+    if (cents === 0) continue;
+    jumlah += 1;
+    if (tx.tipe === 'masuk') masuk += cents;
+    else if (tx.tipe === 'keluar') keluar += cents;
+  }
+  return { masuk, keluar, selisih: masuk - keluar, jumlah };
+}
+
 const BULAN_SINGKAT = [
   'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
   'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
@@ -196,10 +226,11 @@ export function buatTransaksi({ tipe, kategori, nominal, keterangan = '', nama =
   if (meta.butuhNama && !String(nama).trim()) {
     throw new Error(`Nama penerima wajib untuk ${meta.nama}`);
   }
+  if (tanggal !== undefined && !tanggalValid(tanggal)) {
+    throw new Error('Tanggal transaksi tidak valid');
+  }
   txCounter += 1;
-  const tgl = typeof tanggal === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(tanggal)
-    ? tanggal
-    : tanggalHariIni();
+  const tgl = tanggal ?? tanggalHariIni();
   return {
     id: `tx_${Date.now().toString(36)}_${txCounter}`,
     tipe,
