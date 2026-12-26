@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
-  toCents, fromCents, formatRupiah, parseRupiahInput,
+  toCents, fromCents, formatRupiah, parseRupiahInput, formatNominalInput,
+  formatTanggalPendek, tanggalHariIni,
   KATEGORI, createInitialData, buatTransaksi, computeLaporan, buatPaketPublik,
   terapkanTutupBuku,
 } from './src/lib/financeEngine.js';
@@ -22,6 +23,13 @@ assert.equal(parseRupiahInput('90071992547410'), null);
 assert.equal(parseRupiahInput(''), null);
 assert.equal(parseRupiahInput('-100'), null);
 assert.equal(parseRupiahInput('abc'), null);
+assert.equal(formatNominalInput('1000000'), '1.000.000');
+assert.equal(formatNominalInput('12345,50'), '12.345,50');
+assert.equal(formatNominalInput('-5000000', { allowNegative: true }), '-5.000.000');
+assert.equal(formatNominalInput('-5000000'), '5.000.000');
+assert.equal(formatNominalInput(''), '');
+assert.equal(formatTanggalPendek('2026-12-26'), '26 Des 2026');
+assert.match(tanggalHariIni(), /^\d{4}-\d{2}-\d{2}$/);
 assert.equal(toCents(Number.MAX_VALUE), null);
 
 // --- Kategori: 12 masuk + 12 keluar ---
@@ -111,7 +119,7 @@ assert.equal(l3.offBalanceSheet.itikaf, -100000);
 // --- Sanitizer paket publik ---
 const p = buatPaketPublik(data);
 const json = JSON.stringify(p);
-for (const forbidden of ['transaksi', 'kasKecilFisik', 'saldoRekeningBSI', 'catatanMutasi', 'selisih', 'totalRiilLDPS', 'keterangan', 'penerima']) {
+for (const forbidden of ['transaksi', 'kasKecilFisik', 'saldoRekeningBSI', 'catatanMutasi', 'selisih', 'totalRiilLDPS', 'keterangan', 'penerima', 'tanggal']) {
   assert.ok(!json.includes(`"${forbidden}"`), `kebocoran field: ${forbidden}`);
 }
 assert.ok(!json.includes('Budi'), 'kebocoran nama penerima');

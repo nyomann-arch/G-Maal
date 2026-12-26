@@ -8,7 +8,7 @@ G-Maal adalah Single-Page Application statis yang berjalan penuh di sisi klien (
 
 ## Fitur Utama
 
-- **Pencatatan Harian** — satu pintu untuk semua transaksi (Operasional & Dana Amanah)
+- **Pencatatan Harian** — satu pintu untuk semua transaksi (Operasional & Dana Amanah), auto-format titik ribuan saat mengetik, tanggal input otomatis, kartu **Saldo Harian**, edit transaksi (ketuk 2× baris / ikon edit tanpa mengubah tanggal awal), dan internal scroll tabel (~7 baris)
 - **Laporan & Rekonsiliasi** — perhitungan otomatis neraca, dana amanah, dan Check & Balance
 - **Kesimpulan Publik** — halaman read-only untuk jamaah/donatur; hero lebar dengan saldo operasional monumental di kiri dan Arus Kas serta kartu QRIS ringkas di kanan pada desktop (tersusun responsif di ponsel); QRIS WebP lossless untuk tampilan dan PNG asli untuk dibuka/diunduh; homepage menampilkan laporan terbit terbaru (Supabase) atau Link Publik terkompresi (`?p=...`) sebagai fallback
 - **Publikasi Laporan (Supabase, opsional)** — tombol "Publikasikan" mengirim paket publik tersanitasi ke RPC `publish_laporan`; nonaktif otomatis bila env Supabase kosong

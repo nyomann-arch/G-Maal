@@ -92,6 +92,54 @@ export function formatRupiahTanda(cents) {
   return formatRupiah(cents);
 }
 
+// Format input nominal secara langsung saat user mengetik:
+// "1000000" → "1.000.000", "12345,5" → "12.345,5", "-5000000" → "-5.000.000".
+export function formatNominalInput(input, { allowNegative = false } = {}) {
+  if (input === null || input === undefined) return '';
+  let str = String(input).replace(/rp/gi, '').replace(/\s/g, '');
+  if (str === '') return '';
+
+  const neg = allowNegative && str.startsWith('-');
+  str = str.replace(/-/g, '');
+
+  const hasComma = str.includes(',');
+  let intPart = str;
+  let decPart = '';
+  if (hasComma) {
+    const idx = str.indexOf(',');
+    intPart = str.slice(0, idx);
+    decPart = str.slice(idx + 1).replace(/\D/g, '').slice(0, 2);
+  }
+
+  intPart = intPart.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+  if (!formattedInt && !hasComma) return neg ? '-' : '';
+  return `${neg ? '-' : ''}${formattedInt || '0'}${hasComma ? `,${decPart}` : ''}`;
+}
+
+// Tanggal lokal hari ini dalam format 'YYYY-MM-DD' (aman dari geser timezone UTC).
+export function tanggalHariIni() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+const BULAN_SINGKAT = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
+
+// Format 'YYYY-MM-DD' → '26 Des 2026'.
+export function formatTanggalPendek(tanggal) {
+  const m = typeof tanggal === 'string' ? tanggal.match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
+  if (!m) return '';
+  const bulan = BULAN_SINGKAT[Number(m[2]) - 1];
+  return bulan ? `${Number(m[3])} ${bulan} ${m[1]}` : '';
+}
+
 // Parser input manual format Indonesia: "Rp1.234.567,89", "1.500", "5000".
 // Mengembalikan integer sen, atau null bila kosong/tidak valid/negatif.
 export function parseRupiahInput(input) {
@@ -137,7 +185,7 @@ export function createInitialData() {
 }
 
 let txCounter = 0;
-export function buatTransaksi({ tipe, kategori, nominal, keterangan = '', nama = '' }) {
+export function buatTransaksi({ tipe, kategori, nominal, keterangan = '', nama = '', tanggal }) {
   const meta = cariKategori(tipe, kategori);
   if (!meta) throw new Error(`Kategori tidak dikenal: ${tipe}/${kategori}`);
   const cents = toCents(nominal);
@@ -149,6 +197,9 @@ export function buatTransaksi({ tipe, kategori, nominal, keterangan = '', nama =
     throw new Error(`Nama penerima wajib untuk ${meta.nama}`);
   }
   txCounter += 1;
+  const tgl = typeof tanggal === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(tanggal)
+    ? tanggal
+    : tanggalHariIni();
   return {
     id: `tx_${Date.now().toString(36)}_${txCounter}`,
     tipe,
@@ -157,6 +208,7 @@ export function buatTransaksi({ tipe, kategori, nominal, keterangan = '', nama =
     nominal: fromCents(cents),
     keterangan: String(keterangan).trim(),
     nama: String(nama).trim(),
+    tanggal: tgl,
   };
 }
 

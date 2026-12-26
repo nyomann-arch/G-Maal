@@ -101,6 +101,9 @@ function normalisasiData(tersimpan) {
       };
       if (typeof tx.keterangan === 'string') item.keterangan = tx.keterangan;
       if (typeof tx.nama === 'string') item.nama = tx.nama;
+      if (typeof tx.tanggal === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(tx.tanggal)) {
+        item.tanggal = tx.tanggal;
+      }
       return item;
     })
     .filter(Boolean);
@@ -363,6 +366,21 @@ export function DataProvider({ children }) {
     }));
   }, []);
 
+  // Edit transaksi di tempat: mempertahankan `id` dan `tanggal` asli input.
+  const editTransaksi = useCallback((id, patch) => {
+    setData((prev) => ({
+      ...prev,
+      transaksi: prev.transaksi.map((t) => {
+        if (t.id !== id) return t;
+        const next = { ...t };
+        if (patch.nominal !== undefined) next.nominal = Math.max(0, numAtau(patch.nominal, t.nominal));
+        if (typeof patch.keterangan === 'string') next.keterangan = patch.keterangan.trim();
+        if (typeof patch.nama === 'string') next.nama = patch.nama.trim();
+        return next;
+      }),
+    }));
+  }, []);
+
   const setPeriode = useCallback((periodeBaru) => {
     const target = typeof periodeBaru === 'string' ? periodeBaru : '';
     if (target && !periodeDiizinkanServer(target)) {
@@ -462,6 +480,7 @@ export function DataProvider({ children }) {
       data,
       addTransaksi,
       addTransaksiMassal,
+      editTransaksi,
       hapusTransaksi,
       setPeriode,
       updateSaldoAwal,
@@ -470,7 +489,7 @@ export function DataProvider({ children }) {
       sinkron: sinkronTampil,
       retrySinkron,
     }),
-    [data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode, updateSaldoAwal, updateRekonsiliasi, tutupBuku, sinkronTampil, retrySinkron],
+    [data, addTransaksi, addTransaksiMassal, editTransaksi, hapusTransaksi, setPeriode, updateSaldoAwal, updateRekonsiliasi, tutupBuku, sinkronTampil, retrySinkron],
   );
 
   return (

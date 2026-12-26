@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { formatRupiah, formatRupiahTanda, parseRupiahInput, fromCents, toCents } from '../lib/financeEngine';
+import {
+  formatNominalInput,
+  formatRupiah,
+  formatRupiahTanda,
+  parseRupiahInput,
+  fromCents,
+  toCents,
+} from '../lib/financeEngine';
 import { showToast } from '../lib/toast';
 
 const inputClass =
@@ -53,9 +60,9 @@ function InputRupiah({ label, value, onCommit, placeholder = '0' }) {
           placeholder={placeholder}
           onFocus={() => {
             setFokus(true);
-            setTeks(value ? formatRupiah(toCents(value) ?? 0) : '');
+            setTeks(value ? formatTanpaRp(toCents(value) ?? 0) : '');
           }}
-          onChange={(e) => setTeks(e.target.value)}
+          onChange={(e) => setTeks(formatNominalInput(e.target.value))}
           onBlur={commit}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {

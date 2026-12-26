@@ -1,15 +1,20 @@
 import { memo, useMemo, useState } from 'react';
-import { cariKategori, formatRupiah, toCents } from '../lib/financeEngine';
+import {
+  cariKategori,
+  formatRupiah,
+  formatTanggalPendek,
+  toCents,
+} from '../lib/financeEngine';
 import ConfirmDialog from './ConfirmDialog';
+import EditTransaksiModal from './EditTransaksiModal';
 
-// DaftarTransaksi — ledger "Daftar Transaksi Terbaru" sesuai desain HTML:
-// tabel editorial dengan badge Aliran (Masuk/Keluar) dan aksi hapus.
-export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
+// DaftarTransaksi — ledger "Daftar Transaksi Terbaru" dengan internal scroll
+// (~7 baris), tanggal input otomatis, dan edit via ketuk 2× / ikon edit.
+export default memo(function DaftarTransaksi({ transaksi, onHapus, onEdit }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [txToDelete, setTxToDelete] = useState(null);
+  const [txToEdit, setTxToEdit] = useState(null);
 
-  // Susun baris sekali per perubahan `transaksi` — bukan per render — dan
-  // resolusi metadata kategori di sini agar map di JSX tetap ringan.
   const baris = useMemo(() => {
     return [...transaksi].reverse().map((tx) => {
       const meta = cariKategori(tx.tipe, tx.kategori);
@@ -19,7 +24,8 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
       ]
         .filter(Boolean)
         .join(' · ');
-      return { tx, meta, masuk: tx.tipe === 'masuk', catatan };
+      const tanggalLabel = formatTanggalPendek(tx.tanggal);
+      return { tx, meta, masuk: tx.tipe === 'masuk', catatan, tanggalLabel };
     });
   }, [transaksi]);
 
@@ -42,14 +48,14 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
   }
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h2 className="font-headline text-headline-lg text-on-surface">
             Daftar Transaksi Terbaru
           </h2>
           <p className="font-body text-body-md text-on-surface-variant">
-            Data tersimpan otomatis di perangkat ini.
+            Ketuk 2× baris atau ikon edit untuk mengubah transaksi tanpa mengubah tanggal.
           </p>
         </div>
         <span
@@ -60,26 +66,26 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
         </span>
       </div>
 
-      <div className="w-full overflow-x-auto rounded-md border border-outline-variant bg-surface-container-lowest">
+      <div className="w-full max-h-[420px] overflow-x-auto overflow-y-auto rounded-md border border-outline-variant bg-surface-container-lowest">
         <table className="w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-outline-variant bg-surface-container-low">
-              <th scope="col" className="px-3 py-2 sm:px-4">
+          <thead className="sticky top-0 z-10 bg-surface-container-low">
+            <tr className="border-b border-outline-variant">
+              <th scope="col" className="px-3 py-2.5 sm:px-4">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Kategori &amp; Catatan
                 </span>
               </th>
-              <th scope="col" className="hidden px-4 py-2 sm:table-cell">
+              <th scope="col" className="hidden px-4 py-2.5 sm:table-cell">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Aliran
                 </span>
               </th>
-              <th scope="col" className="px-3 py-2 text-right sm:px-4">
+              <th scope="col" className="px-3 py-2.5 text-right sm:px-4">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Nominal
                 </span>
               </th>
-              <th scope="col" className="px-2 py-2 text-right sm:px-4">
+              <th scope="col" className="px-2 py-2.5 text-right sm:px-4">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Aksi
                 </span>
@@ -87,12 +93,14 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-outline-variant">
-            {baris.map(({ tx, meta, masuk, catatan }, i) => {
+            {baris.map(({ tx, meta, masuk, catatan, tanggalLabel }, i) => {
               const namaKategori = meta?.nama ?? tx.kategori;
               return (
                 <tr
                   key={tx.id}
-                  className={`transition-colors duration-100 hover:bg-surface-container-low ${i < 30 ? 'animate-fade-in' : ''}`}
+                  onDoubleClick={() => setTxToEdit(tx)}
+                  title="Ketuk 2× untuk mengedit transaksi"
+                  className={`cursor-pointer transition-colors duration-100 hover:bg-surface-container-low ${i < 30 ? 'animate-fade-in' : ''}`}
                   style={i < 10 ? { animationDelay: `${i * 40}ms` } : undefined}
                 >
                   <td className="px-3 py-2.5 sm:px-4 sm:py-2">
@@ -110,10 +118,18 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
                         {masuk ? 'Masuk' : 'Keluar'}
                       </span>
                     </div>
-                    {catatan && (
-                      <span className="mt-0.5 block font-body text-body-md text-on-surface-variant">
-                        {catatan}
-                      </span>
+                    {(tanggalLabel || catatan) && (
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-body-md text-on-surface-variant">
+                        {tanggalLabel && (
+                          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-mono-sm text-on-surface-variant">
+                            <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                              calendar_today
+                            </span>
+                            {tanggalLabel}
+                          </span>
+                        )}
+                        {catatan && <span>{catatan}</span>}
+                      </div>
                     )}
                   </td>
                   <td className="hidden px-4 py-2 sm:table-cell">
@@ -137,16 +153,36 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
                     </span>
                   </td>
                   <td className="px-2 py-2.5 text-right sm:px-4 sm:py-2">
-                    <button
-                      type="button"
-                      onClick={() => handleHapusClick(tx)}
-                      aria-label={`Hapus ${namaKategori}`}
-                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded text-on-surface-variant transition duration-150 hover:bg-error-container hover:text-on-error-container active:scale-90"
-                    >
-                      <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
-                        delete
-                      </span>
-                    </button>
+                    <div className="inline-flex items-center justify-end gap-0.5">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setTxToEdit(tx);
+                        }}
+                        aria-label={`Edit ${namaKategori}`}
+                        title="Edit transaksi"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded text-on-surface-variant transition duration-150 hover:bg-surface-container-high hover:text-on-surface active:scale-90"
+                      >
+                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                          edit
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleHapusClick(tx);
+                        }}
+                        aria-label={`Hapus ${namaKategori}`}
+                        title="Hapus transaksi"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded text-on-surface-variant transition duration-150 hover:bg-error-container hover:text-on-error-container active:scale-90"
+                      >
+                        <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+                          delete
+                        </span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               );
@@ -164,6 +200,14 @@ export default memo(function DaftarTransaksi({ transaksi, onHapus }) {
           </tbody>
         </table>
       </div>
+
+      {txToEdit && onEdit && (
+        <EditTransaksiModal
+          tx={txToEdit}
+          onClose={() => setTxToEdit(null)}
+          onSave={onEdit}
+        />
+      )}
 
       <ConfirmDialog
         open={confirmOpen}

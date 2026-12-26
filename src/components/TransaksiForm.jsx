@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import {
   cariKategori,
   daftarKategori,
+  formatNominalInput,
   parseRupiahInput,
   buatTransaksi,
 } from '../lib/financeEngine';
@@ -175,7 +176,7 @@ export default memo(function TransaksiForm({ onAdd, onPasteMassal }) {
               type="text"
               inputMode="decimal"
               value={nominal}
-              onChange={(e) => setNominal(e.target.value)}
+              onChange={(e) => setNominal(formatNominalInput(e.target.value))}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && modeCepat) submit(e);
               }}

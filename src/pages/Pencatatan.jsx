@@ -2,7 +2,11 @@ import { useCallback, useMemo, useState } from 'react';
 import { useData } from '../context/useData';
 import {
   toCents,
+  computeLaporan,
   formatRupiah,
+  formatRupiahTanda,
+  formatTanggalPendek,
+  tanggalHariIni,
   cariKategori,
   daftarKategori,
 } from '../lib/financeEngine';
@@ -59,14 +63,28 @@ function RingkasKolom({ tipe, judul, totals, accent }) {
 }
 
 export default function Pencatatan() {
-  const { data, addTransaksi, addTransaksiMassal, hapusTransaksi, setPeriode, updateSaldoAwal } = useData();
+  const {
+    data,
+    addTransaksi,
+    addTransaksiMassal,
+    editTransaksi,
+    hapusTransaksi,
+    setPeriode,
+    updateSaldoAwal,
+  } = useData();
   const [pasteOpen, setPasteOpen] = useState(false);
   const [saldoAwalOpen, setSaldoAwalOpen] = useState(false);
+  const [tanggalFilter, setTanggalFilter] = useState(() => tanggalHariIni());
 
   const handleHapusTransaksi = useCallback((id) => {
     hapusTransaksi(id);
     showToast.transaksiDihapus();
   }, [hapusTransaksi]);
+
+  const handleEditTransaksi = useCallback((id, patch) => {
+    editTransaksi(id, patch);
+    showToast.success('Transaksi berhasil diperbarui');
+  }, [editTransaksi]);
 
   const handleOpenPaste = useCallback(() => {
     setPasteOpen(true);
@@ -92,6 +110,26 @@ export default function Pencatatan() {
     }
     return { masuk, keluar };
   }, [transaksi]);
+
+  const saldoOperasionalPeriode = useMemo(
+    () => computeLaporan(data).onBalanceSheet.saldoOperasional,
+    [data],
+  );
+
+  const saldoHarian = useMemo(() => {
+    let masuk = 0;
+    let keluar = 0;
+    let jumlah = 0;
+    for (const t of transaksi) {
+      if (t.tanggal !== tanggalFilter) continue;
+      const cents = toCents(t.nominal) ?? 0;
+      if (cents === 0) continue;
+      jumlah += 1;
+      if (t.tipe === 'masuk') masuk += cents;
+      else keluar += cents;
+    }
+    return { masuk, keluar, selisih: masuk - keluar, jumlah };
+  }, [transaksi, tanggalFilter]);
 
   return (
     <div>
@@ -130,10 +168,75 @@ export default function Pencatatan() {
           <TransaksiForm onAdd={addTransaksi} onPasteMassal={handleOpenPaste} />
         </div>
         <div
-          className="animate-fade-up flex flex-col gap-8 lg:col-span-7"
+          className="animate-fade-up flex flex-col gap-6 lg:col-span-7"
           style={{ animationDelay: '160ms' }}
         >
-          <DaftarTransaksi transaksi={transaksi} onHapus={handleHapusTransaksi} />
+          {/* Ringkasan saldo per hari untuk cek kesesuaian fisik & nominal */}
+          <div className="rounded-md border border-outline-variant bg-surface-container-lowest p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-3">
+              <div>
+                <h2 className="font-headline text-title-md text-on-surface">
+                  Saldo Harian
+                </h2>
+                <p className="font-body text-label-sm text-on-surface-variant">
+                  {formatTanggalPendek(tanggalFilter) || 'Pilih tanggal'} · {saldoHarian.jumlah} transaksi
+                </p>
+              </div>
+              <input
+                type="date"
+                value={tanggalFilter}
+                onChange={(e) => setTanggalFilter(e.target.value)}
+                aria-label="Pilih tanggal saldo harian"
+                className="rounded border border-outline-variant bg-surface-container-low px-3 py-1.5 font-mono text-mono-sm text-on-surface outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded bg-surface-container-low px-3.5 py-2.5">
+                <span className="block font-label text-label-sm text-on-surface-variant">
+                  Masuk Hari Ini
+                </span>
+                <span className="mt-0.5 block font-mono text-mono-md font-semibold tabular-nums text-ghifari-green">
+                  {formatRupiah(saldoHarian.masuk)}
+                </span>
+              </div>
+              <div className="rounded bg-surface-container-low px-3.5 py-2.5">
+                <span className="block font-label text-label-sm text-on-surface-variant">
+                  Keluar Hari Ini
+                </span>
+                <span className="mt-0.5 block font-mono text-mono-md font-semibold tabular-nums text-secondary">
+                  {formatRupiah(saldoHarian.keluar)}
+                </span>
+              </div>
+              <div className="rounded bg-surface-container-low px-3.5 py-2.5">
+                <span className="block font-label text-label-sm text-on-surface-variant">
+                  Selisih Harian
+                </span>
+                <span
+                  className={`mt-0.5 block font-mono text-mono-md font-semibold tabular-nums ${
+                    saldoHarian.selisih >= 0 ? 'text-ghifari-green' : 'text-secondary'
+                  }`}
+                >
+                  {formatRupiahTanda(saldoHarian.selisih)}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-outline-variant/70 pt-2.5 text-label-sm">
+              <span className="text-on-surface-variant">
+                Saldo Operasional Periode ({periodeLabel})
+              </span>
+              <span className="font-mono text-mono-md font-semibold tabular-nums text-on-surface">
+                {formatRupiah(saldoOperasionalPeriode)}
+              </span>
+            </div>
+          </div>
+
+          <DaftarTransaksi
+            transaksi={transaksi}
+            onHapus={handleHapusTransaksi}
+            onEdit={handleEditTransaksi}
+          />
 
           {/* Ringkasan subtotal per kategori */}
           <section className="grid grid-cols-1 gap-8 border-t border-outline-variant pt-8 md:grid-cols-2">

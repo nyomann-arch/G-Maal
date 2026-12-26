@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { formatRupiah, fromCents, toCents } from '../lib/financeEngine';
+import { formatNominalInput, formatRupiah, fromCents, toCents } from '../lib/financeEngine';
 import { showToast } from '../lib/toast';
 
 const FIELDS = [
@@ -132,7 +132,11 @@ export default function SaldoAwalModal({ onClose, saldoAwal, labelPeriode, onSav
                     value={values[f.key] ?? ''}
                     onChange={(e) => {
                       setError('');
-                      setValues((prev) => ({ ...prev, [f.key]: e.target.value }));
+                      const allowNeg = f.key === 'talanganRenovasi';
+                      setValues((prev) => ({
+                        ...prev,
+                        [f.key]: formatNominalInput(e.target.value, { allowNegative: allowNeg }),
+                      }));
                     }}
                     placeholder="0"
                     className="w-full rounded border border-outline-variant bg-surface-container-lowest py-2 pl-10 pr-4 text-right font-mono text-mono-md tabular-nums text-on-surface outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary"
